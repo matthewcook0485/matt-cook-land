@@ -75,6 +75,7 @@ try {
     throw e
   }
   await capture('start')
+  assert.equal(await page.locator('#scene').getAttribute('data-engine'), 'Babylon.js')
   console.log(await page.locator('body').innerText())
   if (process.argv.includes('--detail') || (!quick && !release.proof)) {
     await page.locator('#open').click()
@@ -128,7 +129,15 @@ try {
     const scene = page.locator('#scene[data-stop="' + id + '"][data-camera="walk"]')
     await scene.waitFor({ timeout: 30000 })
     await page.locator('#interact').waitFor({ state: 'visible' })
-    if (mobile) await page.locator('#interact').tap()
+    if (mobile) {
+      const a = await page.locator('#interact').boundingBox()
+      for (const id of ['stick','run']) {
+        const b = await page.locator('#' + id).boundingBox()
+        assert.ok(a.y+a.height<=b.y || a.y>=b.y+b.height || a.x>=b.x+b.width || a.x+a.width<=b.x,
+          'Place action overlaps ' + id)
+      }
+      await page.locator('#interact').tap()
+    }
     else await page.keyboard.press('e')
     await page.locator('#toast').waitFor({ state: 'visible' })
     const text = await page.locator('#toast').innerText()

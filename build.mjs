@@ -42,6 +42,10 @@ const game = read('city'),
   landmarks = read('landmarks', {}),
   square = read('square', {}),
   life = read('life-obstacles', {})
+if (game.id !== id || game.format !== 1) throw Error('City folder and package must agree')
+game.avatar ??= 'matt.glb'
+if (!/^[\w-]+\.glb$/i.test(game.avatar) || !/^[\w-]+\.(?:jpe?g|png|webp)$/i.test(game.map.image) ||
+    game.map.image === 'life.webp') throw Error('Use separate local map and avatar files')
 if (proof) game.start = game.checkStart
 const rooms = read('rooms').filter((r) => index.chunks['room_' + r.id])
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
@@ -97,15 +101,18 @@ if (!proof) {
 const hash = (b) => createHash('sha256').update(b).digest('hex')
 const payload = gzipSync(JSON.stringify(world), { mtime: 0 })
 writeFileSync(dest + 'city.mcl', payload)
-for (const file of ['region.jpg', 'land.bin', 'life.webp']) copyFileSync(folder + '/' + file, dest + file)
-for (const file of ['index.html', 'style.css', 'matt.glb', 'worker.js', 'credits.html']) {
+for (const file of [game.map.image, 'land.bin', 'life.webp']) copyFileSync(folder + '/' + file, dest + file)
+for (const file of ['index.html', 'style.css', game.avatar, 'worker.js', 'credits.html']) {
   const source = existsSync(folder + '/' + file) ? folder + '/' + file : 'src/' + file
   copyFileSync(source, dest + file)
 }
 const title = game.title.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 writeFileSync(
   dest + 'index.html',
-  readFileSync(dest + 'index.html', 'utf8').replaceAll('Canton, Illinois', () => title),
+  readFileSync(dest + 'index.html', 'utf8')
+    .replaceAll('Canton, Illinois', () => title)
+    .replaceAll('region.jpg', () => game.map.image)
+    .replaceAll('2025 NAIP', () => (game.map.label || 'Aerial map').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;')),
 )
 copyFileSync('node_modules/three/LICENSE', dest + 'THREE.txt')
 await build({
@@ -123,9 +130,9 @@ const files = [
   'worker.js',
   'style.css',
   'land.bin',
-  'matt.glb',
+  game.avatar,
   'life.webp',
-  'region.jpg',
+  game.map.image,
   'credits.html',
   'THREE.txt',
   'chunks/index.json',

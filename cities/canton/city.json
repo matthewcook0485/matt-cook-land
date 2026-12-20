@@ -5,6 +5,7 @@
   "avatar": "matt.glb",
   "map": {
     "image": "region.jpg",
+    "label": "2025 NAIP",
     "west": -4825,
     "north": 6075,
     "span": 10800

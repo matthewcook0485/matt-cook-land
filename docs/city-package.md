@@ -8,7 +8,7 @@ All lengths are metres. In Blender, +X points east, +Y points north and +Z point
 
 | Input | Required structure |
 | --- | --- |
-| city.json | format 1, stable id, title, avatar filename, map image and square bounds west/north/span, credit, start pose and spawns. A spawn has name, pose [east, north, yaw] and description. Optional places label boxes near landmarks. |
+| city.json | format 1, stable id, title, avatar filename, map image filename, source label and square bounds west/north/span, credit, start pose and spawns. A spawn has name, pose [east, north, yaw] and description. Optional places label boxes near landmarks. |
 | land.json | terrain metadata west, north, step, width and scale. The grid is square. roads have id, endpoints a/b, name, centreline p and half-width w. city and water are arrays of polygons with the outer ring first, then any exclusion rings. |
 | land.bin | Signed little-endian 16-bit elevations, row-major from NW. Barycentric interpolation follows the same SW–NE diagonal as the Blender surface. |
 | buildings.json | List of numeric IDs, rings p, envelope heights h, evidence status and optional names. When supplied, parts overrides the collision solids for multi-part buildings, gates or clearances. Optional additions.json uses the same shape and distinct alphanumeric IDs. The evidence ledger is separate from the small game table. |
@@ -16,7 +16,7 @@ All lengths are metres. In Blender, +X points east, +Y points north and +Z point
 | rooms.json | List of interiors. Each has id, name, address and doors. A door supplies outside and inside poses and a local exit [x,y]. Collision boxes use [minX,minY,maxX,maxY]. Spots supply x, y, label, text and sound. Use an empty list for no interiors. |
 | square.json, life-obstacles.json, landmarks.json, yards.json, access.json | Optional obstacle polygons. The square file can include raised octagonal decks with absolute heights, step boxes and ramps. Landmarks can add spawns. |
 | life-sound.json | Optional [east, north, radius, kind] zones. Supported environments are park, rail, water and road. Other procedural cues cover rooms, doors, footfalls, the engine and the horn. |
-| region.jpg, life.webp | North-up map image and RGBA foliage card for leaf materials. Use cleared imagery. The avatar defaults to the project's licensed matt.glb export. |
+| Map image, life.webp | North-up map image and RGBA foliage card for leaf materials. Use cleared imagery. Provide the map as a single local JPEG, PNG or WebP. The avatar defaults to matt.glb. A replacement GLB must have Idle, Walk and Run clips. Supply the new city’s credits.html and update the source register. The package test stages a second city configuration with a different map, avatar name, obstacle, room, spawn and interaction. |
 | scenes/*.blend | Production mesh libraries. The compiler opens each source in turn with script auto-execution disabled. One active scene per file. Apply modifiers and convert curves to meshes before saving. |
 | square-walk.json, drive-check.json | Optional replay path and fixed-time driving phases. The sample city's checkStart faces its QA landmark and checkTiles holds the crossing IDs. Omit these for a new city without a recorded route. |
 

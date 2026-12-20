@@ -7,3 +7,13 @@
 5. For rollback, the previous release remains in Sites version history. To restore source through GitHub, make a new commit reverting the relevant change. Do not force-push or discard later work. Rebuild and verify the corresponding distribution before publishing a restored revision.
 
 The Sites project ID is appgprj_6b26c5bf17d08191b65e6747a66bc5c4. The previous deployment is version 16, with Sites source d6cd2eb78205449c9a657dc9dc80ffb65558edcb and GitHub baseline d2145707429c3a996506f121613af8501ac2f875.
+
+## Verifying the static build
+
+With Python 3.12, run `python3 tools/site_archive.py` in the clean GitHub checkout after building. This checks the revision, rejects proof builds, hashes the static files and rejects stale files. For an independent check against a committed Sites checkout containing the source and its built dist, supply both optional arguments. The destination must be a new file outside the repositories.
+
+```sh
+python3 tools/site_archive.py --site ../site --tar ../deployment.tar
+```
+
+The verifier compares every source Git blob and mode, checks both distributions and reopens the static archive to verify each member. It has no credentials and performs no publishing. Use the Sites plugin to save and deploy the corresponding verified source revision.

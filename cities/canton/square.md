@@ -1,0 +1,47 @@
+# Walking the square
+
+Open [square.blend](scenes/square.blend) in Blender 4.3.2. The ten selectable objects in **Footprints** carry the same outline numbers as [buildings.json](buildings.json). In **Model**, the gazebo, paths and seating, clock and memorial, plaza and tea sign are separate meshes. The surrounding terrain, roads, trees and interiors each have their own source scenes.
+
+## The walk
+
+Start at Jones Park. Face the octagonal red roof and climb the three steps. Walk around the left of the center pier. Descend the north ramp and turn right onto the crosswalk through the lawn. Pass north of the bin. Follow the eastern path south to the red arch. The five curved ribs lead to the covered stage at Opera House Plaza.
+
+Return to the street. Follow the storefronts south past the tree emblem to the burgundy awnings of the Randolph Block. Turn east on Elm. Across Elm, the tea shop is the pale frontage just east of a dark green sign band. Look for the tilted straw above the black canopy. Approach the left-hand door and use the entry control. The interior evokes the 2022 opening season.
+
+The [walking test](../../tests/square.test.js) uses the [route coordinates](square-walk.json), persistent obstacles, surface heights, movement code and entry action. It steers at each corner with no map, renderer or walk-through-walls mode. The test checks passage and door alignment. Visual recognition requires a separate browser review.
+
+## Source evidence and modeled decisions
+
+The original city studies record the surveys and source photographs. The links below are reference material. No photographs are embedded in these meshes. Business names represent a mix of dates.
+
+| Object | Evidence | Interpretation |
+| --- | --- | --- |
+| East Elm 2678 | The [East Elm study](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/elm-front.md) links the [opening photograph](https://www.cantonillinois.org/wp-content/uploads/August-2022-Chamber-Courier.pdf#page=4), a [view inside](https://www.cantonillinois.org/wp-content/uploads/June-2022-Chamber-Courier-2.pdf#page=3), the address and roof observations. The shared northern edge measures 51.322 m in the source grid. | Five storefronts share the outline. The roof step is about 12.4 m from the east end. The tea shop occupies stations 31.5–42 m. Its doorway at 34.44 m preserves the previous modeled entry. The large drink, pale upper wall and blue-edged lettering reflect the opening photo. The relief display and the arrangement of neighboring fronts are estimates. Three fronts have no tenant label. |
+| East Elm 3179 and 6557 | The [city panorama](https://www.cantonillinois.org/wp-content/uploads/Jones-Park-Header.jpg) shows the corner brickwork, paired windows and green awning. The [facade study](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/square-detail-notes.md) identifies the Odds & Ends and Thrivent addresses. | The two groups of upper arches and red panels follow visual evidence. The office sign, blank upper panels, glazing and entrance positions on 6557 have weaker support. |
+| East Side Square 3537 and 1613 | The [street study](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/square-detail-notes.md), [park view](https://www.cantonillinois.org/wp-content/uploads/Gazebo-1.jpg) and [Randolph restoration gallery](https://www.cfcproperties.com/gallery/the-randolph/) establish the order and architectural cues. | The Randolph has eight tall upper windows, twin rounded ornaments among six pointed hoods, an 1883 crest and two awnings. N Style Studio and the church lettering occupy one facade. The game shop name reflects an archival use. The clinic occupies the south end of 1613. Display contents, tenant limits and colors are artistic choices. |
+| North Main 1843 and 1979 | [City Hall](https://www.cantonillinois.org/wp-content/uploads/City-Hall-1.jpg), [Majestic Theatre](https://www.cantonillinois.org/wp-content/uploads/Majestic-Theatre-Photo.jpg) and the [North Main study](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/west-detail-notes.md) support the arched offices, dark rounded marquee, red brick and nearby businesses. | The poster art is original and First Light is fictional. A lane under the western end of 1979 remains open. Roof equipment and secondary elevations are estimates. |
+| Fulton Square 4032 and 5413 | The [shopping center gallery](https://www.cfcproperties.com/gallery/fulton-square/) and [north elevation study](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/north-detail-notes.md) show the pink Goodwill wall, covered passage and buff backdrop. [The owners](https://www.cfcproperties.com/ice-cream-social-honors-artists-and-their-murals/) describe the murals by Scott and Tracy Snowman and collaborators. | Four original relief skylines fit the documented 16 by 12 foot frame sizes. They depict imagined streetscapes. The west arcade recess is decorative. |
+| Canton Harvester Inn 4109 | [Hotel photograph](https://www.cantonillinois.org/wp-content/uploads/HarvesterInn2-provided-by-CFC-Properties-scaled.jpg) and [hotel description](https://cantonharvesterinn.com/) support the brick, pale trim, projecting center and four floors. | The roof outline includes a canopy. Its four piers and the hotel body have individual collision rings, leaving the driveway open. The stonework, windows on less visible elevations and balustrade are reconstructed. |
+| Jones Park | [City park record](https://www.cantonillinois.org/city-of-canton/jones-park/), [gazebo study](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/park-center-notes.md), [furnishings](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/park-props-notes.md) and [monument study](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/jones-park-models.md) identify the features. [Landmarks Illinois](https://www.landmarks.org/monument_type/fulton-county-dead-jones-park/) records Pompeo Coppini's 1922 memorial. | The model uses the earlier orthophoto estimates for paths and furnishings. The clock hands are static. The memorial relief is simplified and lines stand in for unreadable names. The gallery illustrations and banners are original. |
+| Opera House Plaza | The [city description](https://www.cantonillinois.org/city-of-canton/opera-house-plaza/) locates the arch and stage at 45 East Side Square. The [vision book](https://www.cantonillinois.org/wp-content/uploads/Canton-Opera-House-PRESENTATION_Final.pdf#page=8) is a design reference. | The arch masonry, seat walls, five ribs and stage use estimated dimensions. The stage is scenery. |
+
+## Editing and exporting
+
+The source grid is in metres east, north and up. [square-outlines.json](square-outlines.json) preserves the ten mapped rings in their original winding and order. These are detections and merged roofs. They do not establish surveyed property lines.
+
+1. Run the following command from the repository root to reconstruct this layer from [square.py](../../author/square.py). This replaces local scene edits and refreshes [square.json](square.json).
+
+   ```sh
+   blender -b -t 2 --factory-startup --python-exit-code 1 -P author/main.py -- author cities/canton square
+   ```
+
+2. The authoring pass saves and reopens the base scene, then [sign.py](../../author/sign.py) adds one editable mesh named `52 Elm • tilted tea` at station 40.82 m. To test an independent change, move a straw vertex in that object and save the Blender scene.
+3. Run `npm run build` to export the saved scenes. The compiler records the sign bounds, triangle count and geometry digest in the chunk index. A subsequent full authoring pass will replace manual changes, so retain the edited scene or translate lasting changes into author inputs.
+4. Keep walking geometry aligned when changing large objects. In `square.json`, obstacle rings use horizontal east and north points. The gazebo uses octagon apothem `r`, deck rise `h` and absolute elevation `z`. A step stores west, east, south, north and absolute tread elevation in that order. The ramp stores the same bounds followed by south and north elevations. The source footprint file and collision parts for the two covered drives reside in `buildings.json`.
+5. Run `node --test tests/square.test.js` after changing stationing, approaches, obstacles or steps. After a complete build, the Blender audit below checks the actual threshold, roof joins and bent straw, then verifies the geometry digest and a single exact copy of the sign bytes in the exported tile.
+
+   ```sh
+   blender -b -t 1 --factory-startup --python-exit-code 1 -P tests/square_scene.py -- dist/chunks
+   ```
+
+Footprint source data © Microsoft and [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The corresponding machine-readable inputs are in this folder. USGS 3DEP and USDA NAIP are public-domain inputs to the terrain and visual studies. No endorsement is implied.

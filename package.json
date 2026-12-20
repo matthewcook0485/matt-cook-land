@@ -1,0 +1,20 @@
+{
+  "name": "matt-cook-land",
+  "type": "module",
+  "version": "17.0.0",
+  "private": true,
+  "scripts": {
+    "author": "blender -b -t 3 --factory-startup --python-exit-code 1 -P author/main.py -- author",
+    "build": "node build.mjs",
+    "test": "node --test tests/*.test.js",
+    "check": "npm run build && npm test",
+    "browser": "node tests/browser.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.25.10",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.62.1"
+  }
+}

@@ -1,0 +1,1168 @@
+[
+  {
+    "id": "cup",
+    "name": "Cup of Canton",
+    "address": "52 E Elm St",
+    "width": 10.1,
+    "depth": 12.6,
+    "height": 3.68,
+    "doors": [
+      {
+        "outside": [
+          62.43,
+          -78.17,
+          3.133
+        ],
+        "exit": [
+          -2.25,
+          0
+        ],
+        "inside": [
+          -2.25,
+          1.45,
+          0.27
+        ]
+      }
+    ],
+    "collision": [
+      [
+        -5.24,
+        -0.05,
+        -5.0,
+        12.65
+      ],
+      [
+        -5.24,
+        -0.19,
+        5.24,
+        0.05
+      ],
+      [
+        5.0,
+        -0.05,
+        5.24,
+        12.65
+      ],
+      [
+        -5.24,
+        12.55,
+        5.24,
+        12.79
+      ],
+      [
+        -4.495,
+        1.74,
+        -3.445,
+        3.48
+      ],
+      [
+        -4.495,
+        4.23,
+        -3.445,
+        5.97
+      ],
+      [
+        -0.565,
+        1.74,
+        0.485,
+        3.48
+      ],
+      [
+        -0.565,
+        4.23,
+        0.485,
+        5.97
+      ],
+      [
+        2.875,
+        1.74,
+        3.925,
+        3.48
+      ],
+      [
+        2.875,
+        4.23,
+        3.925,
+        5.97
+      ],
+      [
+        -5.05,
+        6.305,
+        -4.422,
+        9.855
+      ],
+      [
+        -3.245,
+        8.29,
+        5.045,
+        12.6
+      ]
+    ],
+    "spots": [
+      {
+        "x": -3.97,
+        "y": 2.61,
+        "label": "Read the café story",
+        "text": "After 26 years at China Inn Buffet, the family began renovating this shop on East Elm in December 2021.",
+        "sound": "pages"
+      },
+      {
+        "x": -4.52,
+        "y": 7.58,
+        "label": "Browse the shelves",
+        "text": "The opening plan paired drinks with pastries and packaged snacks from across Asia.",
+        "sound": "pages"
+      },
+      {
+        "x": -1.91,
+        "y": 8.28,
+        "label": "Look in the case",
+        "text": "The 2022 photographs show a pastry case. The tarts on this tray are part of the reconstruction.",
+        "sound": "pages"
+      },
+      {
+        "x": 1.45,
+        "y": 8.21,
+        "label": "Pick up mango tea",
+        "text": "The wide straw is for the tapioca pearls at the bottom of your mango green tea.",
+        "sound": "cup"
+      },
+      {
+        "x": 3.68,
+        "y": 8.19,
+        "label": "Pull an espresso",
+        "text": "The owners traveled to Columbia Street Roastery in Champaign to choose their machine and beans.",
+        "sound": "cup"
+      }
+    ]
+  },
+  {
+    "id": "majestic",
+    "name": "Majestic Theatre",
+    "address": "62 N Main St",
+    "width": 8.1,
+    "depth": 20.7,
+    "height": 3.78,
+    "doors": [
+      {
+        "outside": [
+          -38.8,
+          34.69,
+          -1.573
+        ],
+        "exit": [
+          0,
+          0
+        ],
+        "inside": [
+          0,
+          5.43,
+          0
+        ]
+      }
+    ],
+    "collision": [
+      [
+        -4.24,
+        -0.05,
+        -4.0,
+        20.75
+      ],
+      [
+        -4.24,
+        -0.19,
+        4.24,
+        0.05
+      ],
+      [
+        4.0,
+        -0.05,
+        4.24,
+        20.75
+      ],
+      [
+        -4.24,
+        20.65,
+        4.24,
+        20.89
+      ],
+      [
+        -3.57,
+        6.382,
+        -0.75,
+        7.018
+      ],
+      [
+        0.75,
+        6.382,
+        3.57,
+        7.018
+      ],
+      [
+        -3.57,
+        7.307,
+        -0.75,
+        7.943
+      ],
+      [
+        0.75,
+        7.307,
+        3.57,
+        7.943
+      ],
+      [
+        -3.57,
+        8.232,
+        -0.75,
+        8.868
+      ],
+      [
+        0.75,
+        8.232,
+        3.57,
+        8.868
+      ],
+      [
+        -3.57,
+        9.157,
+        -0.75,
+        9.793
+      ],
+      [
+        0.75,
+        9.157,
+        3.57,
+        9.793
+      ],
+      [
+        -3.57,
+        10.082,
+        -0.75,
+        10.718
+      ],
+      [
+        0.75,
+        10.082,
+        3.57,
+        10.718
+      ],
+      [
+        -3.57,
+        11.007,
+        -0.75,
+        11.643
+      ],
+      [
+        0.75,
+        11.007,
+        3.57,
+        11.643
+      ],
+      [
+        -3.57,
+        11.932,
+        -0.75,
+        12.568
+      ],
+      [
+        0.75,
+        11.932,
+        3.57,
+        12.568
+      ],
+      [
+        -3.57,
+        12.857,
+        -0.75,
+        13.493
+      ],
+      [
+        0.75,
+        12.857,
+        3.57,
+        13.493
+      ],
+      [
+        -3.57,
+        13.782,
+        -0.75,
+        14.418
+      ],
+      [
+        0.75,
+        13.782,
+        3.57,
+        14.418
+      ],
+      [
+        -3.57,
+        14.707,
+        -0.75,
+        15.343
+      ],
+      [
+        0.75,
+        14.707,
+        3.57,
+        15.343
+      ],
+      [
+        -3.57,
+        15.632,
+        -0.75,
+        16.268
+      ],
+      [
+        0.75,
+        15.632,
+        3.57,
+        16.268
+      ],
+      [
+        -3.57,
+        16.557,
+        -0.75,
+        17.193
+      ],
+      [
+        0.75,
+        16.557,
+        3.57,
+        17.193
+      ],
+      [
+        -3.57,
+        17.482,
+        -0.75,
+        18.118
+      ],
+      [
+        0.75,
+        17.482,
+        3.57,
+        18.118
+      ],
+      [
+        -4.05,
+        3.923,
+        2.415,
+        4.144
+      ],
+      [
+        -4.032,
+        0.885,
+        -1.839,
+        3.099
+      ]
+    ],
+    "spots": [
+      {
+        "x": 0,
+        "y": 4.25,
+        "label": "Inspect the projector",
+        "text": "Three ports overlook Cinema 2. The center one frames a view straight down the aisle.",
+        "sound": "projector"
+      },
+      {
+        "x": -2.966,
+        "y": 4.21,
+        "label": "Read the plaque",
+        "text": "The Garden Theatre opened on North Main in December 1915. Flowers and caged songbirds decorated the opening.",
+        "sound": "pages"
+      },
+      {
+        "x": 0,
+        "y": 20.26,
+        "label": "Inspect the title card",
+        "text": "The Garden added a second auditorium in 1984. This fictional sunset over Jones Park was drawn for the game.",
+        "sound": "pages"
+      },
+      {
+        "x": -1.87,
+        "y": 2,
+        "label": "Pick up popcorn",
+        "text": "After the Garden closed in January 2015, Canton waited over three years for its return as the Majestic in April 2018.",
+        "sound": "bell"
+      }
+    ]
+  },
+  {
+    "id": "depot",
+    "name": "Historic Depot",
+    "address": "50 N Fourth Ave",
+    "width": 31.3,
+    "depth": 10.8,
+    "height": 4.115,
+    "doors": [
+      {
+        "outside": [
+          486.1,
+          6.725,
+          1.5707963267948966
+        ],
+        "exit": [
+          0,
+          0
+        ],
+        "inside": [
+          0,
+          1.32,
+          0
+        ]
+      },
+      {
+        "outside": [
+          502.5,
+          12.12,
+          -1.5707963267948966
+        ],
+        "exit": [
+          -5.395,
+          10.8
+        ],
+        "inside": [
+          -5.395,
+          9.54,
+          3.141592653589793
+        ]
+      },
+      {
+        "outside": [
+          502.5,
+          1.97,
+          -1.5707963267948966
+        ],
+        "exit": [
+          4.755,
+          10.8
+        ],
+        "inside": [
+          4.755,
+          9.54,
+          3.141592653589793
+        ]
+      }
+    ],
+    "collision": [
+      [
+        -15.84,
+        -0.05,
+        -15.6,
+        10.85
+      ],
+      [
+        -15.84,
+        -0.19,
+        15.84,
+        0.05
+      ],
+      [
+        15.6,
+        -0.05,
+        15.84,
+        10.85
+      ],
+      [
+        -15.84,
+        10.75,
+        15.84,
+        10.99
+      ],
+      [
+        -2.698,
+        0.0,
+        -2.353,
+        1.328
+      ],
+      [
+        -2.698,
+        4.38,
+        -2.353,
+        10.8
+      ],
+      [
+        2.353,
+        0.0,
+        2.698,
+        1.328
+      ],
+      [
+        2.353,
+        4.38,
+        2.698,
+        10.8
+      ],
+      [
+        -2.443,
+        4.28,
+        2.443,
+        10.755
+      ],
+      [
+        -13.09,
+        7.129,
+        -6.95,
+        8.009
+      ],
+      [
+        -13.088,
+        4.233,
+        -12.248,
+        7.216
+      ],
+      [
+        -7.792,
+        4.233,
+        -6.952,
+        7.216
+      ],
+      [
+        -12.576,
+        1.285,
+        -7.463,
+        1.949
+      ],
+      [
+        -12.576,
+        2.495,
+        -7.463,
+        3.159
+      ],
+      [
+        7.623,
+        4.409,
+        11.799,
+        5.668
+      ]
+    ],
+    "spots": [
+      {
+        "x": 0,
+        "y": 4.409,
+        "label": "Examine the wicket",
+        "text": "During World War I, Edith Quick sold tickets here. A three-inch opening let travelers slide coins across the oak counter.",
+        "sound": "bell"
+      },
+      {
+        "x": -9.973,
+        "y": 7.112,
+        "label": "Inspect the council desk",
+        "text": "The former north waiting room became the City Council chamber. The city added new oak furniture in 2025.",
+        "sound": "pages"
+      },
+      {
+        "x": 9.681,
+        "y": 4.467,
+        "label": "Sound the train whistle",
+        "text": "The depot opened in September 1914. Passenger trains stopped calling here in 1961.",
+        "sound": "train"
+      },
+      {
+        "x": 6.414,
+        "y": 10.713,
+        "label": "Check the time",
+        "text": "The hands point to 10:33 in the morning, one of the arrival times Edith Quick remembered.",
+        "sound": "pages"
+      }
+    ]
+  },
+  {
+    "id": "parlin",
+    "name": "Historic Parlin Library",
+    "address": "210 E Chestnut St",
+    "width": 21.1,
+    "depth": 9.2,
+    "height": 4.9,
+    "doors": [
+      {
+        "outside": [
+          271.48,
+          60.15,
+          3.141592653589793
+        ],
+        "exit": [
+          0,
+          0
+        ],
+        "inside": [
+          0,
+          1.38,
+          0
+        ]
+      }
+    ],
+    "collision": [
+      [
+        -10.74,
+        -0.05,
+        -10.5,
+        9.25
+      ],
+      [
+        -10.74,
+        -0.19,
+        10.74,
+        0.05
+      ],
+      [
+        10.5,
+        -0.05,
+        10.74,
+        9.25
+      ],
+      [
+        -10.74,
+        9.15,
+        10.74,
+        9.39
+      ],
+      [
+        -3.559,
+        0.016,
+        -3.022,
+        0.553
+      ],
+      [
+        -3.559,
+        4.286,
+        -3.022,
+        4.824
+      ],
+      [
+        -3.559,
+        8.556,
+        -3.022,
+        9.093
+      ],
+      [
+        -5.752,
+        8.627,
+        -3.666,
+        9.2
+      ],
+      [
+        -7.875,
+        8.627,
+        -5.789,
+        9.2
+      ],
+      [
+        -9.998,
+        8.627,
+        -7.912,
+        9.2
+      ],
+      [
+        -8.552,
+        3.224,
+        -5.269,
+        5.545
+      ],
+      [
+        3.022,
+        0.016,
+        3.559,
+        0.553
+      ],
+      [
+        3.022,
+        4.286,
+        3.559,
+        4.824
+      ],
+      [
+        3.022,
+        8.556,
+        3.559,
+        9.093
+      ],
+      [
+        3.666,
+        8.627,
+        5.752,
+        9.2
+      ],
+      [
+        5.789,
+        8.627,
+        7.875,
+        9.2
+      ],
+      [
+        7.912,
+        8.627,
+        9.998,
+        9.2
+      ],
+      [
+        5.269,
+        3.224,
+        8.552,
+        5.545
+      ],
+      [
+        -1.901,
+        5.611,
+        1.901,
+        6.753
+      ]
+    ],
+    "spots": [
+      {
+        "x": 0,
+        "y": 5.707,
+        "label": "Open the ledger",
+        "text": "Josephine Resor directed the old library from 1894 through 1928. The 1896 report describes a collection of 2,800 books.",
+        "sound": "pages"
+      },
+      {
+        "x": 0,
+        "y": 9.053,
+        "label": "Study the glass",
+        "text": "Seven panels traveled to the newer library. The rosettes here are original designs inspired by those survivors.",
+        "sound": "pages"
+      },
+      {
+        "x": -6.91,
+        "y": 4.385,
+        "label": "Read the lending rules",
+        "text": "The early library offered free borrowing to Canton residents older than eleven. Readers from elsewhere paid two dollars a year.",
+        "sound": "pages"
+      },
+      {
+        "x": 6.91,
+        "y": 4.385,
+        "label": "Inspect the lamp",
+        "text": "The Parlin family funded both gas and electric lights. Readers could stay until half past nine.",
+        "sound": "bell"
+      }
+    ]
+  },
+  {
+    "id": "harvester",
+    "name": "Canton Harvester Inn",
+    "address": "150 N Main St",
+    "width": 12.8,
+    "depth": 23.72,
+    "height": 14.52,
+    "doors": [
+      {
+        "outside": [
+          -55.22,
+          172.25,
+          3.141592653589793
+        ],
+        "exit": [
+          0,
+          0
+        ],
+        "inside": [
+          0.38,
+          1.49,
+          -0.413
+        ]
+      }
+    ],
+    "collision": [
+      [
+        -6.59,
+        -0.05,
+        -6.35,
+        23.77
+      ],
+      [
+        -6.59,
+        -0.19,
+        6.59,
+        0.05
+      ],
+      [
+        6.35,
+        -0.05,
+        6.59,
+        23.77
+      ],
+      [
+        -6.59,
+        23.67,
+        6.59,
+        23.91
+      ],
+      [
+        -5.571,
+        4.066,
+        -1.961,
+        5.239
+      ],
+      [
+        -6.397,
+        6.412,
+        -2.185,
+        6.643
+      ],
+      [
+        2.987,
+        3.74,
+        4.716,
+        4.681
+      ],
+      [
+        3.307,
+        6.366,
+        5.036,
+        7.308
+      ],
+      [
+        -5.184,
+        8.037,
+        -3.454,
+        8.978
+      ],
+      [
+        -5.184,
+        11.51,
+        -3.454,
+        12.45
+      ],
+      [
+        -4.805,
+        9.851,
+        -3.409,
+        10.687
+      ],
+      [
+        -2.303,
+        14.429,
+        -1.889,
+        14.843
+      ],
+      [
+        -2.303,
+        22.117,
+        -1.889,
+        22.531
+      ],
+      [
+        4.049,
+        14.429,
+        4.463,
+        14.843
+      ],
+      [
+        4.049,
+        22.117,
+        4.463,
+        22.531
+      ],
+      [
+        -6.4,
+        23.045,
+        6.4,
+        23.795
+      ],
+      [
+        5.341,
+        17.625,
+        6.294,
+        21.317
+      ]
+    ],
+    "spots": [
+      {
+        "x": -2.452,
+        "y": 4.179,
+        "label": "Ring the desk bell",
+        "text": "The 32-room inn opened in 2011. Its exterior borrows details from the 1880s.",
+        "sound": "bell"
+      },
+      {
+        "x": -3.421,
+        "y": 10.269,
+        "label": "Open the album",
+        "text": "William Cook grew up in Canton. His local projects included this inn and the Randolph Building.",
+        "sound": "pages"
+      },
+      {
+        "x": 6.091,
+        "y": 9.612,
+        "label": "Study Canton Works",
+        "text": "International Harvester purchased Parlin & Orendorff in 1919. The Canton Works plant closed in 1983.",
+        "sound": "pages"
+      },
+      {
+        "x": 1.08,
+        "y": 18.48,
+        "label": "Look up at the galleries",
+        "text": "The inn faces inward. From under the skylight you can see all four levels of the atrium.",
+        "sound": "pages"
+      },
+      {
+        "x": 5.413,
+        "y": 19.471,
+        "label": "Pour coffee",
+        "text": "The Spoon River Scenic Drive winds through Fulton County. The inn offers breakfast before the drive.",
+        "sound": "cup"
+      }
+    ]
+  },
+  {
+    "id": "wesley",
+    "name": "Wesley United Methodist",
+    "address": "120 N Avenue A",
+    "width": 24,
+    "depth": 25.8,
+    "height": 14.65,
+    "doors": [
+      {
+        "outside": [
+          -176.59,
+          89.15,
+          0
+        ],
+        "exit": [
+          10,
+          0
+        ],
+        "inside": [
+          9.45,
+          1.9,
+          -0.65
+        ]
+      },
+      {
+        "outside": [
+          -167.95,
+          97.99,
+          -1.5707963267948966
+        ],
+        "exit": [
+          12,
+          3.4
+        ],
+        "inside": [
+          10.4,
+          3.4,
+          -1.21
+        ]
+      }
+    ],
+    "collision": [
+      [
+        -12.19,
+        -0.05,
+        -11.95,
+        25.85
+      ],
+      [
+        -12.19,
+        -0.19,
+        12.19,
+        0.05
+      ],
+      [
+        11.95,
+        -0.05,
+        12.19,
+        25.85
+      ],
+      [
+        -12.19,
+        25.75,
+        12.19,
+        25.99
+      ],
+      [
+        -8.976,
+        4.272,
+        -1.714,
+        4.965
+      ],
+      [
+        -8.976,
+        5.425,
+        -1.714,
+        6.117
+      ],
+      [
+        -8.976,
+        6.577,
+        -1.714,
+        7.269
+      ],
+      [
+        -8.976,
+        7.728,
+        -1.714,
+        8.421
+      ],
+      [
+        -8.976,
+        8.88,
+        -1.714,
+        9.574
+      ],
+      [
+        -8.976,
+        11.565,
+        -1.714,
+        12.258
+      ],
+      [
+        -8.976,
+        12.717,
+        -1.714,
+        13.41
+      ],
+      [
+        -8.976,
+        13.869,
+        -1.714,
+        14.562
+      ],
+      [
+        -8.976,
+        15.021,
+        -1.714,
+        15.714
+      ],
+      [
+        -8.976,
+        16.174,
+        -1.714,
+        16.866
+      ],
+      [
+        -8.976,
+        17.326,
+        -1.714,
+        18.018
+      ],
+      [
+        -8.976,
+        18.477,
+        -1.714,
+        19.17
+      ],
+      [
+        1.714,
+        4.272,
+        8.976,
+        4.965
+      ],
+      [
+        1.714,
+        5.425,
+        8.976,
+        6.117
+      ],
+      [
+        1.714,
+        6.577,
+        8.976,
+        7.269
+      ],
+      [
+        1.714,
+        7.728,
+        8.976,
+        8.421
+      ],
+      [
+        1.714,
+        8.88,
+        8.976,
+        9.574
+      ],
+      [
+        1.714,
+        11.565,
+        8.976,
+        12.258
+      ],
+      [
+        1.714,
+        12.717,
+        8.976,
+        13.41
+      ],
+      [
+        1.714,
+        13.869,
+        8.976,
+        14.562
+      ],
+      [
+        1.714,
+        15.021,
+        8.976,
+        15.714
+      ],
+      [
+        1.714,
+        16.174,
+        8.976,
+        16.866
+      ],
+      [
+        1.714,
+        17.326,
+        8.976,
+        18.018
+      ],
+      [
+        1.714,
+        18.477,
+        8.976,
+        19.17
+      ],
+      [
+        -12.0,
+        20.203,
+        12.0,
+        25.62
+      ],
+      [
+        -10.899,
+        19.582,
+        -8.121,
+        20.503
+      ],
+      [
+        8.121,
+        19.582,
+        10.899,
+        20.503
+      ]
+    ],
+    "spots": [
+      {
+        "x": -1.949,
+        "y": 9.041,
+        "label": "Open the hymnal",
+        "text": "Hymns, voices and handbells all feature in Wesley’s traditional services.",
+        "sound": "pages"
+      },
+      {
+        "x": -9.514,
+        "y": 19.585,
+        "label": "Play the organ",
+        "text": "In 1929, an electrical connection linked the keyboard to eighteen Deagan tubular bells in the tower.",
+        "sound": "organ"
+      },
+      {
+        "x": 9.514,
+        "y": 19.585,
+        "label": "Ring a handbell",
+        "text": "The bell choir plays handbells. The tower once sounded with a separate set of long tubes.",
+        "sound": "bell"
+      },
+      {
+        "x": 0,
+        "y": 20.205,
+        "label": "Read the history",
+        "text": "The congregation dates to 1824. It built a new church at this corner in 1895.",
+        "sound": "pages"
+      }
+    ]
+  }
+]

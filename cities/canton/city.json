@@ -1,0 +1,83 @@
+{
+  "format": 1,
+  "id": "canton",
+  "title": "Canton, Illinois",
+  "avatar": "matt.glb",
+  "map": {
+    "image": "region.jpg",
+    "west": -4825,
+    "north": 6075,
+    "span": 10800
+  },
+  "spawns": [
+    {
+      "name": "Jones Park",
+      "pose": [
+        -0.65,
+        -13.5,
+        0.14
+      ],
+      "description": "Follow the central walk north to the gazebo, or turn east to face the square."
+    },
+    {
+      "name": "East Side Square",
+      "pose": [
+        16.5,
+        -18,
+        1.82
+      ],
+      "description": "The numbered shopfronts face west across the park."
+    },
+    {
+      "name": "East Elm Street",
+      "pose": [
+        34,
+        -69.8,
+        1.61
+      ],
+      "description": "Follow the storefronts east from Jones Park."
+    },
+    {
+      "name": "North Main Street",
+      "pose": [
+        -23,
+        5,
+        0
+      ],
+      "description": "The Majestic Theatre is just ahead on the left."
+    },
+    {
+      "name": "Lake Breeze Drive",
+      "pose": [
+        4698.073,
+        2103.016,
+        -1.9
+      ],
+      "description": "This small piece of Canton is separate from the main city boundary."
+    }
+  ],
+  "start": [
+    -0.65,
+    -13.5,
+    0.14
+  ],
+  "credit": "\u00a9 OpenStreetMap contributors \u00b7 \u00a9 Microsoft \u00b7 ODbL 1.0 \u00b7 USDA NAIP \u00b7 USGS 3DEP \u00b7 US Census Bureau",
+  "checkStart": [
+    61.5,
+    -67,
+    3.122
+  ],
+  "places": [
+    {
+      "name": "Jones Park",
+      "x": 1.7,
+      "y": -1.9,
+      "w": 31,
+      "d": 87
+    }
+  ],
+  "checkTiles": [
+    "0_0",
+    "0_1"
+  ]
+}

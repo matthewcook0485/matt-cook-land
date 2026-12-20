@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { vertexShader, fragmentShader, cutout, skyShader, contact } from './material.js'
+import { GPU } from './gpu.js'
+import { loadArt } from './character.js'
 const vec = (x, y, z) => new T.Vector3(x, z, -y)
 const node = (x, y, z) => new T.Vector3(x, y, z)
 export class View {
@@ -18,77 +18,25 @@ export class View {
     const ext = context.getExtension('WEBGL_debug_renderer_info')
     this.device = ext ? context.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'WebGL 2'
     this.software = /SwiftShader|llvmpipe|software/i.test(this.device)
-    const gl = (this.gl = new T.WebGLRenderer({ canvas, context }))
-    const scene = (this.scene = new T.Scene())
-    const cam = (this.cam = new T.PerspectiveCamera(61, 1, 0.085, 14000))
+    canvas.dataset.engine = 'Babylon.js'
+    this.cam = new T.PerspectiveCamera(61, 1, 0.085, 14000)
+    const cam = this.cam
     const compact = matchMedia('(pointer: coarse)').matches
-    const light = (this.light = new T.OrthographicCamera(-61, 61, 61, -61, 0.5, 325))
-    const size = this.software ? 1024 : compact ? 1024 : 2048
-    const shadow = (this.shadow = new T.WebGLRenderTarget(size, size, {
-      depthTexture: new T.DepthTexture(size, size),
-    }))
-    const leaf = new T.TextureLoader().load('life.webp', () => (this.dirty = true))
-    const sun = node(-0.52, 0.71, -0.535).normalize()
-    const uniforms = (this.uniforms = {
-      leaf: { value: leaf },
-      depths: { value: shadow.depthTexture },
-      shadowVP: { value: new T.Matrix4() },
-      time: { value: 0 },
-      inside: { value: 0 },
-      sun: { value: sun },
-      shell: { value: 0 },
-      foot: { value: node(0, 0, 0) },
-      driveForward: { value: new T.Vector2() },
-      quality: { value: 1 / size },
+    this.light = new T.OrthographicCamera(-61, 61, 61, -61, 0.5, 325)
+    const size = this.software || compact ? 1024 : 2048
+    this.gpu = new GPU(context, size, report, () => {
+      this.dirty = true
     })
-    const shader = (u, fs = fragmentShader) =>
-      new T.ShaderMaterial({ vertexShader, fragmentShader: fs, uniforms: u, side: T.DoubleSide })
-    this.material = shader(uniforms)
-    this.simple = shader(
-      uniforms,
-      `
-    varying vec3 pos,tint;
-    varying float kind;
-    varying vec2 coords;
-    uniform sampler2D leaf;
-    uniform vec3 sun;
-    uniform float inside;
-    ${contact}
-    void main(){
-      vec3 c=tint;
-      vec3 n=normalize(cross(dFdx(pos),dFdy(pos)));
-      if(kind>11.5){
-        vec4 tex=texture2D(leaf,coords);
-        if(tex.a<.38)discard;
-        c*=tex.rgb*1.24;
-      }
-      if(abs(kind-11.)<.5)c=tint*1.2;
-      else if(inside>.5)c*=vec3(1.,.93,.86);
-      else c*=vec3(.59,.61,.66)+n.y*.14+max(0.,dot(n,sun))*vec3(.53,.45,.33);
-      if(n.y>.5 && kind>.5 && kind<3.5)c*=grounding(pos);
-      gl_FragColor=vec4(mix(c,vec3(.8,.854,.87),smoothstep(27.,155.,distance(pos,cameraPosition))),1.);
-    }`,
-    )
-    this.shellMat = shader({ ...uniforms, shell: { value: 1 } })
-    this.shellMat.transparent = true
-    this.shellMat.depthWrite = false
-    this.shadowMat = shader({ time: uniforms.time, leaf: uniforms.leaf }, cutout)
-    this.sky = new T.Mesh(
-      new T.SphereGeometry(10500, 32, 20),
-      new T.ShaderMaterial({
-        uniforms: { sun: uniforms.sun, time: uniforms.time },
-        vertexShader:
-          'varying vec3 ray; void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-        fragmentShader: skyShader,
-        side: T.BackSide,
-        depthWrite: false,
-      }),
-    )
-    this.sky.renderOrder = 100
-    scene.add(this.sky)
-    const key = new T.DirectionalLight(0xfff1d4, 2.45)
-    key.position.copy(sun)
-    scene.add(key, new T.HemisphereLight(0xddeeff, 0xb09082, 1.63))
+    this.uniforms = {
+      time: 0,
+      inside: 0,
+      sun: node(-0.52, 0.71, -0.535).normalize(),
+      shadowVP: new T.Matrix4(),
+      foot: node(0, 0, 0),
+      driveForward: new T.Vector2(),
+      quality: 1 / size,
+    }
+    canvas.addEventListener('webglcontextlost', () => report('Graphics context lost. Reload to resume.'))
     this.loaded = new Map()
     this.pending = new Set()
     this.failed = new Map()
@@ -98,12 +46,11 @@ export class View {
       if (!this.details.has(item.tile)) this.details.set(item.tile, [])
       this.details.get(item.tile).push(item)
     }
-    this.blocks = new T.Scene()
-    scene.add(this.blocks)
     this.worker = new Worker('worker.js')
     this.worker.onmessage = (e) => this.receive(e.data)
     this.worker.onerror = (e) => report('Streaming error ' + e.message)
     this.stamp = ''
+    this.scheduleKey = ''
     this.lastFocus = null
     this.dirty = true
     this.maxScale = this.software ? 1.0 : compact ? 1.05 : 1.35
@@ -111,99 +58,63 @@ export class View {
     this.fullScale = this.maxScale
     this.interactive = false
     this.resize = () => {
+      this.resized = true
       this.dirty = true
-      gl.setPixelRatio(
-        Math.min(devicePixelRatio, this.maxScale, Math.sqrt(2100000 / (innerWidth * innerHeight))),
-      )
-      gl.setSize(innerWidth, innerHeight, false)
+      const scale = Math.min(devicePixelRatio, this.maxScale, Math.sqrt(2100000 / (innerWidth * innerHeight)))
+      this.gpu.engine.setSize(Math.floor(innerWidth * scale), Math.floor(innerHeight * scale))
       cam.aspect = innerWidth / innerHeight
       cam.fov = cam.aspect < 1 ? 76 : 60
       cam.updateProjectionMatrix()
     }
     this.resize()
     window.addEventListener('resize', this.resize)
-    gl.debug.onShaderError = (g, p, v, f) =>
-      report(g.getShaderInfoLog(v) || g.getShaderInfoLog(f) || 'Shader failed')
+  }
+  visibleEditCopies(key) {
+    const block = this.loaded.get(key)
+    return block?.visible ? block.userData.editCopies : 0
+  }
+  attached(key) {
+    return [...(this.loaded.get(key)?.art.keys() || [])]
   }
   async avatar() {
     if (this.rig || this.avatarLoading) return
     this.avatarLoading = true
     try {
-      const gltf = await new GLTFLoader().loadAsync(this.pkg.avatar)
-      this.rig = gltf.scene
-      this.scene.add(this.rig)
-      this.mixer = new T.AnimationMixer(this.rig)
-      this.clips = ['Idle', 'Walk', 'Run'].map((name) =>
-        this.mixer.clipAction(T.AnimationClip.findByName(gltf.animations, name)).play(),
-      )
+      const asset = await loadArt(this.gpu, this.pkg.avatar)
+      this.rig = { asset, matrix: new T.Matrix4() }
+      this.stamp = ''
     } catch (e) {
-      this.report('Avatar unavailable • ' + e.message)
+      this.report('Avatar unavailable · ' + e.message)
+    } finally {
+      this.avatarLoading = false
     }
-    this.avatarLoading = false
   }
   async loadDetail(g, item) {
-    const state = g.userData
-    state.attached ||= new Set()
-    state.loading ||= new Set()
-    if (state.loading.has(item.id) || state.attached.has(item.id) ||
-        performance.now() < (this.failed.get(item.file) || 0)) return
-    state.loading.add(item.id)
+    if (g.loading.has(item.id) || g.art.has(item.id) || performance.now() < (this.failed.get(item.file) || 0))
+      return
+    g.loading.add(item.id)
     try {
-      const { scene } = await new GLTFLoader().loadAsync('chunks/' + item.file)
+      const asset = await loadArt(this.gpu, 'chunks/' + item.file)
+      if (this.loaded.get(item.tile) !== g) return asset.dispose()
       const [east, north, z] = item.anchor
-      scene.updateMatrixWorld(true)
-      const parts = []
-      scene.traverse((o) => {
-        if (!o.isMesh) return
-        const mesh = new T.Mesh(o.geometry.clone(), o.material)
-        // glTF is already Y up. The per-scene anchor is the only extra translation.
-        mesh.geometry.applyMatrix4(o.matrixWorld).translate(east, z, -north)
-        mesh.geometry.setAttribute('paint', new T.Uint8BufferAttribute(
-          new Uint8Array(mesh.geometry.attributes.position.count * 4), 4))
-        mesh.geometry.computeBoundingSphere()
-        // Retain the PBR base texture in the indirect daylight contribution.
-        // Sky bounce on south-facing walls and a cool reflected sky in glass.
-        mesh.material.emissive.copy(mesh.material.color)
-        mesh.material.emissiveMap = mesh.material.map
-        mesh.material.emissiveIntensity = .15
-        if (mesh.material.name.startsWith('Glass_Plain')) {
-          mesh.material.emissive.setRGB(.10, .18, .23)
-          mesh.material.emissiveIntensity = .55
-        }
-        mesh.userData.detail = item.id
-        parts.push(mesh)
-      })
-      if (!parts.length) throw Error('Missing mesh')
-      if (this.loaded.get(item.tile) !== g) {
-        for (const mesh of parts) this.releasePart(mesh)
-        return
-      }
-      g.add(...parts)
-      state.attached.add(item.id)
-      this.failed.delete(item.file)
+      g.art.set(item.id, { asset, matrix: new T.Matrix4().makeTranslation(east, z, -north) })
       this.dirty = true
+      this.failed.delete(item.file)
       this.stamp = ''
     } catch (e) {
       this.failed.set(item.file, performance.now() + 9000)
       this.report(item.source + ' · ' + e.message)
     } finally {
-      state.loading.delete(item.id)
-    }
-  }
-  releasePart(o) {
-    if (o.isInstancedMesh) return o.dispose()
-    o.geometry.dispose()
-    if (o.userData.detail) {
-      for (const v of Object.values(o.material)) if (v?.isTexture) v.dispose()
-      o.material.dispose()
+      g.loading.delete(item.id)
     }
   }
   evict(key) {
     const g = this.loaded.get(key)
     if (!g) return
-    this.blocks.remove(g)
     this.loaded.delete(key)
-    for (const o of g.children) this.releasePart(o)
+    for (const item of g.art.values()) item.asset.dispose()
+    this.gpu.release(g.mesh)
+    this.dirty = true
   }
   request(key) {
     if (key === this.deferKey) return
@@ -222,68 +133,36 @@ export class View {
     if (key === this.reloadKey) this.reloadKey = null
     return true
   }
-  receive({ key, positions, paint, models, error, ranges, lods, copies }) {
+  receive(data) {
+    const { key, models, error, copies } = data
     this.pending.delete(key)
     if (error) {
       this.failed.set(key, performance.now() + 6000)
-      this.report('Block ' + key + ' • ' + error)
+      this.report('Block ' + key + ' · ' + error)
       return
     }
     this.failed.delete(key)
-    const geo = new T.BufferGeometry()
-    geo.setAttribute('position', new T.BufferAttribute(positions, 3))
-    geo.setAttribute('paint', new T.BufferAttribute(paint, 4))
-    geo.computeBoundingSphere()
+    const mesh = this.gpu.create(data)
+    this.dirty = true
     if (key.startsWith('model_')) {
-      this.models.set(key, geo)
-      for (const g of this.loaded.values()) if (g.spots?.[key]) this.place(g, key)
+      this.models.set(key, mesh)
       return
     }
-    const g = new T.Group()
-    g.name = key
-    g.userData.editCopies = copies
-    g.spots = models
-    if (positions.length) {
-      if (ranges) {
-        for (let i = 0; i < ranges.length - 1; i++) {
-          const part = new T.BufferGeometry(),
-            a = ranges[i],
-            b = ranges[i + 1]
-          part.setAttribute('position', new T.BufferAttribute(positions.subarray(a * 9, b * 9), 3))
-          part.setAttribute('paint', new T.BufferAttribute(paint.subarray(a * 12, b * 12), 4))
-          part.userData.lods = lods[i]
-          part.computeBoundingSphere()
-          g.add(new T.Mesh(part, this.material))
-        }
-      } else g.add(new T.Mesh(geo, key === 'shell' ? this.shellMat : this.material))
+    const dynamic = ['shell', 'cockpit', 'car'].includes(key)
+    const g = {
+      mesh,
+      spots: models,
+      dynamic,
+      userData: { editCopies: copies },
+      art: new Map(),
+      loading: new Set(),
     }
     this.loaded.set(key, g)
-    for (const id in models)
-      if (this.models.has(id)) this.place(g, id)
-      else this.request(id)
-    if (key === 'car' || key === 'cockpit') {
+    for (const id in models) this.request(id)
+    if (dynamic) {
+      g.matrix = new T.Matrix4()
       this[key] = g
-      this.scene.add(g)
-    } else if (key === 'shell') {
-      this.shell = g
-      this.scene.add(g)
-    } else this.blocks.add(g)
-    this.dirty = true
-  }
-  place(g, id) {
-    const a = g.spots[id]
-    const mesh = new T.InstancedMesh(this.models.get(id), this.material, a.length / 7)
-    const m = new T.Matrix4()
-    for (let i = 0; i < a.length; i += 7) {
-      m.makeRotationY(a[i + 6])
-        .scale(node(a[i + 3], a[i + 5], a[i + 4]))
-        .setPosition(a[i], a[i + 2], -a[i + 1])
-      mesh.setMatrixAt(i / 7, m)
     }
-    mesh.computeBoundingSphere()
-    g.add(mesh)
-    delete g.spots[id]
-    this.dirty = true
   }
   tile(x, y) {
     const t = this.pkg.tile
@@ -299,16 +178,26 @@ export class View {
       this.request('shell')
       const i = Math.round(x / t),
         j = Math.round(y / t)
-      const list = []
-      for (let a = i - 2; a <= i + 2; a++)
-        for (let b = j - 2; b <= j + 2; b++) {
-          let dist = Math.hypot(
-            Math.max(0, Math.abs(a * t - x) - t / 2),
-            Math.max(0, Math.abs(b * t - y) - t / 2),
-          )
-          if (dist < (this.software ? 195 : 362)) list.push({ key: a + '_' + b, dist })
-        }
-      for (const d of list.sort((a, b) => a.dist - b.dist)) if (this.pending.size < 4) this.request(d.key)
+      // Reuse distance ordering until the player moves two metres. Failed
+      // requests can retry, even while the camera remains stationary.
+      const scheduleKey = [i, j, Math.round(x / 2), Math.round(y / 2)].join(',')
+      if (scheduleKey !== this.scheduleKey) {
+        this.scheduleKey = scheduleKey
+        const list = []
+        for (let a = i - 2; a <= i + 2; a++)
+          for (let b = j - 2; b <= j + 2; b++) {
+            let dist = Math.hypot(
+              Math.max(0, Math.abs(a * t - x) - t / 2),
+              Math.max(0, Math.abs(b * t - y) - t / 2),
+            )
+            if (dist < (this.software ? 195 : 362)) list.push({ key: a + '_' + b, dist })
+          }
+        this.order = list.sort((a, b) => a.dist - b.dist)
+      }
+      for (const d of this.order) {
+        if (this.pending.size >= 4) break
+        this.request(d.key)
+      }
     }
     for (const [key, g] of this.loaded) {
       if (key === 'car' || key === 'cockpit' || key === 'shell') continue
@@ -321,16 +210,17 @@ export class View {
       const [a, b] = key.split('_').map(Number)
       const d = Math.hypot(x - a * t, y - b * t)
       g.visible = d < (this.software ? 342 : 535)
+      for (const id in g.spots) if (!this.models.has(id)) this.request(id)
       if (g.visible && this.details.has(key))
         for (const item of this.details.get(key)) this.loadDetail(g, item)
-      if (d > 730) {
+      if (d > (this.mobile ? 615 : 730)) {
         this.evict(key)
       }
     }
   }
   draw(p, dt) {
     this.stream(p)
-    if (!this.lastFocus && !this.loaded.has(this.current)) return false
+    if (!this.gpu.ready() || (!this.lastFocus && !this.loaded.has(this.current))) return false
     const stamp = [
       p.x,
       p.y,
@@ -350,30 +240,41 @@ export class View {
     const pose = [p.x, p.y, p.yaw, p.look, p.pitch].join('|')
     if (this.pose && pose !== this.pose) this.motionAt = performance.now()
     this.pose = pose
-    const interactive = this.software && performance.now() - (this.motionAt || -1e4) < 380
+    const moving = performance.now() - (this.motionAt || -1e4) < 380
+    if (!this.software && moving) {
+      this.loadScore = Math.max(0, Math.min(12, (this.loadScore || 0) + (dt > 0.042 ? 2 : -0.4)))
+      if (this.loadScore > 8) this.adaptive = true
+      if (this.loadScore < 1) this.adaptive = false
+    }
+    const interactive = moving && (this.software || this.adaptive === true)
     if (interactive !== this.interactive) {
       this.interactive = interactive
       this.maxScale = interactive
-        ? Math.min(0.67, Math.sqrt(145000 / (innerWidth * innerHeight)))
+        ? this.software
+          ? Math.min(0.67, Math.sqrt(145000 / (innerWidth * innerHeight)))
+          : Math.min(0.92, Math.sqrt(700000 / (innerWidth * innerHeight)))
         : this.fullScale
       this.resize()
     }
     const stale = this.stamp === stamp
     if (!stale) this.lastMove = performance.now()
+    // On CPU-backed WebGL, coalesce stationary refinements while worker
+    // responses arrive. Never delay player input or a different camera pose.
     if (
       this.software &&
+      !interactive &&
       this.pending.size &&
-      this.lastFocus &&
-      performance.now() - this.lastMove < 1000 &&
-      this.loaded.has(this.current) &&
+      this.drawnPose === pose &&
       this.renderKey === this.current &&
-      !this.interactive &&
-      !this.firstRefine
-    ) {
-      this.firstRefine = true
-      return true
-    }
-    this.firstRefine = false
+      performance.now() - this.drawnAt < 750 &&
+      !this.resized &&
+      !this.rig &&
+      !p.driving
+    )
+      return this.loaded.has(this.current)
+    this.resized = false
+    this.drawnAt = performance.now()
+    this.drawnPose = pose
     this.renderKey = this.current
     if (stale && !this.dirty && this.software && performance.now() - this.lastMove > 300)
       return this.loaded.has(this.current)
@@ -402,38 +303,29 @@ export class View {
     }
     if (this.cockpit) {
       this.cockpit.visible = driving && p.cockpit
-      this.cockpit.position.set(x, z - 0.035, -y)
-      this.cockpit.rotation.y = -yaw
+      this.cockpit.matrix.makeRotationY(-yaw).setPosition(x, z - 0.035, -y)
     }
     cam.position.copy(eye).add(vec(-Math.sin(a) * back, -Math.cos(a) * back, back * (driving ? 0.29 : 0.187)))
     cam.rotation.set(pitch - (driving && p.cockpit ? 0.07 : 0), -a, 0, 'YXZ')
-    this.sky.position.copy(cam.position)
-    u.time.value += dt
-    u.inside.value = room ? 1 : 0
-    u.foot.value.set(x, driving ? 2 : follow ? 1 : 0, -y)
-    u.driveForward.value.set(Math.sin(yaw), -Math.cos(yaw))
+    cam.updateMatrixWorld(true)
+    u.time += dt
+    u.inside = room ? 1 : 0
+    u.foot.set(x, driving ? 2 : follow ? 1 : 0, -y)
+    u.driveForward.set(Math.sin(yaw), -Math.cos(yaw))
     if (this.shell) this.shell.visible = !room
     if (this.car) {
       this.car.visible = driving && !p.cockpit
       if (driving) {
-        this.car.position.set(x, z - 0.035, -y)
-        this.car.rotation.y = -yaw
+        this.car.matrix.makeRotationY(-yaw).setPosition(x, z - 0.035, -y)
       }
     }
     if (p.follow && !driving && !room) this.avatar()
     if (this.rig) {
       this.rig.visible = follow && !driving && back > 0.7
       if (this.rig.visible) {
-        this.rig.position.set(x, z, -y)
-        this.rig.rotation.y = Math.PI - yaw
-        const pace = Math.abs(p.speed),
-          step = pace < 0.15 ? 0 : pace < 3 ? 1 : 2
-        this.clips.forEach((c, i) =>
-          c.setEffectiveWeight(
-            T.MathUtils.lerp(c.getEffectiveWeight(), i === step ? 1 : 0, Math.min(1, dt * 12)),
-          ),
-        )
-        this.mixer.update(dt)
+        this.rig.matrix.makeRotationY(Math.PI - yaw).setPosition(x, z, -y)
+        this.pace = Math.abs(p.speed)
+        this.dt = dt
       }
     }
     if (
@@ -443,48 +335,18 @@ export class View {
         this.lastFocus.distanceTo(eye) > 9 ||
         (this.dirty && performance.now() - (this.lastShadow || 0) > 380))
     ) {
-      this.light.position.copy(eye).addScaledVector(u.sun.value, 155)
+      this.light.position.copy(eye).addScaledVector(u.sun, 155)
       this.light.lookAt(eye)
       this.light.updateMatrixWorld()
-      u.shadowVP.value.multiplyMatrices(this.light.projectionMatrix, this.light.matrixWorldInverse)
-      this.blocks.overrideMaterial = this.shadowMat
-      this.gl.setRenderTarget(this.shadow)
-      this.gl.render(this.blocks, this.light)
-      this.gl.setRenderTarget(null)
-      this.blocks.overrideMaterial = null
+      u.shadowVP.multiplyMatrices(this.light.projectionMatrix, this.light.matrixWorldInverse)
+      this.gpu.pass(this, this.light, true)
       this.lastFocus = eye.clone()
       this.dirty = false
       this.lastShadow = performance.now()
     }
-    if (this.software && !room) {
-      const center = vec(x, y, z)
-      for (const g of this.blocks.children)
-        if (g.visible)
-          for (const m of g.children) {
-            const sphere = m.isInstancedMesh ? m.boundingSphere : m.geometry.boundingSphere
-            if (!sphere) {
-              m.geometry.computeBoundingSphere()
-              continue
-            }
-            const dist = sphere.center.distanceTo(center) - sphere.radius
-            m.visible = dist < (interactive ? 112 : 230)
-            const geo = m.geometry,
-              levels = geo.userData.lods
-            if (levels) {
-              const level = interactive ? (dist > 62 ? 2 : dist > 28 ? 1 : dist > 4 ? 0 : -1) : -1
-              geo.setDrawRange(0, level < 0 ? Infinity : 3 * levels[level])
-            }
-          }
-    }
     if (room) this.dirty = false
-    u.quality.value = interactive ? -Math.abs(u.quality.value) : Math.abs(u.quality.value)
-    if (this.software) {
-      const shader = interactive ? this.simple : this.material
-      this.blocks.traverseVisible((obj) => {
-        if (obj.isMesh && !obj.userData.detail) obj.material = shader
-      })
-    }
-    this.gl.render(this.scene, cam)
+    u.quality = interactive ? -Math.abs(u.quality) : Math.abs(u.quality)
+    this.gpu.pass(this, cam, false)
     return this.loaded.has(this.current)
   }
 }

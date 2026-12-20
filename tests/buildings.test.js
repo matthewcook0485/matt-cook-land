@@ -11,7 +11,7 @@ const byId=new Map(buildings.map(b=>[b.id,b]))
 const report=read('buildings-coverage.json')
 const {roads,water}=read('land.json')
 const {hull}=read('habitat.json')
-const rooms=read('rooms.json')
+const stops=read('stops.json')
 // Isolate building clearances from water, parked cars and the glass boundary.
 const world=new World({roads,water:[],buildings,obstacles:[],hull:{...hull,deck_radius:9000}})
 
@@ -123,7 +123,7 @@ test('block report covers both municipal components and all outline IDs without 
     if(b.source)assert.equal(item.rights,'reference-only')
     if(b.status==='inferred')assert.ok(item.gaps.includes('facade'))
   }
-  assert.equal(features.reduce((sum,f)=>sum+(f.doors||0),0),9)
+  assert.equal(features.reduce((sum,f)=>sum+(f.doors||0),0),0)
 })
 
 test('aerial corrections keep source IDs, preserve the archive and change only physical coverage',()=>{
@@ -144,9 +144,10 @@ test('aerial corrections keep source IDs, preserve the archive and change only p
   assert.equal(wing.status,'inferred')
 })
 
-test('every building approach for the playable interiors is clear before mesh streaming',()=>{
-  for(const room of rooms)for(const d of room.doors){
-    const [x,y]=d.outside
+test('every exterior stop is clear before mesh streaming',()=>{
+  assert.ok(stops.length >= 6)
+  for(const room of stops){
+    const [x,y]=room.pose
     assert.ok(world.clear(x,y,.29),room.id)
   }
   for(const b of buildings.filter(b=>b.clearance)){

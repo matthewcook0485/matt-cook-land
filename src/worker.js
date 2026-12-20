@@ -44,25 +44,15 @@ onmessage = async ({ data: { key, file, triangles: n, instances, reload, edit } 
       off += count * 7
     }
     if (off !== f.length) throw Error('Bad block length')
-    let ranges, lods
+    let ranges, lods, bounds
     let xyz = positions,
       rgb = paint
-    if (n > 3500 && /^[-0-9]+_/.test(key)) {
-      // Keep each Blender triangle intact. Partition once off-thread so the
-      // renderer can cull rear and off-screen blocks in dense districts.
-      const buckets = new Map()
-      for (let i = 0; i < n; i++) {
-        const id = Math.floor(positions[i * 9] / 42) * 8192 + Math.floor(positions[i * 9 + 2] / 42)
-        if (!buckets.has(id)) buckets.set(id, [])
-        buckets.get(id).push(i)
-      }
-      xyz = new Float32Array(n * 9)
-      rgb = new Uint8Array(n * 12)
-      ranges = [0]
-      lods = []
-      let at = 0
-      // Projected area culling uses complete triangles from the same authored mesh.
-      const sizes = new Float32Array(n)
+    if (n && (/^[-0-9]+_/.test(key) || key === 'shell' || key.startsWith('model_'))) {
+      // Group by centroid and scale. Long road or roof faces should not
+      // keep the small trim behind the player in the camera frustum.
+      const buckets = new Map(),
+        sizes = new Float32Array(n)
+      const model = key.startsWith('model_')
       for (let i = 0; i < n; i++) {
         const a = 9 * i,
           x = positions[a],
@@ -74,20 +64,54 @@ onmessage = async ({ data: { key, file, triangles: n, instances, reload, edit } 
         const r = positions[a + 6] - x,
           s = positions[a + 7] - y,
           t = positions[a + 8] - z
-        sizes[i] = Math.hypot(v * t - w * s, w * r - u * t, u * s - v * r) * 0.5
+        const size = (sizes[i] = Math.hypot(v * t - w * s, w * r - u * t, u * s - v * r) * 0.5)
+        const cell =
+          key === 'shell'
+            ? 2100
+            : size > 1.2 || Math.max(Math.abs(u), Math.abs(w), Math.abs(r), Math.abs(t)) > 8
+              ? 46
+              : 14
+        const id = model
+          ? 0
+          : (b[i * 40 + 39] >= 128 ? 1e12 : 0) +
+            cell * 1e8 +
+            Math.floor((x + (u + r) / 3) / cell) * 8192 +
+            Math.floor((z + (w + t) / 3) / cell)
+        if (!buckets.has(id)) buckets.set(id, [])
+        buckets.get(id).push(i)
       }
+      xyz = new Float32Array(n * 9)
+      rgb = new Uint8Array(n * 12)
+      ranges = [0]
+      lods = []
+      bounds = []
+      let at = 0
       for (const ids of buckets.values()) {
-        ids.sort((a, b) => sizes[b] - sizes[a])
-        lods.push([0.008, 0.035, 0.14].map((area) => ids.findLastIndex((i) => sizes[i] >= area) + 1))
+        const min = [Infinity, Infinity, Infinity],
+          max = [-Infinity, -Infinity, -Infinity]
+        if (key !== 'shell') ids.sort((a, b) => sizes[b] - sizes[a])
+        lods.push(
+          [0.002, 0.01, 0.04, 0.15, 0.45, 1.5].map((area) => ids.findLastIndex((i) => sizes[i] >= area) + 1),
+        )
         for (const i of ids) {
-          for (let j = 0; j < 9; j++) xyz[at * 9 + j] = positions[i * 9 + j]
+          for (let j = 0; j < 9; j++) {
+            const axis = j % 3,
+              c = (xyz[at * 9 + j] = positions[i * 9 + j])
+            min[axis] = Math.min(min[axis], c)
+            max[axis] = Math.max(max[axis], c)
+          }
           for (let j = 0; j < 12; j++) rgb[at * 12 + j] = paint[i * 12 + j]
           at++
         }
+        bounds.push([...min, ...max, b[ids[0] * 40 + 39] >= 128])
         ranges.push(at)
       }
     }
-    postMessage({ key, positions: xyz, paint: rgb, models, ranges, lods, copies }, [xyz.buffer, rgb.buffer, buf])
+    postMessage({ key, positions: xyz, paint: rgb, models, ranges, lods, bounds, copies }, [
+      xyz.buffer,
+      rgb.buffer,
+      buf,
+    ])
   } catch (e) {
     postMessage({ key, error: String(e) })
   }

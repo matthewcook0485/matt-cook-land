@@ -81,6 +81,7 @@ def report():
     buildings = load('buildings.json')
     land = load('land.json')
     rooms = {q['id']:q for q in load('rooms.json')}
+    stops = {q['id']:q for q in load('stops.json')}
     district,near = boundaries(land['city']),streets(land['roads'])
     groups = {r['id']:dict(road=r['id'],name=r['name'],width_m=round(r['w']*2,3),
                            streetscape='aerial-section' if r['fitted'] else 'model-section',
@@ -94,8 +95,8 @@ def report():
         e = FACADE.get(i,b['front'])
         before,after = p[e],p[(e+1)%len(p)]
         use = DOORS.get(i)
-        doors = rooms[use]['doors'] if use else []
-        point = doors[0]['outside'][:2] if doors else [(a+c)/2 for a,c in zip(before,after)]
+        doors = rooms.get(use, {}).get('doors', [])
+        point = stops[use]['pose'][:2] if use in stops else [(a+c)/2 for a,c in zip(before,after)]
         meters,r = near(*point)
         group=groups[r]
         place=district(*center(p))
@@ -104,7 +105,7 @@ def report():
         photo = b['status']=='photo'
         drawing = b['status']=='drawing'
         front = ('photo-layout' if f else 'photo-cues') if photo else b['status']
-        entry = 'linked' if use else ('photo-layout' if photo and 'd' in f.get('front',[]) else 'unverified')
+        entry = 'linked' if doors else ('photo-layout' if photo and 'd' in f.get('front',[]) else 'unverified')
         roof = ['estimated','envelope','flat-fit','ridge-fit','hip-fit'][b.get('fit',[0]*4)[3]]
         if i==1614:
             roof='partial-grid'
@@ -130,19 +131,19 @@ def report():
         if i==1614:
             item.update(study='2022 USGS 3DEP and 2025 USDA NAIP, tile 65',detail='school.md',
                         roofGap='Northeast enclosure and height inferred from the later roof and neighboring elevations.')
-        if use:
+        if doors:
             item.update(room=use,doors=len(doors))
         group['features'].append(item)
     return dict(format=1,unit='one outline record, not a verified property or household',
             attribution='© Microsoft and © OpenStreetMap contributors. ODbL 1.0. See buildings.md.',
             inputs={name:sha256((ROOT/name).read_bytes()).hexdigest()
-                    for name in ('buildings.json','land.json','rooms.json')},
+                    for name in ('buildings.json','land.json','rooms.json','stops.json')},
             sources={
                 'outline':'buildings.json[id].origin. Microsoft ML footprints uploaded 2026-02-23, ODbL 1.0. IDs 7783+ use public-domain 2022 USGS 3DEP and 2025 USDA NAIP studies.',
                 'facade':'Look up the matching id in buildings.json for source, note and facade details. Reference-only, photographer rights retained. Capture date unknown unless independently documented. Confidence rates identity only.',
                 'roof':'2022 USGS 3DEP and 2025 USDA NAIP, public domain. Codes describe available evidence. Some authored shapes supersede fits.',
                 'entrance':'2026-12-20 v16 study and rooms.json, modeled approaches. Linked means playable, never surveyed or guaranteed to match the physical door.',
-                'streetscape':'2026 TIGER/Line centerlines and 2025 USDA NAIP, public domain. Nearest road to front midpoint or first playable approach. Streetscape gaps measure cross-section support only. Furniture and exact curb positions are not verified.',
+                'streetscape':'2026 TIGER/Line centerlines and 2025 USDA NAIP, public domain. Nearest road to front midpoint or exterior stop. Streetscape gaps measure cross-section support only. Furniture and exact curb positions are not verified.',
                 'limitations':'Redcrest has HABS measured elevation drawings. Field recognition, current occupancy and complete materials and entrance schedules remain unverified. Empty gap lists mean evidence exists in these categories only.'},
             summary=dict(outlines=len(buildings),featuresByStatus=totals,partCentroids=boundary,
                          roadSegments=len(groups),segmentsWithFeatures=sum(bool(g['features']) for g in groups.values()),

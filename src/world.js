@@ -75,6 +75,18 @@ export class World {
         this.all.push(s)
       }
   }
+  nearStop(x, y) {
+    let nearest = null,
+      range = 5
+    for (const stop of this.pkg.stops || []) {
+      const d = distance(x, y, stop.pose)
+      if (d < range) {
+        range = d
+        nearest = stop
+      }
+    }
+    return nearest
+  }
   elevation(x, y) {
     const g = this.pkg.grid,
       n = g.width,
@@ -147,6 +159,7 @@ export class Player {
     this.go(world.pkg.start)
   }
   go([x, y, yaw], room = null) {
+    if (room && !this.world.pkg.rooms?.includes(room)) return false
     const p = this.world.safe(x, y, room)
     if (!p) return false
     this.x = p[0]
@@ -212,8 +225,10 @@ export class Player {
         .filter((s) => Math.hypot(s.x - x, s.y - y) < (s.r || 2.2))
         .sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0]
     }
-    for (const r of this.world.pkg.rooms)
+    for (const r of this.world.pkg.rooms || [])
       for (const d of r.doors)
         if (distance(x, y, d.outside) < 3.6) return { label: 'Enter ' + r.name, room: r, pose: d.inside }
+    const stop = this.world.nearStop(x, y)
+    if (stop) return { label: 'About ' + stop.name, stop }
   }
 }

@@ -1,0 +1,218 @@
+{
+  "version": "ffb56ebd83c91cfd08e27202541fd86907e8b210 + local edits",
+  "content": "d81894994e9c27d3f1d85f34c3b2f6a2bc563f77e2e03a34e7a5cc1de2f08354",
+  "city": "a7d06a99d04b0e36f0b44c530cd2e89ad960eea86ffca4e4efd4ba6e715890a5",
+  "profile": "phone",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "browser": "156.0.8078.79",
+  "args": [
+    "--enable-unsafe-swiftshader"
+  ],
+  "transport": "playwright local file responses; new process, empty browser cache",
+  "input": "touch joystick, mobile viewport emulation only",
+  "date": "2026-12-20T22:27:12.239Z",
+  "cold": {
+    "toReadyRafMs": 5242.799999999814,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "backend": "software",
+    "width": 390,
+    "height": 844,
+    "dpr": 1,
+    "coarse": true,
+    "context": {
+      "alpha": true,
+      "antialias": false,
+      "depth": true,
+      "desynchronized": false,
+      "failIfMajorPerformanceCaveat": false,
+      "powerPreference": "high-performance",
+      "premultipliedAlpha": true,
+      "preserveDrawingBuffer": false,
+      "stencil": false,
+      "xrCompatible": false
+    }
+  },
+  "firstWalk": {
+    "startMs": 10813.6,
+    "endMs": 15117,
+    "durationMs": 4303.4,
+    "firstDrawMs": 344,
+    "renderSizes": {
+      "258x560": 28
+    },
+    "rafTimestampMs": {
+      "n": 27,
+      "mean": 146.29,
+      "p50": 116.7,
+      "p95": 283.4,
+      "p99": 383.2,
+      "max": 383.2,
+      "fps": 6.84,
+      "over50ms": 25,
+      "over100ms": 20
+    },
+    "rafElapsedMs": {
+      "n": 27,
+      "mean": 146.66,
+      "p50": 120.6,
+      "p95": 285.4,
+      "p99": 396.1,
+      "max": 396.1,
+      "fps": 6.82,
+      "over50ms": 27,
+      "over100ms": 21
+    },
+    "drawFrameMs": {
+      "n": 27,
+      "mean": 146.66,
+      "p50": 120.6,
+      "p95": 285.4,
+      "p99": 396.1,
+      "max": 396.1,
+      "fps": 6.82,
+      "over50ms": 27,
+      "over100ms": 21
+    },
+    "framesWithoutDraw": 0,
+    "calls": {
+      "n": 28,
+      "mean": 47.36,
+      "p50": 48,
+      "p95": 49,
+      "p99": 49,
+      "max": 49
+    },
+    "triangles": {
+      "n": 28,
+      "mean": 37375.57,
+      "p50": 36671,
+      "p95": 38268,
+      "p99": 38356,
+      "max": 38356
+    },
+    "instances": {
+      "n": 28,
+      "mean": 11.46,
+      "p50": 11,
+      "p95": 12,
+      "p99": 12,
+      "max": 12
+    },
+    "uploads": 0,
+    "tiles": [
+      "0_0"
+    ],
+    "start": [
+      -0.65,
+      -13.5,
+      0.14
+    ],
+    "end": [
+      0.31410199729010035,
+      -6.658607487505796,
+      0.14
+    ],
+    "metres": 6.91
+  },
+  "warmWalk": {
+    "startMs": 23198,
+    "endMs": 30175.4,
+    "durationMs": 6977.4,
+    "firstDrawMs": 94.9,
+    "renderSizes": {
+      "258x560": 101
+    },
+    "rafTimestampMs": {
+      "n": 100,
+      "mean": 68.83,
+      "p50": 50.1,
+      "p95": 166.6,
+      "p99": 199.9,
+      "max": 316.7,
+      "fps": 14.53,
+      "over50ms": 53,
+      "over100ms": 10
+    },
+    "rafElapsedMs": {
+      "n": 100,
+      "mean": 68.85,
+      "p50": 57.3,
+      "p95": 161.7,
+      "p99": 205.5,
+      "max": 313.6,
+      "fps": 14.52,
+      "over50ms": 67,
+      "over100ms": 11
+    },
+    "drawFrameMs": {
+      "n": 100,
+      "mean": 68.85,
+      "p50": 57.3,
+      "p95": 161.7,
+      "p99": 205.5,
+      "max": 313.6,
+      "fps": 14.52,
+      "over50ms": 67,
+      "over100ms": 11
+    },
+    "framesWithoutDraw": 0,
+    "calls": {
+      "n": 101,
+      "mean": 47.67,
+      "p50": 47,
+      "p95": 51,
+      "p99": 51,
+      "max": 51
+    },
+    "triangles": {
+      "n": 101,
+      "mean": 21924.47,
+      "p50": 21667,
+      "p95": 22911,
+      "p99": 23496,
+      "max": 23541
+    },
+    "instances": {
+      "n": 101,
+      "mean": 4.62,
+      "p50": 4,
+      "p95": 6,
+      "p99": 6,
+      "max": 6
+    },
+    "uploads": 0,
+    "tiles": [
+      "0_0"
+    ],
+    "start": [
+      -23,
+      5,
+      0
+    ],
+    "end": [
+      -23,
+      19.852222802222197,
+      0
+    ],
+    "metres": 14.85
+  },
+  "requests": 31,
+  "firstFullDraw": {
+    "t": 5242.799999999814,
+    "stamp": 5220.4,
+    "draws": 202,
+    "triangles": 91170,
+    "instances": 0,
+    "buffers": 24,
+    "bytes": 3039552,
+    "width": 390,
+    "height": 844,
+    "mode": "full",
+    "state": "ready",
+    "tile": "0_0"
+  },
+  "errors": []
+}

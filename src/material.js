@@ -12,12 +12,12 @@ void main(){
     p=instanceMatrix*p;
   #endif
   pos=(modelMatrix*p).xyz;
-  tint=paint.rgb/255.;
-  kind=min(12.,paint.w);
-  float uv=paint.w-12.;
+  tint=paint.rgb;
+  kind=min(12.,floor(255.*paint.w+.5));
+  float uv=floor(255.*paint.w+.5)-12.;
   coords=vec2((uv==1.||uv==2.)?1.:0.,uv>=2.?1.:0.);
   if(kind==12.)pos.x+=.075*sin(1.6*time+pos.y*.8+.4*pos.z);
-  gl_Position=projectionMatrix*viewMatrix*vec4(pos,1.);
+  gl_Position=vp*vec4(pos,1.);
 }`
 const noise = `
 float hash(vec2 p){
@@ -49,7 +49,12 @@ export const cutout = `
 varying float kind;
 varying vec2 coords;
 uniform sampler2D leaf;
-void main(){if(kind>11.5&&texture2D(leaf,coords).a<.38)discard;gl_FragColor=vec4(1.);}
+void main(){
+  #ifdef CUTOUTS
+    if(kind>11.5&&texture2D(leaf,coords).a<.38)discard;
+  #endif
+  gl_FragColor=vec4(1.);
+}
 `
 // A soft contact shadow on the road under the local moving player.
 export const contact = `
@@ -96,20 +101,15 @@ void main(){
   vec3 cam=pos-cameraPosition;
   float distanceToEye=length(cam);
   vec3 v=cam/distanceToEye;
-  if(shell>.5){
-    if(abs(kind-8.)<.5){
-      float gleam=.017+.031*pow(abs(dot(v,normalize(vec3(.4,.8,.23)))),8.);
-      gl_FragColor=vec4(tint,gleam);
-    }else gl_FragColor=vec4(mix(vec3(.54,.68,.775),tint,.38),abs(kind-11.)<.5?.86:.33);
-    return;
-  }
   vec3 n=normalize(cross(dFdx(pos),dFdy(pos)));
   vec3 refl=reflect(v,n);
   vec3 c=tint;
   int k=int(kind+.5);
   vec2 uv=abs(n.y)>.6?pos.xz:vec2(abs(n.x)>abs(n.z)?pos.z:pos.x,pos.y);
   vec4 tex=vec4(1.);
-  if(k==12){tex=texture2D(leaf,coords);if(tex.a<.38)discard;}
+  #ifdef CUTOUTS
+    if(k==12){tex=texture2D(leaf,coords);if(tex.a<.38)discard;}
+  #endif
   float sunlit=max(0.,dot(n,sun)),ao=shade(pos,n);
   float grain=hash(floor(uv*155.))-.5;
   float dust=noise(uv*.72)-.5;
@@ -161,4 +161,40 @@ void main(){
   float haze=smoothstep(25.,quality<0.?165.:355.,distanceToEye);
   c=mix(c,vec3(.807,.853,.875),haze);
   gl_FragColor=vec4(c,1.);
+}`
+
+export const simpleShader = `
+    varying vec3 pos,tint;
+    varying float kind;
+    varying vec2 coords;
+    uniform sampler2D leaf;
+    uniform vec3 sun;
+    uniform float inside;
+    ${contact}
+    void main(){
+      vec3 c=tint;
+      vec3 n=normalize(cross(dFdx(pos),dFdy(pos)));
+      #ifdef CUTOUTS
+      if(kind>11.5){
+        vec4 tex=texture2D(leaf,coords);
+        if(tex.a<.38)discard;
+        c*=tex.rgb*1.24;
+      }
+      #endif
+      if(abs(kind-11.)<.5)c=tint*1.2;
+      else if(inside>.5)c*=vec3(1.,.93,.86);
+      else c*=vec3(.59,.61,.66)+n.y*.14+max(0.,dot(n,sun))*vec3(.53,.45,.33);
+      if(n.y>.5 && kind>.5 && kind<3.5)c*=grounding(pos);
+      gl_FragColor=vec4(mix(c,vec3(.8,.854,.87),smoothstep(27.,155.,distance(pos,cameraPosition))),1.);
+    }`
+
+export const glassShader = `
+varying vec3 pos,tint;
+varying float kind;
+void main(){
+  vec3 v=normalize(pos-cameraPosition);
+  if(abs(kind-8.)<.5){
+    float gleam=.017+.031*pow(abs(dot(v,normalize(vec3(.4,.8,.23)))),8.);
+    gl_FragColor=vec4(tint,gleam);
+  }else gl_FragColor=vec4(mix(vec3(.54,.68,.775),tint,.38),abs(kind-11.)<.5?.86:.33);
 }`

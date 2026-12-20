@@ -10,10 +10,10 @@ const {hull} = read('habitat')
 const {decks} = read('square')
 const obstacles = ['square','life-obstacles','landmarks'].flatMap(name => read(name).obstacles || [])
 const buildings = read('buildings')
-const rooms = read('rooms')
+const rooms = read('rooms'), stops = read('stops')
 const route = read('square-walk')
 const bytes = file('land.bin')
-const world = new World({roads,water,grid,hull,buildings,obstacles,decks,rooms,start:[...route[0],0]},
+const world = new World({roads,water,grid,hull,buildings,obstacles,decks,rooms,stops,start:[...route[0],0]},
   new Int16Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 2))
 
 test('the square uses ten exact mapped rings and the Cup landing faces station 34.44 m', () => {
@@ -22,7 +22,7 @@ test('the square uses ten exact mapped rings and the Cup landing faces station 3
   for (const [id,ring] of Object.entries(outlines)) {
     assert.deepEqual(buildings.find(b=>b.id===Number(id)).p,ring)
   }
-  const [x,y,yaw] = rooms.find(r=>r.id==='cup').doors[0].outside
+  const [x,y,yaw] = stops.find(r=>r.id==='cup').pose
   const [west,,,east] = outlines['2678']
   const {d,p} = projection(x,y,east,west)
   const station = Math.hypot(p[0]-east[0],p[1]-east[1])
@@ -43,7 +43,7 @@ test('the gazebo staircase, octagonal deck, pier and ramp agree with the walk su
   assert.ok(Math.abs((z-Z)/(n-s))<.08)
 })
 
-test('walk Jones Park to the plaza, East Side Square and East Elm and enter the cafe with no map or meshes', () => {
+test('walk Jones Park to the plaza, East Side Square and East Elm to the cafe exterior with no map or meshes', () => {
   const p = new Player(world)
   let distance=0, z=world.floor(p.x,p.y)
   for (const [u,v] of route.slice(1)) {
@@ -62,12 +62,10 @@ test('walk Jones Park to the plaza, East Side Square and East Elm and enter the 
   }
   assert.ok(distance>240)
   const action=p.action()
-  assert.equal(action.room.id,'cup')
-  assert.ok(p.go(action.pose,action.room))
-  assert.equal(p.action().label,'Step outside')
-  assert.ok(p.go(p.action().pose))
+  assert.equal(action.stop.id,'cup')
+  assert.equal(action.room,undefined)
   assert.equal(p.room,null)
-  assert.deepEqual([p.x,p.y],route.at(-1))
+  assert.ok(Math.hypot(p.x-route.at(-1)[0],p.y-route.at(-1)[1])<.026)
 })
 
 test('the hotel drive-through stays open between the columns', () => {

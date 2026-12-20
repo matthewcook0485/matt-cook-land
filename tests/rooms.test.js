@@ -1,74 +1,83 @@
 import assert from 'node:assert/strict'
-import {readFileSync, statSync} from 'node:fs'
-import {test} from 'node:test'
-import {World, Player} from '../src/world.js'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { test } from 'node:test'
+import { gunzipSync } from 'node:zlib'
+import { World, Player } from '../src/world.js'
 
-const folder = new URL('../cities/canton/', import.meta.url)
-const read = name => JSON.parse(readFileSync(new URL(name+'.json', folder)))
+const here = new URL('../cities/canton/', import.meta.url)
+const read = name => JSON.parse(readFileSync(new URL(name + '.json', here)))
 const rooms = read('rooms')
+const audit = read('interior-audit')
+const stops = read('stops')
 const land = read('land')
 const square = read('square')
-const obstacles = [square,read('landmarks'),read('life-obstacles')].flatMap(o=>o.obstacles)
+const buildings = [...read('buildings'), ...read('additions')]
 const world = new World({
-  rooms, buildings:read('buildings'), obstacles, roads:land.roads, water:land.water,
-  hull:read('habitat').hull, decks:square.decks, grid:land.terrain, start:read('city').start
-}, new Int16Array(readFileSync(new URL('land.bin', folder)).buffer))
+  ...read('city'), rooms, stops, buildings,
+  obstacles: [square, read('landmarks'), read('life-obstacles')].flatMap(o => o.obstacles || []),
+  roads: land.roads, water: land.water, hull: read('habitat').hull, decks: square.decks,
+  grid: land.terrain,
+}, new Int16Array(readFileSync(new URL('land.bin', here)).buffer))
 
-test('Canton has distinct source files for the car and six interiors', () => {
-  assert.equal(new Set(rooms.map(r=>r.id)).size, 6)
-  assert.equal(rooms.reduce((n,r)=>n+r.doors.length, 0), 9)
-  assert.equal(rooms.reduce((n,r)=>n+r.spots.length, 0), 26)
-  for (const name of ['car', 'cockpit', ...rooms.map(r=>r.id)]) {
-    assert.ok(statSync(new URL('scenes/rooms_'+name+'.blend',folder)).size>0)
+test('All six historical visits are closed and each decision is documented', () => {
+  assert.equal(audit.defaultDecision, 'closed')
+  assert.deepEqual(rooms, [])
+  assert.equal(audit.rooms.length, 6)
+  assert.equal(new Set(audit.rooms.map(r => r.id)).size, 6)
+  assert.equal(audit.rooms.reduce((n,r) => n+r.legacyEntrances, 0), 9)
+  for (const r of audit.rooms) {
+    assert.equal(r.decision, 'closed')
+    assert.equal(r.eligible, false)
+    assert.equal(r.release, false)
+    assert.ok(r.confidence && r.blocker && r.nextAction && r.ownership && r.access && r.rights)
+    assert.ok(r.citations.length && r.citations.every(c => c.url.startsWith('https://') && c.supports))
+  }
+  assert.equal(audit.rooms.find(r => r.id === 'parlin').outlineId, 1642)
+  assert.equal(audit.separatePilot.outlineId, 3227)
+  assert.equal(audit.separatePilot.inLegacyDenominator, false)
+})
+
+test('The car and cockpit remain separate from the excluded room assets', () => {
+  const files = readdirSync(new URL('scenes/', here))
+  assert.deepEqual(files.filter(f => /^rooms_.*\.blend$/.test(f)).sort(), [
+    'rooms_car.blend', 'rooms_cockpit.blend',
+  ])
+  assert.equal(existsSync(new URL('../../proof/rooms_cup.blend', here)), false)
+})
+
+test('The six retired visits and present-day library have exterior stops without indoor data', () => {
+  assert.equal(new Set(stops.map(s => s.id)).size, stops.length)
+  const player = new Player(world)
+  for (const record of [...audit.rooms, { id: 'library', outlineId: audit.separatePilot.outlineId }]) {
+    const stop = stops.find(s => s.id === record.id)
+    assert.ok(stop, record.id)
+    assert.equal(stop.outlineId, record.outlineId)
+    assert.ok(buildings.some(b => b.id === stop.outlineId))
+    if (stop.id !== 'library') assert.deepEqual(stop.door, stop.pose)
+    assert.equal(stop.pose.length, 3)
+    assert.ok(stop.pose.every(Number.isFinite))
+    for (const key of ['inside','exit','spots','collision','doors','room']) assert.ok(!(key in stop))
+    const [x, y, angle] = stop.pose
+    for (let i = 0; i <= 30; i++) {
+      assert.ok(world.clear(x-i*.1*Math.sin(angle), y-i*.1*Math.cos(angle), .28), stop.id)
+    }
+    assert.ok(player.go(stop.pose))
+    assert.deepEqual([player.x, player.y], [x, y])
+    assert.ok(!player.room)
+    assert.ok(!player.action()?.room, stop.id)
+    assert.equal(player.action()?.stop?.id, stop.id)
+    assert.equal(player.go(stop.pose, { id: stop.id }), false)
+    assert.ok(!player.room)
   }
 })
 
-// Use the same collision query, action priority and selection radius as gameplay.
-// This establishes reachability between all room landings and active objects.
-// Check the exterior landing against the persistent city collision layer too.
-for (const room of rooms) test(room.name+' doors and activities are connected', () => {
-  const player = new Player(world)
-  for (const d of room.doors) {
-    const [x,y,angle] = d.outside
-    for (let s=0;s<=3;s+=.1) {
-      assert.ok(world.clear(x-s*Math.sin(angle), y-s*Math.cos(angle), .28), 'Blocked landing '+d.outside)
-    }
-    assert.ok(player.go(d.outside))
-    const action = player.action()
-    assert.equal(action?.room, room)
-    assert.equal(action.pose, d.inside)
-    assert.ok(player.go(action.pose, room))
-    assert.deepEqual([player.x,player.y],d.inside.slice(0,2))
-  }
-  const [sx,sy] = room.doors[0].inside
-  const visited = new Set()
-  const queue = []
-  function add(i,j) {
-    const k = (i+500)*2048+j+500
-    if (visited.has(k)) return
-    visited.add(k)
-    const x=sx+.1*i, y=sy+.1*j
-    if (Math.abs(x)>room.width/2 || y<0 || y>room.depth) return
-    if (world.clear(x,y,.28,room)) queue.push([i,j])
-  }
-  const reached = new Set()
-  add(0,0)
-  for(let k=0;k<queue.length;k++){
-    const [i,j]=queue[k]
-    player.x=sx+.1*i
-    player.y=sy+.1*j
-    const action=player.action()
-    if (action) reached.add(action.pose || action)
-    add(i-1,j)
-    add(i+1,j)
-    add(i,j-1)
-    add(i,j+1)
-  }
-  for (const d of room.doors) {
-    assert.ok(reached.has(d.outside), 'Unreachable exit at '+d.exit)
-    const i=Math.round((d.inside[0]-sx)*10)
-    const j=Math.round((d.inside[1]-sy)*10)
-    assert.ok(queue.some(([a,b])=>a===i&&b===j), 'Disconnected landing '+d.inside)
-  }
-  for (const spot of room.spots) assert.ok(reached.has(spot),spot.label)
+const cityFile = new URL('../../dist/city.mcl', here)
+test('A built Canton package contains no held interior geometry or navigation', {
+  skip: !existsSync(cityFile),
+}, () => {
+  const city = JSON.parse(gunzipSync(readFileSync(cityFile)))
+  if (city.id !== 'canton') return
+  assert.deepEqual(city.rooms ?? [], [])
+  assert.ok(!Object.keys(city.chunks).some(name => name.startsWith('room_')))
+  assert.ok(!readdirSync(new URL('./chunks/', cityFile)).some(file => file.startsWith('room_')))
 })

@@ -19,7 +19,7 @@ The table and block report describe the primary register. All six alternate-extr
 | Inferred frontage | 6,227 | The model estimates elevation and openings using the outline, available laser or aerial observations and neighboring palettes. |
 | Roof shape evidence | 4,194 | The source table contains 3,714 ridge fits, 283 hips and 197 flat fits. Another 2,761 records have height envelopes only. |
 
-Material colors and facade positions are estimates. Interior links exist at nine modeled doors serving six places. An entry on a residential facade is decorative. A mapped address, a roof match and a recognizable current elevation are separate claims. No façade has been certified in the field or by a blind recognition test.
+Material colors and facade positions are estimates. The nine modeled door links in v19 served six places. All six visits are [closed in the current revision](interior-audit.md). An entry on a residential facade is decorative. A mapped address, a roof match and a recognizable current elevation are separate claims. No façade has been certified in the field or by a blind recognition test.
 
 ## Redcrest
 

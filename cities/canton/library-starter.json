@@ -1,0 +1,326 @@
+{
+  "contract": "mcl-property-1",
+  "city_id": "canton",
+  "district": "D01",
+  "tile": "t18_20",
+  "property_id": "P-3227",
+  "building_id": "B-3227",
+  "outline_id": "3227",
+  "footprint_version": "v19",
+  "owner": "Sebastian",
+  "scope": "public exterior",
+  "footprint_sha256": "24ba1f5972db974efb7d435897eac0fa6d6fcc3c1a39f03b6466d76520f698d0",
+  "frontage_ids": [
+    "F-3227-01"
+  ],
+  "supersedes": null,
+  "asset_id": null,
+  "revision": null,
+  "crs": {
+    "projection": "AEQD",
+    "lat_0": 40.556415,
+    "lon_0": -90.034846,
+    "datum": "WGS84",
+    "vertical": "NAVD88 minus 200 m",
+    "units": "m"
+  },
+  "orientation": {
+    "blender": [
+      "east",
+      "north",
+      "up"
+    ],
+    "game": [
+      "east",
+      "north",
+      "up"
+    ],
+    "glb": [
+      "east",
+      "up",
+      "south"
+    ]
+  },
+  "origin": [
+    -324.13,
+    102.335,
+    -6.22387
+  ],
+  "scale": 1,
+  "anchors": [
+    {
+      "id": "Chestnut.LibraryWest",
+      "lat": 40.557217496,
+      "lon": -90.038860371,
+      "game": [
+        -340.0,
+        89.121229,
+        -6.461242
+      ]
+    },
+    {
+      "id": "Chestnut.LibraryEast",
+      "lat": 40.557221467,
+      "lon": -90.038511348,
+      "game": [
+        -310.439178,
+        89.560822,
+        -6.796635
+      ]
+    }
+  ],
+  "bounds": null,
+  "measured_size_m": null,
+  "source_estimate_m": null,
+  "counts": {
+    "triangles": null,
+    "materials": null,
+    "textures": null
+  },
+  "files": [
+    {
+      "path": "source.blend",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "exchange.glb",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "approach.png",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "return.png",
+      "bytes": null,
+      "sha256": null
+    }
+  ],
+  "sources": [
+    {
+      "id": null,
+      "title": null,
+      "date": null,
+      "license": null,
+      "embedded": false,
+      "release_eligible": false
+    }
+  ],
+  "elements": [
+    {
+      "id": null,
+      "tag": "exterior",
+      "lod": "near",
+      "evidence": null,
+      "source_ids": [],
+      "license": null,
+      "release_eligible": false
+    }
+  ],
+  "lods": [
+    {
+      "id": "near",
+      "triangles": null
+    },
+    {
+      "id": "far",
+      "triangles": null
+    }
+  ],
+  "seams": [
+    {
+      "id": "Library.Edge.01",
+      "element": null,
+      "game": [
+        -340.0,
+        89.121229,
+        -6.461242
+      ]
+    },
+    {
+      "id": "Library.Edge.02",
+      "element": null,
+      "game": [
+        -330.935052,
+        89.064948,
+        -6.494714
+      ]
+    },
+    {
+      "id": "Library.Edge.03",
+      "element": null,
+      "game": [
+        -324.30277,
+        89.023771,
+        -6.53255
+      ]
+    },
+    {
+      "id": "Library.Edge.04",
+      "element": null,
+      "game": [
+        -324.13,
+        89.028299,
+        -6.533351
+      ]
+    },
+    {
+      "id": "Library.Edge.05",
+      "element": null,
+      "game": [
+        -320.0,
+        89.136529,
+        -6.552495
+      ]
+    },
+    {
+      "id": "Library.Edge.06",
+      "element": null,
+      "game": [
+        -315.056292,
+        89.266083,
+        -6.681699
+      ]
+    },
+    {
+      "id": "Library.Edge.07",
+      "element": null,
+      "game": [
+        -310.439178,
+        89.560822,
+        -6.796635
+      ]
+    }
+  ],
+  "ground": [
+    {
+      "id": "Ground.P00",
+      "element": null,
+      "game": [
+        -307.02,
+        152.14,
+        -6.02987
+      ]
+    },
+    {
+      "id": "Ground.P01",
+      "element": null,
+      "game": [
+        -319.55,
+        152.25,
+        -6.118425
+      ]
+    },
+    {
+      "id": "Ground.P02",
+      "element": null,
+      "game": [
+        -319.47,
+        163.58,
+        -5.97049
+      ]
+    },
+    {
+      "id": "Ground.P03",
+      "element": null,
+      "game": [
+        -340.39,
+        163.8,
+        -5.96058
+      ]
+    },
+    {
+      "id": "Ground.P04",
+      "element": null,
+      "game": [
+        -340.81,
+        120.38,
+        -6.203125
+      ]
+    },
+    {
+      "id": "Ground.P05",
+      "element": null,
+      "game": [
+        -344.37,
+        120.49,
+        -6.25847
+      ]
+    },
+    {
+      "id": "Ground.P06",
+      "element": null,
+      "game": [
+        -344.37,
+        115.5,
+        -6.242375
+      ]
+    },
+    {
+      "id": "Ground.P07",
+      "element": null,
+      "game": [
+        -340.64,
+        115.49,
+        -6.195745
+      ]
+    },
+    {
+      "id": "Ground.P08",
+      "element": null,
+      "game": [
+        -340.73,
+        102.5,
+        -6.190375
+      ]
+    },
+    {
+      "id": "Ground.P09",
+      "element": null,
+      "game": [
+        -307.53,
+        102.17,
+        -6.56716
+      ]
+    }
+  ],
+  "collision": [
+    {
+      "id": null,
+      "bounds": null
+    }
+  ],
+  "doorways": [],
+  "dependencies": [],
+  "route": [
+    {
+      "id": null,
+      "game": null,
+      "yaw": null
+    }
+  ],
+  "comparisons": [
+    {
+      "id": null,
+      "source_id": null,
+      "render": "approach.png",
+      "eye": null,
+      "target": null,
+      "lens_mm": null,
+      "measured_span_m": null
+    },
+    {
+      "id": null,
+      "source_id": null,
+      "render": "return.png",
+      "eye": null,
+      "target": null,
+      "lens_mm": null,
+      "measured_span_m": null
+    }
+  ],
+  "weakest_angle": null
+}

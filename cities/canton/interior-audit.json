@@ -1,0 +1,284 @@
+{
+  "version": 1,
+  "agreement": "1.0",
+  "reviewedOn": "2026-12-20",
+  "city": "canton",
+  "baseline": "v19",
+  "defaultDecision": "closed",
+  "policy": "Private interiors are excluded. A public-facing venue needs a specifically documented public space, suitable current evidence, cleared rights and release QA. Unresolved cases remain exterior only.",
+  "confidenceDefinition": "Confidence describes the release decision. Operating a venue does not establish legal title to the property.",
+  "totals": {
+    "reviewed": 6,
+    "eligible": 0,
+    "released": 0,
+    "closed": 6,
+    "legacyEntrances": 9
+  },
+  "rooms": [
+    {
+      "id": "cup",
+      "outlineId": 2678,
+      "legacyEntrances": 1,
+      "name": "Cup of Canton",
+      "address": "52 E Elm St",
+      "decision": "closed",
+      "eligible": false,
+      "release": false,
+      "confidence": "high",
+      "scope": "exterior_only",
+      "accessType": "commercial_customers",
+      "ownership": "The Chamber describes a family business. The venue lists customer hours. Real estate title and public ownership are unverified.",
+      "access": "A customer invitation covers café service. It does not establish public interior eligibility under the agreement.",
+      "referencePeriod": "2022 opening season",
+      "evidence": "The June 2022 Chamber article dates the opening study. The operator confirms the address. Neither verifies the current modeled space.",
+      "layoutVerified": false,
+      "redistributionCleared": false,
+      "rights": "The operator reserves rights to its site. No applicable redistribution clearance was identified for the Chamber or operator imagery.",
+      "blocker": "Commercial premises, an opening-era reconstruction and no cleared current interior evidence.",
+      "nextAction": "Keep the frontage and exterior signage. Retire the legacy visit and keep its entrance inactive.",
+      "citations": [
+        {
+          "title": "Cup of Canton",
+          "date": null,
+          "url": "https://www.cupofcanton.com/",
+          "supports": "Operator, address, customer invitation and site rights notice."
+        },
+        {
+          "title": "Chamber Courier, page 3",
+          "date": "2022-06",
+          "url": "https://www.cantonillinois.org/wp-content/uploads/June-2022-Chamber-Courier-2.pdf#page=3",
+          "supports": "Opening period and family operation."
+        }
+      ]
+    },
+    {
+      "id": "majestic",
+      "outlineId": 1979,
+      "legacyEntrances": 1,
+      "name": "Majestic Theatre",
+      "address": "62 N Main St",
+      "decision": "closed",
+      "eligible": false,
+      "release": false,
+      "confidence": "high",
+      "scope": "exterior_only",
+      "accessType": "commercial_admission",
+      "ownership": "The City identifies Eisentraut Theatres as the theater owner. Separate title to the underlying property was not checked.",
+      "access": "Public screenings are a commercial service. They do not establish general access to the property.",
+      "referencePeriod": "Two Cinema 2 views uploaded 2021-05-22",
+      "evidence": "Upload dates do not date the photographs. Two viewpoints do not verify the present visit or its full extent.",
+      "layoutVerified": false,
+      "redistributionCleared": false,
+      "rights": "Neither contributor page supplied a verified redistribution grant for this project. Leave the photographs out of the assets.",
+      "blocker": "Commercial venue with limited historical views and no cleared current evidence.",
+      "nextAction": "Retain the exterior marquee. Exclude the old visit, screen, and associated entrance.",
+      "citations": [
+        {
+          "title": "City of Canton attractions",
+          "date": null,
+          "url": "https://www.cantonillinois.org/community/attractions/",
+          "supports": "Theater owner, address and operation."
+        },
+        {
+          "title": "Cinema Treasures, Cinema 2 photo record 345525",
+          "date": "2021-05-22",
+          "url": "https://cinematreasures.org/theaters/4305/photos/345525",
+          "supports": "Upload date and room identification."
+        },
+        {
+          "title": "Cinema Treasures, Cinema 2 photo record 345526",
+          "date": "2021-05-22",
+          "url": "https://cinematreasures.org/theaters/4305/photos/345526",
+          "supports": "Second upload date and room identification."
+        }
+      ]
+    },
+    {
+      "id": "depot",
+      "outlineId": 1002,
+      "legacyEntrances": 3,
+      "name": "Historic Depot",
+      "address": "50 N Fourth Ave",
+      "decision": "closed",
+      "eligible": false,
+      "release": false,
+      "confidence": "high",
+      "scope": "exterior_only",
+      "accessType": "scheduled_public_meetings",
+      "ownership": "The City manages rentals and holds council meetings here. This establishes municipal use and control. No independent current title check was made.",
+      "access": "The City Clerk expressly welcomes residents to council meetings. Scheduled public attendance and separate rental use do not verify unrestricted access to the legacy visit.",
+      "referencePeriod": "1993 historic record, 2025 changes and 2026 public meeting evidence",
+      "evidence": "The City reports 2025 interior changes. The December 2026 agenda confirms meeting use. The record does not validate the full modeled extent or all three game entrances.",
+      "layoutVerified": false,
+      "redistributionCleared": false,
+      "rights": "No applicable reuse grant was verified for the City imagery or archival material. The historic designation alone provides no project clearance.",
+      "blocker": "An identifiable public use exists, but the existing model combines areas with different access conditions and estimated geometry.",
+      "nextAction": "Queue only a clearly documented public attendance area for separate review. Establish current public extent and authorized reference use, then verify the doorway, collisions, camera and exit recovery before considering activation.",
+      "citations": [
+        {
+          "title": "City Clerk, meetings and public attendance",
+          "date": null,
+          "url": "https://www.cantonillinois.org/city-of-canton/city-clerk/",
+          "supports": "Municipal meetings and public attendance."
+        },
+        {
+          "title": "Canton City Council agenda",
+          "date": "2026-12-15",
+          "url": "https://www.cantonillinois.org/canton-city-council-meeting-1st-meeting/",
+          "supports": "Dated meeting at this address. The agenda page may change."
+        },
+        {
+          "title": "City of Canton, Historic Depot",
+          "date": null,
+          "url": "https://www.cantonillinois.org/city-of-canton/canton-historic-depot/",
+          "supports": "City-managed rentals, municipal use and renovations in 2025."
+        },
+        {
+          "title": "National Register station record",
+          "date": "1993-08-31",
+          "url": "https://npgallery.nps.gov/AssetDetail/NRIS/93000842",
+          "supports": "Historical identity and publication date."
+        }
+      ]
+    },
+    {
+      "id": "parlin",
+      "outlineId": 1642,
+      "legacyEntrances": 1,
+      "name": "Historic Parlin Library",
+      "address": "210 E Chestnut St",
+      "decision": "closed",
+      "eligible": false,
+      "release": false,
+      "confidence": "high",
+      "scope": "exterior_only",
+      "accessType": "historical_use_only",
+      "ownership": "The library records a sale to the City in 1958 and municipal use until about 2002. Current ownership at this address is unresolved.",
+      "access": "The historical use does not establish current public access. The active library is at 205 W Chestnut St, outline 3227.",
+      "referencePeriod": "Interpretation circa 1900 of the 1894 library",
+      "evidence": "The National Register locates the old building on East Chestnut. The library documents its 1958 move and the transfer of stained glass in 2004. The old interpretation cannot establish present conditions at either property.",
+      "layoutVerified": false,
+      "redistributionCleared": false,
+      "rights": "No current interior release basis was verified from the historical records. No artwork or archival images are approved for redistribution by this review.",
+      "blocker": "Historical reconstruction at a different address from the pilot. Current access and rights are unresolved.",
+      "nextAction": "Retire this visit. Keep any study of the present public library separate under outline 3227. Never remap this room or its entrance to the pilot.",
+      "citations": [
+        {
+          "title": "National Register, Parlin Library",
+          "date": "1994-05-06",
+          "url": "https://npgallery.nps.gov/AssetDetail/NRIS/94000434",
+          "supports": "East Chestnut property and publication date."
+        },
+        {
+          "title": "Parlin-Ingersoll library history",
+          "date": null,
+          "url": "https://www.parliningersoll.org/library-information/history/",
+          "supports": "1958 move and sale, later City use, 2004 transfer and current quiet reading room."
+        },
+        {
+          "title": "Library hours and location",
+          "date": null,
+          "url": "https://www.parliningersoll.org/hours-location/",
+          "supports": "Current address at 205 W Chestnut St."
+        }
+      ]
+    },
+    {
+      "id": "harvester",
+      "outlineId": 4109,
+      "legacyEntrances": 1,
+      "name": "Canton Harvester Inn",
+      "address": "150 N Main St",
+      "decision": "closed",
+      "eligible": false,
+      "release": false,
+      "confidence": "high",
+      "scope": "exterior_only",
+      "accessType": "commercial_hospitality",
+      "ownership": "The inn and Cook Group identify it as part of a private hospitality business. Separate legal title was not checked.",
+      "access": "The operator markets stays to guests. No general public access to the modeled spaces was established.",
+      "referencePeriod": "2015 visitor account and undated operator description",
+      "evidence": "The operator describes the building in broad terms. A dated visitor account documents a past stay. Neither verifies a current visitor route.",
+      "layoutVerified": false,
+      "redistributionCleared": false,
+      "rights": "The visitor account reserves rights. The operator pages did not establish permission to redistribute their visual material.",
+      "blocker": "Private hotel use, uncertain visitor limits and an inferred reconstruction.",
+      "nextAction": "Keep the public-facing exterior only. Exclude the hotel visit and entrance.",
+      "citations": [
+        {
+          "title": "Cook Group businesses",
+          "date": null,
+          "url": "https://www.cookgroup.com/our-businesses/",
+          "supports": "Commercial affiliation."
+        },
+        {
+          "title": "Canton Harvester Inn",
+          "date": null,
+          "url": "https://cantonharvesterinn.com/",
+          "supports": "Hotel operation and description."
+        },
+        {
+          "title": "Inn history",
+          "date": null,
+          "url": "https://cantonharvesterinn.com/history",
+          "supports": "Hotel development and Cook affiliation."
+        },
+        {
+          "title": "Visitor account",
+          "date": "2015-10-14",
+          "url": "https://travelingadventuresofafarmgirl.com/2015/10/14/canton-offers-up-some-farmall-red-history/",
+          "supports": "Period context and site rights notice."
+        }
+      ]
+    },
+    {
+      "id": "wesley",
+      "outlineId": 2201,
+      "legacyEntrances": 2,
+      "name": "Wesley United Methodist Church",
+      "address": "120 N Avenue A",
+      "decision": "closed",
+      "eligible": false,
+      "release": false,
+      "confidence": "high",
+      "scope": "exterior_only",
+      "accessType": "scheduled_worship",
+      "ownership": "The congregation identifies and operates this site. Its title and any public ownership were not verified.",
+      "access": "The congregation welcomes visitors to services. A service invitation does not establish unrestricted public access or release eligibility.",
+      "referencePeriod": "1895 building history and undated visitor information",
+      "evidence": "The congregation records the 1895 building and 1975 expansion. These dates establish historical context. Current evidence for the modeled interior is insufficient.",
+      "layoutVerified": false,
+      "redistributionCleared": false,
+      "rights": "No redistribution clearance for the congregation’s imagery or other interior references was verified.",
+      "blocker": "Religious venue with event-specific access and conjectural interior geometry.",
+      "nextAction": "Keep the visible exterior only. Exclude the suggested interior and both legacy entry triggers.",
+      "citations": [
+        {
+          "title": "Wesley visitor information",
+          "date": null,
+          "url": "https://cantonwesley.org/i-m-new",
+          "supports": "Address and invitation to services."
+        },
+        {
+          "title": "Wesley history",
+          "date": null,
+          "url": "https://cantonwesley.org/our-story",
+          "supports": "Building history and venue identity."
+        }
+      ]
+    }
+  ],
+  "separatePilot": {
+    "outlineId": 3227,
+    "name": "Parlin-Ingersoll Public Library",
+    "address": "205 W Chestnut St",
+    "interiorDecision": "closed",
+    "inLegacyDenominator": false,
+    "blocker": "The library identifies a quiet reading room. No current, sufficiently documented and cleared game interior is established by that description.",
+    "nextAction": "Advance the exterior independently. Keep the quiet reading room in a separate evidence queue.",
+    "citations": [
+      "https://www.parliningersoll.org/hours-location/",
+      "https://www.parliningersoll.org/library-information/history/"
+    ]
+  }
+}

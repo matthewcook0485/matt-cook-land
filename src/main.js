@@ -1,6 +1,7 @@
 import { World, Player, clamp, heading } from './world.js'
 import { View } from './render.js'
 import { Sound } from './sound.js'
+import { replay, walk } from './route.js'
 const $ = (id) => document.getElementById(id)
 let timeout
 function note(msg, duration = 4200) {
@@ -37,13 +38,16 @@ function init(pkg, heights) {
     stick = null,
     joyX = 0,
     joyY = 0,
-    sprint = false,
-    action
+    sprint = false
   let frames = [],
     ready = false
   const storageKey = 'mcl:' + pkg.id
-  const save = () => [p.x, p.y, p.yaw, p.room?.id]
-  const restore = ([x, y, yaw, id]) => p.go([x, y, yaw], pkg.rooms.find((r) => r.id === id) || null)
+  const save = () => [p.x, p.y, p.yaw]
+  function restore([x, y, yaw, legacyId]) {
+    // An older save can contain local coordinates. Use its outdoor stop instead.
+    const pose = legacyId ? pkg.stops?.find((s) => s.id === legacyId)?.pose || pkg.start : [x, y, yaw]
+    if (!pose.every(Number.isFinite) || !p.go(pose)) note('This saved view is unavailable.')
+  }
   function audio() {
     enabled = !enabled
     if (!started) {
@@ -56,10 +60,6 @@ function init(pkg, heights) {
     note(enabled ? 'Sound on' : 'Sound off', 1200)
   }
   function camera() {
-    if (p.room) {
-      note('Step outside for the follow camera.')
-      return
-    }
     if (p.driving) {
       p.cockpit = !p.cockpit
       note(p.cockpit ? 'Driver view' : 'Chase camera', 1100)
@@ -69,10 +69,6 @@ function init(pkg, heights) {
     }
   }
   function drive() {
-    if (p.room) {
-      note('Step outside to drive.')
-      return
-    }
     if (!p.drive()) {
       note('No clear road nearby.')
       return
@@ -84,19 +80,10 @@ function init(pkg, heights) {
     notice = performance.now() + 5200
   }
   function use() {
-    const a = p.action()
-    if (!a) return
-    if (a.pose) {
-      if (!p.go(a.pose, a.room)) {
-        note('This entrance is blocked.')
-        return
-      }
-      sound.play('door')
-      if (p.room) note('Explore the room and approach objects to interact.', 2300)
-    } else {
-      note(a.text, 6500)
-      sound.play(a.sound || 'find')
-    }
+    const stop = p.action()?.stop
+    if (!stop) return
+    note([stop.name, stop.address, stop.description].filter(Boolean).join(' · '), 6500)
+    sound.play('find')
   }
   function close() {
     openDialog()?.close()
@@ -201,7 +188,6 @@ function init(pkg, heights) {
   function map() {
     if (openDialog()) return close()
     keys.clear()
-    $('pin').hidden = !!p.room
     $('pin').style.left = 100 * tx(p.x) + '%'
     $('pin').style.top = 100 * ty(p.y) + '%'
     $('search').value = ''
@@ -339,23 +325,15 @@ function init(pkg, heights) {
     }
     ready = view.draw(p, dt)
     scene.dataset.state = ready ? 'ready' : 'streaming'
-    scene.dataset.camera = p.room
-      ? 'room'
-      : p.driving
-        ? p.cockpit
-          ? view.cockpit
-            ? 'cockpit'
-            : 'pending'
-          : view.car
-            ? 'car'
-            : 'pending'
-        : p.follow
-          ? view.rig
-            ? 'follow'
-            : 'pending'
-          : 'walk'
+    scene.dataset.camera = p.driving
+      ? p.cockpit
+        ? view.cockpit ? 'cockpit' : 'pending'
+        : view.car ? 'car' : 'pending'
+      : p.follow
+        ? view.rig ? 'follow' : 'pending'
+        : 'walk'
     scene.dataset.tile = view.current
-    scene.dataset.art = [...(view.loaded.get(view.current)?.userData.attached || [])].join(',')
+    scene.dataset.art = [...(view.attached(view.current) || [])].join(',')
     scene.dataset.detail = view.interactive ? 'moving' : 'full'
     if (ready && !first) {
       first = performance.now()
@@ -366,9 +344,13 @@ function init(pkg, heights) {
     if (!p.driving && $('hint').childElementCount === 0) $('hint').innerHTML = walkingHint
     if (ready && p.driving && now > notice)
       $('hint').textContent = Math.round(Math.abs(p.speed) * 2.237) + ' mph'
-    const street = p.room ? null : world.road(p.x, p.y)
+    const street = world.road(p.x, p.y)
+    const info = p.action(), action = info?.stop ? info : null
+    scene.dataset.stop = action?.stop?.id || ''
+    const buildingTile = action && pkg.outlines[action.stop.outlineId]
+    scene.dataset.buildingTile = buildingTile && view.loaded.has(buildingTile) ? buildingTile : ''
     const loc =
-      p.room?.name ||
+      action?.stop?.name ||
       pkg.places?.find((s) => Math.abs(p.x - s.x) < s.w / 2 && Math.abs(p.y - s.y) < s.d / 2)?.name ||
       (street?.d < 38 && street.road.name) ||
       pkg.title
@@ -376,7 +358,6 @@ function init(pkg, heights) {
     $('azimuth').textContent = direction(p.yaw + p.look)
     $('mode').textContent = p.driving ? 'Walk' : 'Drive'
     $('run').textContent = p.driving ? 'Brake' : 'Run'
-    $('drive').hidden = !!p.room
     if (started && enabled)
       sound.update(dt, {
         x: p.x,
@@ -384,11 +365,9 @@ function init(pkg, heights) {
         yaw: p.yaw,
         speed: p.speed,
         driving: p.driving,
-        room: p.room?.id,
-        surface: p.room ? 'interior' : street && street.d <= street.road.w + 1 ? 'asphalt' : 'grass',
-        water: !p.room && world.wet(p.x, p.y),
+        surface: street && street.d <= street.road.w + 1 ? 'asphalt' : 'grass',
+        water: world.wet(p.x, p.y),
       })
-    action = p.action()
     $('interact').hidden = !action
     if (action)
       $('interact').textContent = action.label + (matchMedia('(pointer: coarse)').matches ? '' : '  ·  E')
@@ -408,7 +387,7 @@ function init(pkg, heights) {
     } catch (e) {
       $('results').textContent = 'Check failed. ' + e.message
     } finally {
-      view.deferKey = null
+      view.deferKey = view.reloadKey = null
       locked = false
       Object.assign(p, original)
       $('hud').inert = false
@@ -425,120 +404,131 @@ async function check({ p, pkg, view, scene, first, show }) {
     'Initial frame ' + Math.round(first) + ' ms',
   ]
   const frame = () => new Promise((r) => requestAnimationFrame(r))
-  async function wait() {
-    const t = performance.now()
-    await frame()
-    await frame()
-    while (!view.loaded.has(view.current)) {
-      if (performance.now() - t > 25000) throw Error('Timeout ' + view.current)
+  async function waitFor(ready, label) {
+    const deadline = performance.now() + 25000
+    while (!ready()) {
+      if (performance.now() > deadline) throw Error('Timeout waiting for ' + label)
       await frame()
     }
   }
-  show('Checking the local Blender edit…')
+  async function settle() {
+    const tile = view.tile(p.x, p.y)
+    await frame()
+    await frame()
+    await waitFor(() => view.current === tile && view.loaded.has(tile), tile)
+  }
+  function start(pose) {
+    if (!p.go(pose)) throw Error('Blocked start at ' + pose.slice(0, 2))
+  }
+  show('Checking the Blender sign…')
   const edit = pkg.edits[0]
   if (!edit || !pkg.checkStart) return [...out, 'This city has no reference route.']
-  p.go(pkg.checkStart)
-  await wait()
-  const count = view.blocks.children
-    .filter((o) => o.name === edit.tile && o.visible)
-    .reduce((sum, o) => sum + o.userData.editCopies, 0)
+  start(pkg.checkStart)
+  await settle()
+  const count = view.visibleEditCopies(edit.tile)
   if (count !== 1) throw Error('Expected one visible copy of the shop sign. Found ' + count)
   out.push('Sign copies ' + count + ' · ' + edit.triangles + ' triangles')
   for (let i = 0; i < 236; i++) p.tick(1 / 60, { move: 1 })
-  const a = p.action()
-  if (!a?.pose) throw Error('Door at ' + p.x.toFixed(2) + ' / ' + p.y.toFixed(2))
-  p.go(a.pose, a.room)
-  await wait()
-  out.push('Walked to ' + a.room.name + ' · interior loaded')
-  const exit = p.action()
-  if (!exit?.pose) throw Error('Exit unavailable')
-  p.go(exit.pose)
-  await wait()
-  out.push('Walked out · ' + view.current)
+  const stop = p.action()?.stop
+  if (!stop || pkg.outlines[stop.outlineId] !== edit.tile) throw Error('Missing storefront stop')
+  await settle()
+  out.push('Walked to ' + stop.name + ' · exterior')
   if (pkg.proof) return out
-  const walk = pkg.check.walk,
-    drive = pkg.check.drive
-  if (!walk || !drive) return out
-  show('Walking through the square…')
-  p.go([...walk[0], 0])
-  await wait()
-  let length = 0
-  for (const [x, y] of walk.slice(1)) {
-    p.yaw = Math.atan2(x - p.x, y - p.y)
-    const limit = Math.ceil((Math.hypot(x - p.x, y - p.y) / 2.35) * 60) + 12
-    for (let i = 0; i < limit && Math.hypot(p.x - x, p.y - y) > 0.025; i++) {
-      const u = p.x,
-        v = p.y
-      p.tick(1 / 60, { move: 1 })
-      length += Math.hypot(p.x - u, p.y - v)
-      if (i % 240 === 239 && !view.software) await frame()
+
+  const { walk: points, drive, library } = pkg.check
+  if (points) {
+    show('Walking through the square…')
+    start([...points[0], 0])
+    await settle()
+    let distance = 0, ticks = 0
+    for (const _ of walk(p, points.slice(1))) {
+      distance += p.speed / 60
+      if (++ticks % (view.software ? 480 : 120) === 0) await frame()
     }
-    if (Math.hypot(p.x - x, p.y - y) > 0.026) throw Error('Route blocked')
-    await frame()
+    if (p.action()?.stop !== stop) throw Error('Square walk missed the storefront')
+    out.push('Square walk ' + Math.round(distance) + ' m · ' + stop.address)
   }
-  if (!p.action()?.room) throw Error('Missing final entry')
-  out.push('Square walk ' + Math.round(length) + ' m · reached door')
-  for (const cold of [true, false]) {
-    p.go(drive.pose)
-    if (!p.drive()) throw Error('No car space')
-    await wait()
-    const [start, next] = pkg.checkTiles
-    if (cold) {
-      // Remove only the visual tile. Keep all collision and navigation.
-      const pendingDeadline = performance.now() + 15000
-      while (view.pending.has(next) && performance.now() < pendingDeadline) await frame()
-      if (view.pending.has(next)) throw Error('Block request timed out')
-      view.evict(next)
-      view.reloadKey = next
-      view.deferKey = next
-    }
-    const keys = [start],
-      frames = []
-    let steps = 0,
-      previous = performance.now(),
-      peak = 0,
-      miss = 0
-    show(cold ? 'Cold crossing and U-turn…' : 'Repeating with cached blocks…')
+
+  // Use the original drive inputs for comparisons with earlier builds.
+  function* driveOnly() {
     for (const [seconds, input] of drive.phases) {
-      for (let n = 0; n < Math.round(seconds * 60); n++) {
+      for (let i = 0; i < Math.round(seconds * 60); i++) {
         p.tick(1 / 60, input)
-        steps++
+        if (!input.brake && p.speed <= 0) throw Error('Unexpected stop')
+        yield 'drive'
+      }
+    }
+  }
+
+  async function crossing(label, route, expected) {
+    const target = expected[1]
+    const stride = view.software ? (route ? 96 : 48) : 3
+    out.push(label + ' · ' + stride + ' ticks per sample')
+    for (const cold of [true, false]) {
+      start(route ? route.start : drive.pose)
+      if (!route && !p.drive()) throw Error('No car space')
+      await settle()
+      if (cold) {
+        // This simulates a cold visual block. Navigation is never removed.
+        await waitFor(() => !view.pending.has(target), target)
+        view.evict(target)
+        view.reloadKey = view.deferKey = target
+      } else {
+        await waitFor(() => view.loaded.has(target), target)
+      }
+
+      show(cold ? label + ' · cold crossing and U-turn…' : label + ' · repeating with cached blocks…')
+      const keys = [view.tile(p.x, p.y)], headings = []
+      let ticks = 0, miss = 0, peak = 0, samples = 0
+      const begin = performance.now()
+      let previous = begin
+      for (const phase of route ? replay(p, route) : driveOnly()) {
+        ticks++
         const block = view.tile(p.x, p.y)
         if (block !== keys.at(-1)) {
+          if (phase !== 'drive') throw Error('Unexpected crossing on foot')
+          if (keys.length === 1 && view.loaded.has(block) === cold) throw Error('Wrong tile cache state')
           keys.push(block)
+          headings.push(p.yaw)
           view.deferKey = null
         }
         if (!view.loaded.has(block)) miss++
-        if (!input.brake && p.speed <= 0) throw Error('Unexpected stop at ' + steps)
-        if (steps % (view.software ? 48 : 3) === 0) {
+        if (ticks % stride === 0) {
           await frame()
           const now = performance.now()
-          frames.push(now - previous)
+          peak = Math.max(peak, now - previous)
           previous = now
-          peak = Math.max(peak, frames.at(-1))
+          samples++
         }
       }
+      if (keys.join(' ') !== expected.join(' ') || p.speed !== 0 ||
+          Math.cos(headings.at(-1) - headings.at(-2)) > -0.995) throw Error('U-turn incomplete')
+      await settle()
+      await waitFor(() => view.loaded.has(target), target)
+      if (route) {
+        if (p.action()?.stop?.outlineId !== route.outline) throw Error('Sidewalk stop missing')
+        // An adjacent tile can own the building even at the closest sidewalk point.
+        const building = pkg.outlines[route.outline]
+        if (!building) throw Error('Missing destination building')
+        await waitFor(() => view.loaded.has(building), building)
+      }
+      const rate = (samples * 1000) / (previous - begin)
+      out.push(
+        (cold ? 'Cold' : 'Warm') + ' ' + keys.join(' / ') + ' · ' + ticks + ' ticks',
+        rate.toFixed(1) + ' samples/s, max ' + Math.round(peak) + ' ms, ' + miss + ' ticks awaiting mesh',
+      )
     }
-    if (keys.join(' ') !== [start, next, start].join(' ') || p.speed !== 0) throw Error('U-turn incomplete')
-    const deadline = performance.now() + 12000
-    while (!view.loaded.has(next) && performance.now() < deadline) await frame()
-    if (!view.loaded.has(next)) throw Error('Adjacent block did not arrive')
-    const fps = (frames.length * 1000) / frames.reduce((a, b) => a + b, 0)
-    out.push(
-      (cold ? 'Cold' : 'Warm') + ' ' + keys.join(' / ') + ' · ' + steps + ' ticks',
-      fps.toFixed(1) +
-        ' fps @ ' +
-        scene.width +
-        '×' +
-        scene.height +
-        ', max ' +
-        Math.round(peak) +
-        ' ms, ' +
-        miss +
-        ' ticks awaiting mesh',
-    )
   }
-  out.push(view.software ? 'Software WebGL · 48 ticks per sample' : 'WebGL · 3 ticks per sample')
+  if (drive) {
+    const [origin, next] = pkg.checkTiles
+    const street = p.world.road(drive.pose[0], drive.pose[1])
+    await crossing((street?.road.name || 'Street') + ' U-turn', null, [origin, next, origin])
+  }
+  if (library) {
+    await crossing(library.name, library, library.tiles)
+    out.push(library.address + ' · public sidewalk')
+  }
+  out.push(view.software ? 'Software WebGL' : 'WebGL', 'Fixed simulation at 60 ticks/s')
   return out
 }
 async function main() {

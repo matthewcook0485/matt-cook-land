@@ -1,0 +1,116 @@
+[
+  {
+    "id": "cup",
+    "name": "Cup of Canton",
+    "address": "52 E Elm St",
+    "outlineId": 2678,
+    "door": [
+      62.43,
+      -78.17,
+      3.133
+    ],
+    "pose": [
+      62.43,
+      -78.17,
+      3.133
+    ],
+    "description": "Look for the tilted cup above the shop. Five East Elm fronts share this outline."
+  },
+  {
+    "id": "majestic",
+    "name": "Majestic Theatre",
+    "address": "62 N Main St",
+    "outlineId": 1979,
+    "door": [
+      -38.8,
+      34.69,
+      -1.573
+    ],
+    "pose": [
+      -38.8,
+      34.69,
+      -1.573
+    ],
+    "description": "This theater shares a building outline with several North Main storefronts."
+  },
+  {
+    "id": "depot",
+    "name": "Historic Depot",
+    "address": "50 N Fourth Ave",
+    "outlineId": 1002,
+    "door": [
+      486.1,
+      6.725,
+      1.5707963267948966
+    ],
+    "pose": [
+      486.1,
+      6.725,
+      1.5707963267948966
+    ],
+    "description": "The former rail depot stands on North Fourth Avenue."
+  },
+  {
+    "id": "parlin",
+    "name": "Historic Parlin Library",
+    "address": "210 E Chestnut St",
+    "outlineId": 1642,
+    "door": [
+      271.48,
+      60.15,
+      3.141592653589793
+    ],
+    "pose": [
+      271.48,
+      60.15,
+      3.141592653589793
+    ],
+    "description": "The current public library is west of here, at 205 W Chestnut."
+  },
+  {
+    "id": "harvester",
+    "name": "Canton Harvester Inn",
+    "address": "150 N Main St",
+    "outlineId": 4109,
+    "door": [
+      -55.22,
+      172.25,
+      3.141592653589793
+    ],
+    "pose": [
+      -55.22,
+      172.25,
+      3.141592653589793
+    ],
+    "description": "The drive beneath the canopy stays open between the columns."
+  },
+  {
+    "id": "wesley",
+    "name": "Wesley United Methodist Church",
+    "address": "120 N Avenue A",
+    "outlineId": 2201,
+    "door": [
+      -176.59,
+      89.15,
+      0
+    ],
+    "pose": [
+      -176.59,
+      89.15,
+      0
+    ],
+    "description": "Look for the sanctuary from the Avenue A side."
+  },
+  {
+    "id": "library",
+    "name": "Parlin-Ingersoll Public Library",
+    "outlineId": 3227,
+    "address": "205 W Chestnut St",
+    "pose": [
+      -324.13,
+      88.298048,
+      0
+    ],
+    "description": "This is the current library site. The building and its entrances are still estimates."
+  }
+]

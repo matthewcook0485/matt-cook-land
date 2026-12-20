@@ -52,12 +52,15 @@ try {
       return r.fulfill({ path: f, contentType: mime[extname(f)] || 'application/octet-stream' }).catch(() => {})
     })
   }
-  const [city] = await Promise.all([
+  const [city, game] = await Promise.all([
     page.waitForResponse(origin + 'city.mcl', { timeout: 60000 }),
+    page.waitForResponse(origin + 'game.js', { timeout: 60000 }),
     page.goto(origin, { timeout: 60000 }),
   ])
   assert.equal(city.status(), 200)
   assert.equal(createHash('sha256').update(await city.body()).digest('hex'), release.world, 'Wrong city archive')
+  assert.equal(game.status(), 200)
+  assert.equal(createHash('sha256').update(await game.body()).digest('hex'), release.files['game.js'], 'Wrong app build')
   console.log(origin, release.version)
   const capture = async (name) => {
     if (name !== 'failed' && name !== 'map')
@@ -103,27 +106,45 @@ try {
   console.log(text)
   writeFileSync(shots + '/results' + (mobile ? '-touch' : '') + '.txt', text)
   assert.match(text, /Sign copies 1/)
-  assert.match(text, /Walked out/)
+  assert.match(text, /Walked to Cup of Canton · exterior/)
   if (!release.proof) {
-    assert.match(text, /Warm/)
-    assert.match(text, /Cold/)
+    assert.match(text, /Square walk 274 m · 52 E Elm St/)
+    for (const cache of ['Cold', 'Warm']) {
+      assert.ok(text.includes(cache + ' 0_0 / 0_1 / 0_0 · 624 ticks'))
+      assert.ok(text.includes(cache + ' 0_0 / -1_0 / -2_0 / -1_0 · 3401 ticks'))
+    }
+    assert.match(text, /205 W Chestnut St · public sidewalk/)
   }
   await page.locator('#report .close').click()
+  const camera = async (v) =>
+    page.locator('#scene[data-state="ready"][data-camera="' + v + '"]').waitFor({ timeout: 30000 })
+  const visit = async (name, file) => {
+    await page.locator('#open').click()
+    await page.getByRole('button', { name, exact: true }).click()
+    await page.locator('#toast').waitFor({ state: 'hidden', timeout: 15000 })
+    await capture(file)
+  }
+  const placeInfo = async (name, id, address) => {
+    const scene = page.locator('#scene[data-stop="' + id + '"][data-camera="walk"]')
+    await scene.waitFor({ timeout: 30000 })
+    await page.locator('#interact').waitFor({ state: 'visible' })
+    if (mobile) await page.locator('#interact').tap()
+    else await page.keyboard.press('e')
+    await page.locator('#toast').waitFor({ state: 'visible' })
+    const text = await page.locator('#toast').innerText()
+    assert.ok(text.includes(name) && text.includes(address), text)
+    assert.ok(await scene.isVisible(), 'Place information should keep the same outdoor view')
+    await capture(id + '-info')
+  }
+  if (!release.proof) {
+    await visit('Parlin-Ingersoll Public Library', 'library')
+    await page.locator('#scene[data-tile="-1_0"][data-building-tile="-1_1"]').waitFor({ timeout: 30000 })
+    await placeInfo('Parlin-Ingersoll Public Library', 'library', '205 W Chestnut St')
+  }
   if (!quick) {
-    const camera = async (v) =>
-      page.locator('#scene[data-state="ready"][data-camera="' + v + '"]').waitFor({ timeout: 30000 })
-    const visit = async (name, file) => {
-      await page.locator('#open').click()
-      await page.getByRole('button', { name, exact: true }).click()
-      await page.locator('#toast').waitFor({ state: 'hidden', timeout: 15000 })
-      await capture(file)
-    }
     await visit('East Elm Street', 'elm')
     await visit('Cup of Canton', 'entry')
-    await page.locator('#interact').click()
-    await page.locator('#toast').waitFor({ state: 'hidden' })
-    await capture('interior')
-    await page.locator('#interact').click()
+    await placeInfo('Cup of Canton', 'cup', '52 E Elm St')
     if (!release.proof) {
       await visit('Jones Park', 'park')
       await page.locator('#cam').click()

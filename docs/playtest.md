@@ -1,6 +1,12 @@
 # Walking and driving in the Blender build
 
-Except for the later Redcrest and school additions, these are browser captures from [the tested game source](https://github.com/matthewcook0485/matt-cook-land/commit/cbb86ef6d1a4d50fb73d7acc111ee757c66ce008), before adding this report, the release verifier and configurable filenames for other cities. Chromium 156.0.8078.79 opened the actual distribution at 1140 × 690 with software WebGL. The automated browser supplied local files as network responses. This checks the entry point, worker, asset loading, rendering and controls. It does not model a public network or the performance of an iPhone.
+Chromium 156 opened the game at 1140 × 690 through Playwright with software WebGL. The park and square are captured during the v20 candidate benchmark. The other street views come from the earlier Babylon integration pass. Redcrest and the narrow proof are historical exterior references. The [profile comparison](performance.md) gives timings and phone-sized captures.
+
+## West Chestnut
+
+![The current library from the south sidewalk with the exterior action](playtest/library-info.png)
+
+The [new drive](library-route.md) covers 3,401 simulation ticks from Jones Park to the sidewalk at 205 W Chestnut. The public street is integrated. The earlier library shell is an estimate and the canopy hides some of the sign. The new property and any public entrance still require evidence and independent review.
 
 ## From the park to East Elm
 
@@ -14,9 +20,7 @@ Turn east on Elm. Look for the raised drink and bent straw above the black canop
 
 ![East Elm and the tilted drink at the tea shop](playtest/elm.png)
 
-From the street, use the left-hand door of the shop. It is 34.44 metres from the eastern end of the mapped edge on building 2678. The interior draws on the opening period. The layout, fixtures and interactions are interpretations.
-
-![Inside the playable tea shop](playtest/interior.png)
+The exterior stop aligns with the shop doorway, 34.44 metres from the eastern end of the mapped edge on building 2678. See the [access review](../cities/canton/interior-audit.md).
 
 ## North Main and the separate lake area
 
@@ -40,15 +44,11 @@ The [school](../cities/canton/school.md) uses its own Blender file and four grou
 
 ## What the tests establish
 
-- In the [narrow proof](playtest/proof.png), the authoring pass saved and reopened the base storefront, then added the asymmetric drink as a separate Blender mesh. Its 136 triangles have SHA-256 `5fc873b1aeb1a1c096aeabe108dfe6afed3f0eb910a0eaddd60abbb9ac920e20`. The Blender audit found one identical copy and checked the neighboring joints and landing. The worker counted whole geometry records in the loaded tile before culling. Both the proof and the complete game reported one copy, a working entry and an exit.
+- In the [narrow proof](playtest/proof.png), the authoring pass saved and reopened the base storefront, then added the asymmetric drink as a separate Blender mesh. Its 136 triangles have SHA-256 `5fc873b1aeb1a1c096aeabe108dfe6afed3f0eb910a0eaddd60abbb9ac920e20`. The Blender audit found one identical copy and checked the neighboring joints and landing. The worker counted whole geometry records in the loaded tile before culling. Both the proof and the complete game reported one copy. The current visit ends at the exterior stop.
 - The browser steered the actual player along the 274 m [route](../cities/canton/square-walk.json) with movement and collision enabled and no map. The route ended within reach of the door. This demonstrates traversal. There has been no separate blind recognition study.
 - The [North Main replay](../cities/canton/drive-check.json) used 624 simulation steps at 60 Hz per pass. The first pass evicted and deferred the next visual block until the crossing, then requested a reload. The second kept it resident. Both went from 0_0 to 0_1 and back to 0_0. The independent centerline audit sampled the vehicle envelope at intervals of at most three metres across the connected network.
-- The school release contains 145 Blender sources, 1,591 exterior tiles, 22 other binary streams, one dedicated textured GLB and over 2.02 million triangles before instancing, and 132,587 tree and vehicle placements. The packaging checks cover every tile digest, scene name, registered outline and named arrival point. The room tests check nine transitions serving six locations and reachability of 26 interactions.
+- The v19 school release contained 145 Blender sources, 1,591 exterior tiles, 22 other binary streams, one dedicated textured GLB and over 2.02 million triangles before instancing, and 132,587 tree and vehicle placements. The packaging checks cover every tile digest, scene name, registered outline and named arrival point.
 
-## Performance conditions
+## Current coverage
 
-Use the **?** panel to repeat the test. On software WebGL the renderer reduces resolution while moving. The replay takes 48 simulation steps per sampled animation frame, or 13 intervals per traverse. Timing includes drawing, loading, scheduling and replay work. These short runs cannot establish a sustained frame rate or isolate the effect of caching.
-
-The capture run shared four virtual CPUs with the Blender assembly process. It reported 7.8 s to the initial scene submission, 4.1 fps on the forced reload and 1.9 fps on the cached pass at 489 × 296. The longest sampled intervals were 419 ms and 1,633 ms. The first pass advanced 135 simulation ticks awaiting the requested mesh and the second advanced zero waiting. On an earlier build with several Blender processes running, the longest interval reached 3,335 ms. Software rendering can visibly stutter even with a cached block. Neither of these measurements is a phone or hardware GPU benchmark.
-
-Run `npm run check`, then `npm run browser` or `npm run browser -- --mobile --quick`. Captures and reports go to `.cache/screens/`. The [setup guide](../README.md) includes the independent Blender checks.
+The candidate has 140 saved Blender scenes, 1,591 exterior tiles, 16 other MCL streams, 1,913,978 triangles before instancing in those streams and the separate 4,465-triangle Redcrest GLB. The 132,587 tree and parked vehicle placements remain. The [access audit](../cities/canton/interior-audit.md) removes the six rooms and their nine links. The [inventory](registry.md) separates mapped geography from verified coverage.

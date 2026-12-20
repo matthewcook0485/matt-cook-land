@@ -18,16 +18,9 @@ Start at Jones Park. Open the map, search a road or a pair such as "Main & Locus
 - [Nine nearby homes](near-square-homes.md) follows West Chestnut and North Avenue B to West Locust. The placement of 135 W Locust is inferred. Landscaping is illustrative.
 - The [performance notes](engine-2026-12-20.md) describe the test conditions and remaining limitations.
 
-### Six buildings you can enter
+### Interior eligibility
 
-Use **Explore → Walk inside**, search for **entrance** on the city map or approach any of nine doors on foot. [See the floor plans and references](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/interiors.html). Gold marks on the plan identify interactions. The game remembers finds on this device.
-
-- [Majestic Theatre](inside-majestic.md) uses views from the back and front of Cinema 2. The projected film *First Light* is original to the game.
-- [Historic Depot](inside-depot.md) combines a written architectural record with city photos of the wicket and public rooms. The platform and street doors lead to different spaces.
-- [Historic Parlin Library](inside-parlin.md) evokes a visit around 1900. [Wesley](inside-wesley.md) reimagines its sanctuary using the building shell and church history.
-- [Cup of Canton](inside-cup.md) draws on opening-season pictures from 2022. [Canton Harvester Inn](inside-harvester.md) draws on descriptions of the lobby finishes, four-story atrium and Canton history.
-
-These are separate game scenes. They use modeled furniture, reconstructed dimensions, original labels, simulated glass, synthesized sounds and game lighting. The plans show playable areas. Upper floors and service areas are scenery or omitted. The buildings reflect different dates.
+The [interior review](../../cities/canton/interior-audit.md) supersedes earlier visiting instructions.
 
 ### Citywide street study
 

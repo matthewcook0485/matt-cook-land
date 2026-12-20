@@ -2,7 +2,7 @@
 
 # Chestnut Street landmarks
 
-The **Chestnut landmarks** trip crosses the square from west to east. These three sites share the block origin at Jones Park, with X east and Z north in metres. Each replaces a generic building in the street scene. The original footprint stays in the collision index. Separate entrance stairs and building wings also block movement. Enter [Wesley’s sanctuary](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/index.html) and [the historic Parlin reading rooms](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/index.html) through the modeled doors. Trinity remains an exterior study.
+The **Chestnut landmarks** trip crosses the square from west to east. These three sites share the block origin at Jones Park, with X east and Z north in metres. Each replaces a generic building in the street scene. The original footprint stays in the collision index. Separate entrance stairs and building wings also block movement. The v16 route included visits to Wesley and the historic Parlin building. Both are [closed in the current revision](../../cities/canton/interior-audit.md). Trinity remains an exterior study.
 
 ## Wesley United Methodist Church
 

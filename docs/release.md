@@ -23,3 +23,6 @@ The verifier compares every source Git blob and mode, checks both distributions 
 Version 17 used GitHub cb1ad2a and Sites cb763a5. Version 18 used GitHub 25d383d and Sites 51c4a15 and added the embedded tab icon and the live browser test. Neither release contains the later school scene. When verifying a new release, wait for public assets to match the checksums before starting the replay. An edge location can briefly serve the prior index during a change.
 
 The Sites source remote accepted the initial transition in two fast-forward pushes because its per-request limit was 64 MiB. The intermediate commit added only the saved Blender scenes to the previous source tree. The deployment archive was saved and published only at the full verified commit. No split is needed for normal incremental releases.
+
+
+Version 19 used GitHub ffb56ebd83c91cfd08e27202541fd86907e8b210 and Sites source 6362474f285d3dad5cab811d1f59e2c89fe7349d. Preserve its history. It predates the restriction on inferred rooms. A recovery deployment must also pass the current eligibility gate. Rebuild any earlier code with the current closed-room policy before serving it again.

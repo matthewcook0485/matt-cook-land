@@ -58,6 +58,10 @@ def run(folder,dest):
     for f in sorted(folder.glob('*.blend')):
         bpy.ops.wm.open_mainfile(filepath=str(f),load_ui=False,use_scripts=False)
         bpy.context.view_layer.update()
+        # Raw property deliveries contain proxies, QA controls and multiple
+        # visual levels. Never render the intake file as an accepted city layer.
+        if any('mcl_tag' in o or 'mcl_lod' in o for o in bpy.context.scene.objects):
+            raise ValueError('Unintegrated property package in city scenes: '+f.stem)
         if 'stream_outline' in bpy.context.scene:
             from details import export
             item=export(bpy.context.scene,f.stem,dest)

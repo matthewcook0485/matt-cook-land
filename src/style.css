@@ -215,6 +215,7 @@ b {
   left: 50%;
   transform: translateX(-50%);
   text-align: center;
+  width: max-content;
   max-width: min(92%, 480px);
   border-radius: 27px;
   box-shadow: 0 4px 26px #07141f2b;
@@ -482,8 +483,8 @@ pre {
     right: max(var(--edge), env(safe-area-inset-right));
   }
   #interact {
-    bottom: calc(76px + env(safe-area-inset-bottom));
-    max-width: 50%;
+    bottom: calc(144px + env(safe-area-inset-bottom));
+    max-width: 86%;
     font-size: 0.9rem;
   }
   #toast {

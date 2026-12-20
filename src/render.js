@@ -18,7 +18,6 @@ export class View {
     const ext = context.getExtension('WEBGL_debug_renderer_info')
     this.device = ext ? context.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'WebGL 2'
     this.software = /SwiftShader|llvmpipe|software/i.test(this.device)
-    canvas.dataset.engine = 'Babylon.js'
     this.cam = new T.PerspectiveCamera(61, 1, 0.085, 14000)
     const cam = this.cam
     const compact = matchMedia('(pointer: coarse)').matches

@@ -75,7 +75,7 @@ try {
     throw e
   }
   await capture('start')
-  assert.equal(await page.locator('#scene').getAttribute('data-engine'), 'Babylon.js')
+  assert.equal(await page.locator('#scene').getAttribute('data-engine'), 'Babylon.js v9.40.0')
   console.log(await page.locator('body').innerText())
   if (process.argv.includes('--detail') || (!quick && !release.proof)) {
     await page.locator('#open').click()

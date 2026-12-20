@@ -4,7 +4,7 @@
 
 Walk out from Jones Park in Canton, Illinois. Navigate at metre scale using a reconstruction of the mapped town and its surroundings. The glass habitat is fictional. Press **C** to see the animated Matt avatar. Use **WASD** to move, drag to look, **Shift** to run or brake, **F** for a car, **B** for the horn and **E** to interact. While driving, **C** changes between chase and driver's views. **M** opens the aerial map. Tap the speaker for audio. Use the left stick and drag the view on touchscreens.
 
-The map includes the separate Lake Breeze Drive area. You can search roads, selected addresses or outline IDs such as `#2678`, choose a destination or touch the map. Visit Cup of Canton, the Majestic Theatre, the Historic Depot, the Historic Parlin Library, Wesley or the Canton Harvester Inn. The in-game help panel can save a viewpoint in your browser. Room plans, unobserved facades, displays and stories are interpretations.
+Visit [Redcrest](cities/canton/redcrest.md) on West Elm for a detailed exterior based on measured drawings. The map also includes the separate Lake Breeze Drive area. You can search roads, selected addresses or outline IDs such as `#2678`, choose a destination or touch the map. Visit Cup of Canton, the Majestic Theatre, the Historic Depot, the Historic Parlin Library, Wesley or the Canton Harvester Inn. The in-game help panel can save a viewpoint in your browser. Room plans, unobserved facades, displays and stories are interpretations.
 
 ## Build from the saved art
 
@@ -27,7 +27,7 @@ blender -b --factory-startup --python-exit-code 1 -P author/assemble.py -- canto
 blender -b .cache/canton-all.blend --python-exit-code 1 -P tests/assembly.py
 ```
 
-Regeneration is optional. `npm run author` replaces the generated source layers from the committed normalized Canton input and the Python modeling modules. Choose a particular layer with `blender -b --factory-startup --python-exit-code 1 -P author/main.py -- author cities/canton square`. The other layer names are land, buildings, additions, life, access, yards, rooms, landmarks and habitat. [Update one building or block](cities/canton/buildings.md) to preserve unrelated art. Blender file headers and editor state may differ on regeneration. The runtime build reads the committed scenes, with stable ordering and deterministic gzip header times.
+Regeneration is optional. `npm run author` replaces the generated source layers from the committed normalized Canton input and the Python modeling modules. Choose a particular layer with `blender -b --factory-startup --python-exit-code 1 -P author/main.py -- author cities/canton square`. The other layer names are land, buildings, additions, life, access, yards, rooms, redcrest, landmarks and habitat. [Update one building or block](cities/canton/buildings.md) to preserve unrelated art. Blender file headers and editor state may differ on regeneration. The runtime build reads the committed scenes, with stable ordering and deterministic gzip header times.
 
 ## Verify
 
@@ -35,6 +35,7 @@ Regeneration is optional. `npm run author` replaces the generated source layers 
 npm run check
 npm run browser
 npm run browser -- --mobile --quick
+blender -b -Y --factory-startup --python-exit-code 1 -P tests/detail_scene.py
 blender -b --factory-startup --python-exit-code 1 -P tests/square_scene.py -- dist/chunks
 blender -b --factory-startup --python-exit-code 1 -P tests/buildings_scene.py -- dist/chunks
 blender -b --factory-startup --python-exit-code 1 -P tests/land_scene.py
@@ -48,4 +49,4 @@ To reproduce the narrow edit proof, run `blender -b --factory-startup --python-e
 
 GitHub main is the source of truth. Tracked content includes source scenes, normalized data, authoring scripts, rigged avatar export, tests and evidence. Generated dist, editor backups, node_modules and working assemblies stay out of GitHub. Check remote revisions before releasing. From a clean commit run the full build, verify `dist/release.json`, test, then transfer that source and its matching dist to the existing Sites project. Keep the current audience. See [release checks](docs/release.md).
 
-The [previous GitHub source](https://github.com/matthewcook0485/matt-cook-land/tree/d2145707429c3a996506f121613af8501ac2f875) and Sites version 16 remain rollback points. Prior engine files and generated blocks are in that history. The new renderer loads only the Blender stream and the existing rigged avatar.
+The [previous GitHub source](https://github.com/matthewcook0485/matt-cook-land/tree/d2145707429c3a996506f121613af8501ac2f875) and Sites version 16 remain rollback points. Prior engine files and generated blocks are in that history. The renderer loads the Blender stream, detailed models exported from their saved Blender scenes and the existing rigged avatar.

@@ -31,6 +31,23 @@ test(
       instances += count
       total += tile.triangles
     }
+    for (const asset of city.details || []) {
+      const bytes = read('chunks/' + asset.file)
+      assert.equal(asset.file,asset.source+'-'+sha(bytes).slice(0,12)+'.glb')
+      assert.equal(city.outlines[asset.id],asset.tile)
+      assert.ok(city.chunks[asset.tile])
+      const info = JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString())
+      const triangles = info.meshes.flatMap(m => m.primitives)
+        .reduce((s,p) => s+info.accessors[p.indices].count/3,0)
+      assert.equal(triangles,asset.triangles)
+      assert.ok([...info.buffers,...info.images].every(a => !a.uri))
+      if(asset.id==='1946') {
+        assert.equal(triangles,4465)
+        assert.equal(info.images.length,6)
+        assert.equal(info.meshes.length,1)
+      }
+      scenes.add(asset.source)
+    }
     assert.ok(total > 0 && instances > 0)
     assert.equal(city.buildings.length, Object.keys(city.outlines).length)
     for (const b of city.buildings) assert.ok(city.chunks[city.outlines[b.id]], b.id)
@@ -43,6 +60,13 @@ test(
           .sort(),
       )
       assert.equal(instances, 132587)
+      const { active, reserved } = JSON.parse(readFileSync('cities/canton/replacements.json'))
+      assert.equal(city.details.length, active.length)
+      assert.equal(city.details.filter(a => a.id === '1946').length, 1)
+      for (const r of reserved) if (r.outline) {
+        assert.ok(city.outlines[r.outline])
+        assert.ok(!city.details.some(a => a.id === String(r.outline)))
+      }
       assert.equal(city.edits.length, 1)
       assert.equal(city.edits[0].tile, city.outlines[2678])
       assert.equal(city.edits[0].triangles, 136)

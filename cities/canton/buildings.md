@@ -15,10 +15,15 @@ The table and block report describe the primary register. All six alternate-extr
 | Photo-informed facade layout | 1,601 | A public reference was associated with a particular outline and coded into architectural parameters. The identity and dimensions can still be wrong. |
 | Photo-informed cues | 28 | A specific photograph informed the design or site context. Some views show only a portion. |
 | Location evidence | 52 | A listing, map or overhead study supports identification. The street elevation remains interpretive. |
-| Inferred frontage | 6,228 | The model estimates elevation and openings using the outline, available laser or aerial observations and neighboring palettes. |
+| Measured elevation | 1 | Redcrest has a historical south elevation from [HABS IL-1209](https://www.loc.gov/pictures/item/il0896/). Its present appearance remains unverified. |
+| Inferred frontage | 6,227 | The model estimates elevation and openings using the outline, available laser or aerial observations and neighboring palettes. |
 | Roof shape evidence | 4,194 | The source table contains 3,714 ridge fits, 283 hips and 197 flat fits. Another 2,761 records have height envelopes only. |
 
 Material colors and facade positions are estimates. Interior links exist at nine modeled doors serving six places. An entry on a residential facade is decorative. A mapped address, a roof match and a recognizable current elevation are separate claims. No façade has been certified in the field or by a blind recognition test.
+
+## Redcrest
+
+[Redcrest at 345 W Elm St](redcrest.md) has a dedicated Blender scene for outline 1946. Its south-facing edge is index 9. The [Library of Congress item il0896](https://www.loc.gov/pictures/item/il0896/) identifies survey HABS IL-1209. The measured drawings (2000) support the historic elevation. The modeled 13.08 m height, material colors and registration to local terrain remain interpretations. The Microsoft source ID 023111111-19467, its 4.76 m estimate and the original collision polygon remain in the primary register. To reproduce the scoped migration from the earlier district, use `--external 1946` in the patch tool. The current district already excludes the generic building.
 
 ## Corrections from the aerial review
 
@@ -62,12 +67,12 @@ The [normalized ledger](buildings.json) contains all ordinary authoring inputs. 
 | `h` | Authoring height in metres, generally the eaves or parapet. Taller towers, ridge crests and steps use their own dimensions. |
 | `fit` | Five original fields. Eaves in 5 cm steps, rise in 2.5 cm steps, one-based edge parallel to the ridge, class 1–4 for envelope, flat, pitched and hip, then ridge offset in half-percent steps. |
 | `profile`, `deck`, `tone` | Optional hip end offsets or cross-ridge percentages, detected roof projections and edge sections, and sampled 2025 aerial RGB. |
-| `status`, `name`, `source`, `note` | Photo, location or inferred status, plus any identifying reference and annotations. These describe the starting evidence. |
+| `status`, `name`, `source`, `note` | Photo, drawing, location or inferred status, plus any identifying reference and annotations. These describe the starting evidence. |
 | `facade` | Optional elevation parameters. Opening codes are w, ww, www, p, bay, d, g and a dash for single through triple windows, picture windows, bays, doors, garages and blank positions. Fractional centers run from left to right as viewed outside. |
 
 [buildings.py](../../author/buildings.py) writes one editable mesh per ordinary record. Its geometry includes source-guided ridges and hips, irregular roof intersections, shutter and porch variants, station lamps and ticket projection, towers, arches, fuel islands and other modeled detail. The more complex sites use dedicated geometry and can supersede a fitted outline or roof. Regional palettes, secondary elevations, roof seams, opening sizes, fixtures and materials include artistic estimates. Some details present in the original observations remain unmodeled. A fit in the evidence report describes the available evidence independently of whether the final artist used that exact fit.
 
-The normal build uses saved Blender libraries. To regenerate all ordinary buildings from recipes, use the command below. This replaces the 37 existing building district scenes. It will overwrite manual edits to those scenes. The ten central square footprints and the stadium stand live in other layers.
+The normal build uses saved Blender libraries. To regenerate all ordinary buildings from recipes, use the command below. This replaces the 37 existing building district scenes. It will overwrite manual edits to those scenes. The ten central square footprints, stadium stand and Redcrest live in other layers.
 
 ```sh
 blender -b -t 2 --factory-startup --python-exit-code 1 -P author/main.py -- author cities/canton buildings
@@ -75,7 +80,7 @@ python author/buildings_report.py --check
 node --test tests/buildings.test.js
 ```
 
-After a full browser build, the independent Blender audit below reopens the district libraries and checks each non-square, non-stadium building's mesh against its declared browser chunk. It also stages an in-memory paint change to #6892 in a temporary directory and checks that each neighboring object retains its exported bytes.
+After a full browser build, the independent Blender audit below reopens the district libraries and checks each ordinary building's mesh against its declared browser chunk. It also stages an in-memory paint change to #6892 in a temporary directory and checks that each neighboring object retains its exported bytes.
 
 ```sh
 blender -b -t 2 --factory-startup --python-exit-code 1 -P tests/buildings_scene.py -- dist/chunks

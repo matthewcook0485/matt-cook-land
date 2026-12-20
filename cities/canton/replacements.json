@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "active": [
+    {
+      "outline": 1946,
+      "name": "Redcrest",
+      "address": "345 W Elm St",
+      "source": "redcrest",
+      "credit": "Sebastian",
+      "evidence": "redcrest.md",
+      "rights": "Original contribution. Reference material excluded. Microsoft outline under ODbL.",
+      "confidence": "measured elevation study with reconstructed finishes and placement",
+      "dates": [2000, 2019, 2022, 2025]
+    }
+  ],
+  "reserved": [
+    {"outline":1614,"address":"1001 N Main St","name":"Canton High School","exclude":"Memorial Stadium"},
+    {"outline":2948,"address":"210 W Walnut St","name":"Graham Hospital"},
+    {"outline":null,"address":"1325 E Ash St","name":"Canton Family YMCA"}
+  ],
+  "pendingSurvey": [
+    {"street":"West Chestnut and North Avenue B","capacity":10},
+    {"street":"West Locust","capacity":10},
+    {"street":"North Main","capacity":10,"exclude":"Square and high school"},
+    {"street":"East Chestnut and North Fourth","capacity":10,"exclude":"Historic Depot"},
+    {"street":"East Ash","capacity":10,"exclude":"Canton Family YMCA"}
+  ]
+}

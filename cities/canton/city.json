@@ -48,6 +48,11 @@
       "description": "The Majestic Theatre is just ahead on the left."
     },
     {
+      "name": "Redcrest",
+      "pose": [-672, -72.1, 0],
+      "description": "345 W Elm Street. South elevation based on HABS measured drawings. Exterior only."
+    },
+    {
       "name": "Lake Breeze Drive",
       "pose": [
         4698.073,

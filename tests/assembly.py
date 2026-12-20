@@ -21,4 +21,8 @@ assert not bpy.data.libraries[:]
 assert sum('station_m' in o for o in objects) == 1
 assert any(o.name == 'Streets 20 9' for o in objects)
 assert all(o.display_type == 'WIRE' for o in objects if o.name.startswith('Shell') and 'panes' in o.name)
+assert len(bpy.data.collections['redcrest'].objects)==368
+assert bpy.context.scene.objects['Entry_Door'].location.y < -38
+assert len([i for i in bpy.data.images if i.packed_file])>=7
+assert bpy.context.scene.objects['CrossGable_roofL_0'].matrix_world.to_quaternion().y<0
 print('Verified packed city',len(objects),'objects',len(actual),'outline IDs',dict(placements))

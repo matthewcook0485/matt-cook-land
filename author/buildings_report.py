@@ -102,6 +102,7 @@ def report():
         boundary[str(place)] += 1
         f=b.get('facade',{})
         photo = b['status']=='photo'
+        drawing = b['status']=='drawing'
         front = ('photo-layout' if f else 'photo-cues') if photo else b['status']
         entry = 'linked' if use else ('photo-layout' if photo and 'd' in f.get('front',[]) else 'unverified')
         roof = ['estimated','envelope','flat-fit','ridge-fit','hip-fit'][b.get('fit',[0]*4)[3]]
@@ -110,7 +111,7 @@ def report():
         values = [front,entry,roof,material,street]
         # Only available support is counted. An inferred front still needs a
         # photograph even when the property has an address or listing.
-        gaps = [k for k,ok in zip(FIELDS,[photo,entry!='unverified',
+        gaps = [k for k,ok in zip(FIELDS,[photo or drawing,entry!='unverified',
                 roof not in ('estimated','envelope'),material=='photo-colors',
                 street=='aerial-section']) if not ok]
         for k,v in zip(FIELDS,values):
@@ -122,6 +123,8 @@ def report():
                   roof=roof,materials=material,confidence=f.get('confidence','unrated'),gaps=gaps)
         if b.get('source'):
             item.update(reference=b['source'],captureDate=None,rights='reference-only')
+        if drawing:
+            item.update(captureDate='2000',study='HABS IL-1209, item il0896',detail='redcrest.md')
         if use:
             item.update(room=use,doors=len(doors))
         group['features'].append(item)
@@ -135,7 +138,7 @@ def report():
                 'roof':'2022 USGS 3DEP and 2025 USDA NAIP, public domain. Codes describe available evidence. Some authored shapes supersede fits.',
                 'entrance':'2026-12-20 v16 study and rooms.json, modeled approaches. Linked means playable, never surveyed or guaranteed to match the physical door.',
                 'streetscape':'2026 TIGER/Line centerlines and 2025 USDA NAIP, public domain. Nearest road to front midpoint or first playable approach. Streetscape gaps measure cross-section support only. Furniture and exact curb positions are not verified.',
-                'limitations':'Every record lacks surveyed facade dimensions, field recognition testing, verified current occupancy, and a full measured materials and entrance schedule. Empty gap lists mean evidence exists in these categories only.'},
+                'limitations':'Redcrest has HABS measured elevation drawings. Field recognition, current occupancy and complete materials and entrance schedules remain unverified. Empty gap lists mean evidence exists in these categories only.'},
             summary=dict(outlines=len(buildings),featuresByStatus=totals,partCentroids=boundary,
                          roadSegments=len(groups),segmentsWithFeatures=sum(bool(g['features']) for g in groups.values()),
                          support=evidence,gaps=missing),

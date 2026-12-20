@@ -41,4 +41,3 @@ Five candidates already have dedicated Blender geometry in [landmarks.blend](sce
 The alternate building data and fitted footprints are © Microsoft under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The modified geometry is available in [additions.json](additions.json). USDA NAIP, USGS 3DEP and Census TIGER/Line remain U.S. public-domain sources. These design decisions do not imply agency endorsement.
 
 The [authoring recipe](../../author/additions.py) creates one editable mesh per new record. A mesh name begins with `Outline IL` followed by its OBJECTID. Keep collision footprints synchronized when revising the models. Rerunning the recipe replaces direct edits to this layer.
-

@@ -54,9 +54,17 @@ def run(folder,dest):
     sources=defaultdict(set)
     outlines={}
     proof=[]
+    details=[]
     for f in sorted(folder.glob('*.blend')):
         bpy.ops.wm.open_mainfile(filepath=str(f),load_ui=False,use_scripts=False)
         bpy.context.view_layer.update()
+        if 'stream_outline' in bpy.context.scene:
+            from details import export
+            item=export(bpy.context.scene,f.stem,dest)
+            if item['id'] in outlines:raise ValueError('Duplicate '+item['id'])
+            outlines[item['id']]=item['tile']
+            details.append(item)
+            continue
         for o in sorted(bpy.context.scene.objects,key=lambda o:o.name):
             if o.type!='MESH' or o.hide_render:continue
             vs,b=compile_obj(o)
@@ -89,5 +97,5 @@ def run(folder,dest):
         filename=key+'-'+sha256(data).hexdigest()[:12]+'.mcl'
         (dest/filename).write_bytes(data)
         index[key]=dict(file=filename,triangles=n,instances=table,bytes=len(data),scenes=sorted(sources[key]))
-    (dest/'index.json').write_text(json.dumps(dict(tile=TILE,chunks=index,outlines=outlines,edits=proof),separators=(',',':')))
+    (dest/'index.json').write_text(json.dumps(dict(tile=TILE,chunks=index,outlines=outlines,edits=proof,details=details),separators=(',',':')))
     print('Blender export:',len(index),'chunks,',len(outlines),'outlines,',sum(v['triangles'] for v in index.values()),'triangles,',sum(v['bytes'] for v in index.values()),'bytes')

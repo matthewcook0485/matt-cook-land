@@ -22,7 +22,7 @@ test('every retained source outline occurs once and carries stable provenance',(
   assert.equal(buildings.filter(b=>b.alias).length,3)
   for(const b of buildings){
     assert.ok(b.h>0 && b.front>=0 && b.front<b.p.length)
-    assert.ok(['photo','location','inferred'].includes(b.status))
+    assert.ok(['photo','drawing','location','inferred'].includes(b.status))
     if(b.status!=='inferred') assert.match(b.source,/^https?:\/\//)
     for(const ring of b.parts||[b.p]){
       assert.ok(ring.length>=3)
@@ -32,6 +32,25 @@ test('every retained source outline occurs once and carries stable provenance',(
   assert.equal(byId.get(2678).origin[0],'023111111-26667')
   assert.equal(byId.get(1979).parts.length,2)
   assert.equal(byId.get(4109).parts.length,5)
+})
+
+test('Redcrest retains its mapped footprint and carries dedicated drawing evidence',()=>{
+  const b=byId.get(1946)
+  assert.equal(b.name,'Redcrest · 345 W Elm St')
+  assert.equal(b.origin[0],'023111111-19467')
+  assert.equal(b.origin[4],4.76)
+  assert.equal(b.h,13.08)
+  assert.equal(b.front,9)
+  assert.equal(b.status,'drawing')
+  assert.equal(b.p.length,14)
+  assert.ok(!b.parts)
+  assert.equal(world.clear(-672,-35),false)
+  const study=report.blocks.flatMap(g=>g.features).find(f=>f.id===1946)
+  assert.equal(study.study,'HABS IL-1209, item il0896')
+  assert.equal(study.captureDate,'2000')
+  assert.equal(study.facade,'drawing')
+  assert.ok(!study.gaps.includes('facade'))
+  assert.ok(study.gaps.includes('materials'))
 })
 
 test('block report covers both municipal components and all outline IDs without duplicates',()=>{

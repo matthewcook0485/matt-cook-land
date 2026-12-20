@@ -142,6 +142,11 @@ for(let id=0;id<input.length;id++){
   if(note)row.note=note
   if(alias)row.alias=alias
  }
+ if(id===1946) Object.assign(row,{
+   h:13.08,status:'drawing',name:'Redcrest · 345 W Elm St',front:9,
+   source:'https://www.loc.gov/pictures/item/il0896/',
+   note:'HABS IL-1209, item il0896 measured drawings (2000). The south elevation has orthographic evidence. Height, site alignment, exterior finishes and present condition remain interpretive. Original footprint retained for collision. See redcrest.md.'
+ })
  const prior=retired.get(id)
  if(prior) {
    if(JSON.stringify(row)!==JSON.stringify(prior)) throw Error('Retired source record changed '+id)

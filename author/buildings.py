@@ -14,7 +14,9 @@ from square import IDS as SQUARE
 ROOT = Path(__file__).resolve().parents[1] / 'cities' / 'canton'
 RECORDS = {b['id']: b for b in json.loads((ROOT / 'buildings.json').read_text())}
 # The long narrow #791 envelope is the home stand, built with the stadium.
-EXTERNAL = set(SQUARE) | {791}
+# Redcrest has its own measured-drawing scene. Keep its ledger and collision.
+REPLACEMENTS = json.loads((ROOT / 'replacements.json').read_text())['active']
+EXTERNAL = set(SQUARE) | {791} | {item['outline'] for item in REPLACEMENTS}
 IVORY, STONE = '#f7edd9', 'concrete:#c8b7a0'
 SLATE, IRON, BRASS = 'roof:#505058', 'metal:#303738', 'metal:#bd9253'
 CLAY, OAK = 'brick:#984536', 'wood:#724025'

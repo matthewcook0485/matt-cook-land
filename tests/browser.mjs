@@ -62,6 +62,14 @@ try {
   }
   await capture('start')
   console.log(await page.locator('body').innerText())
+  if (process.argv.includes('--detail') || (!quick && !release.proof)) {
+    await page.locator('#open').click()
+    await page.getByRole('button', {name: 'Redcrest', exact:true}).click()
+    await page.locator('#scene[data-art="1946"][data-tile="-3_0"]').waitFor({timeout:45000})
+    await page.locator('#toast').waitFor({state:'hidden'})
+    await capture('redcrest')
+    console.log('Loaded one detailed building 1946 in -3_0')
+  }
   if (mobile) {
     await page.locator('#audio').tap()
     assert.equal(await page.locator('#audio').getAttribute('aria-label'), 'Mute sound')

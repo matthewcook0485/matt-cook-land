@@ -177,6 +177,8 @@ function init(pkg, heights) {
         const source =
           b.status === 'photo'
             ? 'Photo-informed facade'
+            : b.status === 'drawing'
+              ? 'Measured drawing reference'
             : b.status === 'location'
               ? 'Location evidence only'
               : 'Inferred facade'
@@ -353,6 +355,7 @@ function init(pkg, heights) {
             : 'pending'
           : 'walk'
     scene.dataset.tile = view.current
+    scene.dataset.art = [...(view.loaded.get(view.current)?.userData.attached || [])].join(',')
     scene.dataset.detail = view.interactive ? 'moving' : 'full'
     if (ready && !first) {
       first = performance.now()

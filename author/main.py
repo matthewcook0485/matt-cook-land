@@ -60,7 +60,7 @@ def write(layer):
 
 if mode in ('author','proof'):
     import importlib
-    layers=['square','rooms','habitat','land','buildings','landmarks','life','access','yards','additions']
+    layers=['square','rooms','habitat','land','buildings','landmarks','life','access','yards','additions','redcrest']
     if proof: layers=['square','rooms','land']
     elif len(args)>2: layers=args[2:]
     for layer in layers:
@@ -79,6 +79,9 @@ if mode in ('author','proof'):
                 bpy.ops.wm.save_as_mainfile(filepath=f,compress=True)
                 bpy.ops.wm.open_mainfile(filepath=f,load_ui=False)
                 sign.edit()
+        if 'stream_outline' in bpy.context.scene:
+            bpy.ops.wm.save_as_mainfile(filepath=str((folder/(layer+'.blend')).resolve()),compress=True)
+            continue
         keys=write(layer)
         for f in folder.glob(layer+'_*.blend'):
             if f.stem not in keys:f.unlink()

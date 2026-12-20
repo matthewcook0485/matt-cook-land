@@ -50,6 +50,7 @@ def rebuild(group,record):
     for k,val in props.items():obj[k]=val
 
 data={}
+detailed=[]
 for path in sorted(folder.glob('*.blend')):
     key=path.stem
     if key.startswith('rooms_') or key=='nursery':continue
@@ -57,6 +58,9 @@ for path in sorted(folder.glob('*.blend')):
         if not key.endswith('_'+('+0_+0' if which=='center' else which)):continue
     bpy.ops.wm.open_mainfile(filepath=str(path),load_ui=False,use_scripts=False)
     bpy.context.view_layer.update()
+    if 'stream_outline' in bpy.context.scene:
+        detailed.append(path)
+        continue
     data[key]=[values(o) for o in bpy.context.scene.objects if o.type=='MESH' and not o.hide_render]
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -73,6 +77,8 @@ for key,objects in data.items():
 for group in groups:scene.collection.children.link(group)
 bpy.context.view_layer.update()
 count=attach(folder)
+from refresh_detail import append
+for path in detailed:append(scene,path)
 scene.world=bpy.data.worlds.new('Atmosphere')
 for screen in bpy.data.screens:
     for area in screen.areas:

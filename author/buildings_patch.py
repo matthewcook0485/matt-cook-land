@@ -23,6 +23,10 @@ def patch(args):
         ledger=json.loads((ROOT/'buildings-retired.json').read_text())
         if retire & (ids | RECORDS.keys()) or retire - {row['id'] for row in ledger}:
             raise ValueError('Retire only archived IDs absent from the active ledger')
+    external=set(getattr(args,'external',[]))
+    if external - EXTERNAL:
+        raise ValueError('Only dedicated models can leave the ordinary district layer')
+    retire |= external
     if args.road:
         blocks = json.loads((ROOT/'buildings-coverage.json').read_text())['blocks']
         block = next((g for g in blocks if g['road']==args.road),None)
@@ -34,7 +38,7 @@ def patch(args):
     if ids-RECORDS.keys():
         raise ValueError(f'Unknown IDs {sorted(ids-RECORDS.keys())}')
     if ids & EXTERNAL:
-        raise ValueError(f'Edit square or stadium separately for {sorted(ids & EXTERNAL)}')
+        raise ValueError(f'Edit dedicated models separately for {sorted(ids & EXTERNAL)}')
     stage=args.stage.resolve()
     source=(ROOT/'scenes').resolve()
     if source==stage:
@@ -75,6 +79,7 @@ def patch(args):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--ids',nargs='+',type=int,default=[])
+    parser.add_argument('--external',nargs='+',type=int,default=[],help='Stage migration to a dedicated scene')
     parser.add_argument('--retire',nargs='+',type=int,default=[],help='Stage removal of archived IDs')
     parser.add_argument('--road',help='Exact segment ID in buildings-coverage.json')
     parser.add_argument('--stage',type=Path,required=True)

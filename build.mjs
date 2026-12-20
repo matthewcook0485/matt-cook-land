@@ -93,6 +93,14 @@ if (!proof) {
     houses.some((h) => !(h.id in index.outlines))
   )
     throw Error('Incomplete Blender export')
+  const replacements = read('replacements', {active: []})
+  const detailIDs = new Set((index.details || []).map(d => d.id))
+  if (detailIDs.size !== replacements.active.length ||
+      replacements.active.some(a => !index.details?.some(d => d.id === String(a.outline) &&
+        a.source === d.source && index.chunks[d.tile])) ||
+      replacements.reserved?.some(a => detailIDs.has(String(a.outline)))) {
+    throw Error('Review active and reserved replacements before release')
+  }
   for (const [k, e] of Object.entries(index.chunks))
     for (let name of Object.keys(e.instances))
       if (!index.chunks['model_' + name.replaceAll(' ', '_')])
@@ -137,6 +145,7 @@ const files = [
   'THREE.txt',
   'chunks/index.json',
   ...Object.values(index.chunks).map((e) => 'chunks/' + e.file),
+  ...(index.details || []).map((e) => 'chunks/' + e.file),
 ]
 const integrity = Object.fromEntries(files.map((f) => [f, hash(readFileSync(dest + f))]))
 writeFileSync(

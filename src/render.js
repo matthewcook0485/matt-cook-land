@@ -93,6 +93,11 @@ export class View {
     this.pending = new Set()
     this.failed = new Map()
     this.models = new Map()
+    this.details = new Map()
+    for (const item of this.pkg.details || []) {
+      if (!this.details.has(item.tile)) this.details.set(item.tile, [])
+      this.details.get(item.tile).push(item)
+    }
     this.blocks = new T.Scene()
     scene.add(this.blocks)
     this.worker = new Worker('worker.js')
@@ -136,14 +141,69 @@ export class View {
     }
     this.avatarLoading = false
   }
+  async loadDetail(g, item) {
+    const state = g.userData
+    state.attached ||= new Set()
+    state.loading ||= new Set()
+    if (state.loading.has(item.id) || state.attached.has(item.id) ||
+        performance.now() < (this.failed.get(item.file) || 0)) return
+    state.loading.add(item.id)
+    try {
+      const { scene } = await new GLTFLoader().loadAsync('chunks/' + item.file)
+      const [east, north, z] = item.anchor
+      scene.updateMatrixWorld(true)
+      const parts = []
+      scene.traverse((o) => {
+        if (!o.isMesh) return
+        const mesh = new T.Mesh(o.geometry.clone(), o.material)
+        // glTF is already Y up. The per-scene anchor is the only extra translation.
+        mesh.geometry.applyMatrix4(o.matrixWorld).translate(east, z, -north)
+        mesh.geometry.setAttribute('paint', new T.Uint8BufferAttribute(
+          new Uint8Array(mesh.geometry.attributes.position.count * 4), 4))
+        mesh.geometry.computeBoundingSphere()
+        // Retain the PBR base texture in the indirect daylight contribution.
+        // Sky bounce on south-facing walls and a cool reflected sky in glass.
+        mesh.material.emissive.copy(mesh.material.color)
+        mesh.material.emissiveMap = mesh.material.map
+        mesh.material.emissiveIntensity = .15
+        if (mesh.material.name.startsWith('Glass_Plain')) {
+          mesh.material.emissive.setRGB(.10, .18, .23)
+          mesh.material.emissiveIntensity = .55
+        }
+        mesh.userData.detail = item.id
+        parts.push(mesh)
+      })
+      if (!parts.length) throw Error('Missing mesh')
+      if (this.loaded.get(item.tile) !== g) {
+        for (const mesh of parts) this.releasePart(mesh)
+        return
+      }
+      g.add(...parts)
+      state.attached.add(item.id)
+      this.failed.delete(item.file)
+      this.dirty = true
+      this.stamp = ''
+    } catch (e) {
+      this.failed.set(item.file, performance.now() + 9000)
+      this.report(item.source + ' · ' + e.message)
+    } finally {
+      state.loading.delete(item.id)
+    }
+  }
+  releasePart(o) {
+    if (o.isInstancedMesh) return o.dispose()
+    o.geometry.dispose()
+    if (o.userData.detail) {
+      for (const v of Object.values(o.material)) if (v?.isTexture) v.dispose()
+      o.material.dispose()
+    }
+  }
   evict(key) {
     const g = this.loaded.get(key)
     if (!g) return
     this.blocks.remove(g)
     this.loaded.delete(key)
-    for (const o of g.children)
-      if (o.isInstancedMesh) o.dispose()
-      else o.geometry.dispose()
+    for (const o of g.children) this.releasePart(o)
   }
   request(key) {
     if (key === this.deferKey) return
@@ -261,6 +321,8 @@ export class View {
       const [a, b] = key.split('_').map(Number)
       const d = Math.hypot(x - a * t, y - b * t)
       g.visible = d < (this.software ? 342 : 535)
+      if (g.visible && this.details.has(key))
+        for (const item of this.details.get(key)) this.loadDetail(g, item)
       if (d > 730) {
         this.evict(key)
       }
@@ -419,7 +481,7 @@ export class View {
     if (this.software) {
       const shader = interactive ? this.simple : this.material
       this.blocks.traverseVisible((obj) => {
-        if (obj.isMesh) obj.material = shader
+        if (obj.isMesh && !obj.userData.detail) obj.material = shader
       })
     }
     this.gl.render(this.scene, cam)

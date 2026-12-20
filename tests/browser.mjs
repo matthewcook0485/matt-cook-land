@@ -1,5 +1,5 @@
-// Run with npm run browser after npm run build. Serve only local distribution
-// bytes to a clean, isolated browser via synthetic responses. No test server.
+// Local responses by default. --live exercises the actual public deployment.
+import { createHash } from 'node:crypto'
 import { chromium } from 'playwright-core'
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { resolve, extname } from 'node:path'
@@ -8,10 +8,13 @@ const dir = resolve(process.env.MCL_DIST || 'dist'),
   shots = process.env.MCL_SHOTS || '.cache/screens'
 const mobile = process.argv.includes('--mobile'),
   quick = process.argv.includes('--quick')
+const live = process.argv.includes('--live')
+const origin = live ? 'https://matt-cook-land.matthewcook0485.chatgpt.site/' : 'https://mcl.test/'
 const release = JSON.parse(readFileSync(dir + '/release.json'))
 mkdirSync(shots, { recursive: true })
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM || '/usr/bin/chromium',
+  ...(live && process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY } } : {}),
   args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
 })
 try {
@@ -27,27 +30,35 @@ try {
   })
   page.on('console', (m) => {
     if (m.type() === 'error') {
-      console.log(m.text())
+      console.log(m.text(), m.location().url)
       errors.push(m.text())
     }
   })
-  const mime = {
-    '.js': 'text/javascript',
-    '.html': 'text/html',
-    '.css': 'text/css',
-    '.json': 'application/json',
-    '.jpg': 'image/jpeg',
-    '.webp': 'image/webp',
-    '.glb': 'model/gltf-binary',
+  if (!live) {
+    const mime = {
+      '.js': 'text/javascript',
+      '.html': 'text/html',
+      '.css': 'text/css',
+      '.json': 'application/json',
+      '.jpg': 'image/jpeg',
+      '.webp': 'image/webp',
+      '.glb': 'model/gltf-binary',
+    }
+    await page.context().route('**/*', async (r) => {
+      const u = new URL(r.request().url())
+      if (u.hostname !== 'mcl.test') return r.abort()
+      const f = resolve(dir, '.' + (u.pathname === '/' ? '/index.html' : u.pathname))
+      if (!f.startsWith(dir + '/') || !existsSync(f)) return r.fulfill({ status: 404 })
+      return r.fulfill({ path: f, contentType: mime[extname(f)] || 'application/octet-stream' }).catch(() => {})
+    })
   }
-  await page.context().route('**/*', async (r) => {
-    const u = new URL(r.request().url())
-    if (u.hostname !== 'mcl.test') return r.abort()
-    const f = resolve(dir, '.' + (u.pathname === '/' ? '/index.html' : u.pathname))
-    if (!f.startsWith(dir + '/') || !existsSync(f)) return r.fulfill({ status: 404 })
-    return r.fulfill({ path: f, contentType: mime[extname(f)] || 'application/octet-stream' }).catch(() => {})
-  })
-  await page.goto('https://mcl.test/')
+  const [city] = await Promise.all([
+    page.waitForResponse(origin + 'city.mcl', { timeout: 60000 }),
+    page.goto(origin, { timeout: 60000 }),
+  ])
+  assert.equal(city.status(), 200)
+  assert.equal(createHash('sha256').update(await city.body()).digest('hex'), release.world, 'Wrong city archive')
+  console.log(origin, release.version)
   const capture = async (name) => {
     if (name !== 'failed' && name !== 'map')
       await page.locator('#scene[data-detail="full"][data-state="ready"]').waitFor({ timeout: 45000 })

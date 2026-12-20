@@ -43,6 +43,8 @@ blender -b --factory-startup --python-exit-code 1 -P tests/land_scene.py
 
 The browser test uses Playwright Core with a local Chromium binary, tested with 156.0.8078.79. Set `CHROMIUM` to the executable if it differs from /usr/bin/chromium. It opens the real index.html in an isolated browser, fulfills requests from the distribution without an HTTP server and uses software WebGL. Screenshots and a replay log default to `.cache/screens/`. The mobile flag emulates a touch viewport. It cannot establish physical device performance. The in-game route check is under **?**.
 
+After publication, run `npm run browser -- --live` and `npm run browser -- --live --mobile --quick` with a build of the deployed GitHub revision. These opt-in checks load the public URL directly, confirm the city archive digest against the local release and perform the same route checks. The live test uses HTTPS_PROXY when set.
+
 To reproduce the narrow edit proof, run `blender -b --factory-startup --python-exit-code 1 -P author/main.py -- proof`, `node build.mjs --proof`, then `npm run browser`. The proof saves and reopens the Elm frontage before adding the tilted drink as an independent Blender edit. Run `npm run build` again before using the full game. The release tests verify the source sign and all district mesh records against the compressed tile bytes.
 
 ## Release and rollback

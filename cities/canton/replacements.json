@@ -10,19 +10,276 @@
       "evidence": "redcrest.md",
       "rights": "Original contribution. Reference material excluded. Microsoft outline under ODbL.",
       "confidence": "measured elevation study with reconstructed finishes and placement",
-      "dates": [2000, 2019, 2022, 2025]
+      "dates": [
+        2000,
+        2019,
+        2022,
+        2025
+      ]
     }
   ],
   "reserved": [
-    {"outline":1614,"address":"1001 N Main St","name":"Canton High School","exclude":"Memorial Stadium"},
-    {"outline":2948,"address":"210 W Walnut St","name":"Graham Hospital"},
-    {"outline":null,"address":"1325 E Ash St","name":"Canton Family YMCA"}
+    {
+      "outline": 1614,
+      "address": "1001 N Main St",
+      "name": "Canton High School",
+      "exclude": "Memorial Stadium"
+    },
+    {
+      "outline": 2948,
+      "address": "210 W Walnut St",
+      "name": "Graham Hospital"
+    },
+    {
+      "outline": null,
+      "address": "1325 E Ash St",
+      "name": "Canton Family YMCA"
+    },
+    {
+      "frontage": "NE-01-01",
+      "outline": 26,
+      "address": "33 N Ave B"
+    },
+    {
+      "frontage": "NE-01-02",
+      "outline": 2242,
+      "address": "43 N Ave B"
+    },
+    {
+      "frontage": "NE-01-03",
+      "outline": 4753,
+      "address": "53 N Ave B"
+    },
+    {
+      "frontage": "NE-01-04",
+      "outline": 3574,
+      "address": "60 N Ave B"
+    },
+    {
+      "frontage": "NE-01-05",
+      "outline": 5576,
+      "address": "149 N Ave B"
+    },
+    {
+      "frontage": "NE-01-06",
+      "outline": 2869,
+      "address": "120 W Chestnut St"
+    },
+    {
+      "frontage": "NE-01-07",
+      "outline": 23,
+      "address": "128 W Chestnut St"
+    },
+    {
+      "frontage": "NE-01-08",
+      "outline": 4146,
+      "address": "143 W Chestnut St"
+    },
+    {
+      "frontage": "NE-01-09",
+      "outline": 5879,
+      "address": "144 W Chestnut St"
+    },
+    {
+      "frontage": "NE-01-10",
+      "outline": 5421,
+      "address": "166 W Chestnut St"
+    },
+    {
+      "frontage": "NE-02-01",
+      "outline": null,
+      "suggested": 2275,
+      "review": "Check against existing facade and aerial evidence before modeling"
+    },
+    {
+      "frontage": "NE-02-02",
+      "outline": 1083
+    },
+    {
+      "frontage": "NE-02-03",
+      "outline": 6319
+    },
+    {
+      "frontage": "NE-02-04",
+      "outline": 6427
+    },
+    {
+      "frontage": "NE-02-05",
+      "outline": 7191,
+      "suggested": 1139,
+      "review": "Check against existing facade and aerial evidence before modeling"
+    },
+    {
+      "frontage": "NE-02-06",
+      "outline": 351
+    },
+    {
+      "frontage": "NE-02-07",
+      "outline": 6992,
+      "review": "Shared outline. Preserve one mass with separate fronts."
+    },
+    {
+      "frontage": "NE-02-08",
+      "outline": 6992,
+      "review": "Shared outline. Preserve one mass with separate fronts."
+    },
+    {
+      "frontage": "NE-02-09",
+      "outline": 5455
+    },
+    {
+      "frontage": "NE-02-10",
+      "outline": 5966
+    },
+    {
+      "frontage": "NE-03-01",
+      "outline": null,
+      "suggested": 1220,
+      "review": "Check against existing facade and aerial evidence before modeling"
+    },
+    {
+      "frontage": "NE-03-02",
+      "outline": 3995
+    },
+    {
+      "frontage": "NE-03-03",
+      "outline": 3076
+    },
+    {
+      "frontage": "NE-03-04",
+      "outline": 2937
+    },
+    {
+      "frontage": "NE-03-05",
+      "outline": 668
+    },
+    {
+      "frontage": "NE-03-06",
+      "outline": 1773
+    },
+    {
+      "frontage": "NE-03-07",
+      "outline": 4708
+    },
+    {
+      "frontage": "NE-03-08",
+      "outline": 3918
+    },
+    {
+      "frontage": "NE-03-09",
+      "outline": 665
+    },
+    {
+      "frontage": "NE-03-10",
+      "outline": 5300
+    },
+    {
+      "frontage": "NE-04-01",
+      "outline": 4251,
+      "review": "Shared outline. Preserve one mass with separate fronts."
+    },
+    {
+      "frontage": "NE-04-02",
+      "outline": 4251,
+      "review": "Shared outline. Preserve one mass with separate fronts."
+    },
+    {
+      "frontage": "NE-04-03",
+      "outline": 4251,
+      "review": "Shared outline. Preserve one mass with separate fronts."
+    },
+    {
+      "frontage": "NE-04-04",
+      "outline": 4905
+    },
+    {
+      "frontage": "NE-04-05",
+      "outline": 5748
+    },
+    {
+      "frontage": "NE-04-06",
+      "outline": 3884
+    },
+    {
+      "frontage": "NE-04-07",
+      "outline": 2143
+    },
+    {
+      "frontage": "NE-04-08",
+      "outline": 826
+    },
+    {
+      "frontage": "NE-04-09",
+      "outline": 5838
+    },
+    {
+      "frontage": "NE-04-10",
+      "outline": 5292
+    },
+    {
+      "frontage": "NE-05-01",
+      "outline": 5011
+    },
+    {
+      "frontage": "NE-05-02",
+      "outline": 5114
+    },
+    {
+      "frontage": "NE-05-03",
+      "outline": 5956
+    },
+    {
+      "frontage": "NE-05-04",
+      "outline": 6950
+    },
+    {
+      "frontage": "NE-05-05",
+      "outline": 4477
+    },
+    {
+      "frontage": "NE-05-06",
+      "outline": 2234
+    },
+    {
+      "frontage": "NE-05-07",
+      "outline": 5198
+    },
+    {
+      "frontage": "NE-05-08",
+      "outline": 415
+    },
+    {
+      "frontage": "NE-05-09",
+      "outline": 4552
+    },
+    {
+      "frontage": "NE-05-10",
+      "outline": 3953
+    }
   ],
   "pendingSurvey": [
-    {"street":"West Chestnut and North Avenue B","capacity":10},
-    {"street":"West Locust","capacity":10},
-    {"street":"North Main","capacity":10,"exclude":"Square and high school"},
-    {"street":"East Chestnut and North Fourth","capacity":10,"exclude":"Historic Depot"},
-    {"street":"East Ash","capacity":10,"exclude":"Canton Family YMCA"}
+    {
+      "street": "West Chestnut and North Avenue B",
+      "capacity": 10
+    },
+    {
+      "street": "West Locust",
+      "capacity": 10
+    },
+    {
+      "street": "North Main",
+      "capacity": 10,
+      "exclude": "Square and high school"
+    },
+    {
+      "street": "East Chestnut and North Fourth",
+      "capacity": 10,
+      "exclude": "Historic Depot"
+    },
+    {
+      "street": "East Ash",
+      "capacity": 10,
+      "exclude": "Canton Family YMCA"
+    }
   ]
 }

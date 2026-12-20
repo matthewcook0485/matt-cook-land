@@ -39,3 +39,12 @@ Use [Redcrest](../cities/canton/redcrest.md) as the tested textured building exa
 3. Store a separate editable scene in scenes/. Give its principal object the name `Outline ID`. In the scene's custom properties set stream_outline to the stable ID and anchor to [east, north, up] in metres. The compiler emits a self-contained Y-up GLB and a tile reference. Full source transforms, names, nodes and editable pieces remain in the Blender source. The optional authoring recipe can be registered in author/main.py. A hand-edited saved scene works without a recipe.
 4. Stage the manifest change locally, remove the old district object, and check nearby exports using the [scoped editing method](../cities/canton/buildings.md). Update building and collision records, local test coverage and approach coordinates. Moving a row into active requires actual geometry and provenance. Verify the browser view, correct orientation, distance, signs and materials. Run the full build and compare unaffected tiles before releasing.
 5. For a previously generated inspection assembly, the optional refresh script replaces just one reviewed model in a new copy. Run `blender -b -Y old.blend --python-exit-code 1 -P author/refresh_detail.py -- cities/canton/scenes/redcrest.blend 1946 updated.blend`. Keep the original district and detailed .blend sources as the production inputs.
+
+### Canton assignments
+
+The reservation list records three campus assignments and 50 neighborhood frontage IDs. These are work assignments only. No restricted parcel rows or images are included. The five groups retain their present models until accepted replacements arrive. The 50 suggested links cover 47 distinct original outlines, including two previously excluded ones. Do not infer building count from frontage count.
+
+- Preserve [photo-derived facade evidence](v16/near-square-homes.md), including 33 and 60 North Avenue B, 120, 128 and 166 West Chestnut, and 111, 121, 127 and 135 West Locust. A missing crowdsourced panorama does not invalidate other references.
+- Check NE-02-01 and NE-03-01 against the [exclusion review](../cities/canton/adjudication.md). The proposed IDs 2275 and 1220 were classified as open ground. Neither has been restored.
+- NE-02-05 suggests 1139 at 127 West Locust. The street-facing study is attached to 7191. A second outline sits farther back. Preserve both structures and the existing photo link pending clarification.
+- NE-02-07 and NE-02-08 share 6992. NE-04-01 through NE-04-03 share 4251. Inspect divisions before accepting new entrances.

@@ -118,3 +118,14 @@ test('street centerlines clear the building solids, including covered passages',
   }
   assert.ok(samples>77000)
 })
+
+test('future frontage reservations preserve active source coverage and photo references',()=>{
+  const {reserved}=read('replacements.json')
+  const jobs=reserved.filter(r=>r.frontage)
+  assert.equal(new Set(jobs.map(r=>r.frontage)).size,50)
+  assert.equal(new Set(jobs.map(r=>r.suggested??r.outline)).size,47)
+  assert.deepEqual(jobs.filter(r=>r.outline===null).map(r=>r.suggested),[2275,1220])
+  for (const job of jobs) if(job.outline!==null)assert.ok(byId.has(job.outline))
+  for (const i of [26,3574,2869,23,5421,6319,6427,7191,351])assert.equal(byId.get(i).status,'photo')
+  assert.deepEqual(jobs.slice(0,10).map(r=>r.outline),[26,2242,4753,3574,5576,2869,23,4146,5879,5421])
+})

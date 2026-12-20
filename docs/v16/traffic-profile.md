@@ -1,3 +1,5 @@
+> Historical v16 notes. Interactive links lead to the [archived source](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/traffic-profile.md).
+
 # Jones Park traffic rendering study
 
 The test used the integrated Canton terrain and aligned street graph with the Babylon.js 8.56.2 headless engine. Each comparison ran 2,400 camera views at 704 × 464 pixels. They cover a full turn near the south walk, travel along the west and east sides of the park, then an elevated pass. The test isolates traffic, so building and street-furniture collision checks are excluded. These observations quantify rendering work. They cannot establish overall frame rate on a phone or desktop.
@@ -26,4 +28,4 @@ The 95th percentile decreased from 24,389 to 12,937 triangles. A separate High c
 
 The close geometry in all four styles on both detail settings had identical position, normal, texture coordinate, color and index arrays to the baseline. The shared shader compiled and linked under OpenGL ES. The four remaining distant shapes use identical index patterns with 276 triangles each. A separate check tested 1,440 view orientations, including portrait and landscape windows and a simulated 12-attribute fallback. Each view retained the vehicle in front and rejected its counterpart behind the camera.
 
-[Enlarged views of the distant vehicles](distant-traffic.jpg)
+[Enlarged views of the distant vehicles](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/distant-traffic.jpg)

@@ -1,8 +1,10 @@
+> Historical v16 notes. Interactive links lead to the [archived source](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/parking-fit.md).
+
 # Canton parking courts
 
 Forty-three mapped surfaces now use local placement and paving tones. The previous regular layout used one north–south grid across the city. The revised street scene uses the local row axis for both stripes and parked vehicles. It keeps the original footprint of each lot.
 
-[Compare the aerial, earlier grid and reconstructed rows at four locations](parking-study.webp). The diagram uses the game’s ground painter with vehicles and shadows hidden.
+[Compare the aerial, earlier grid and reconstructed rows at four locations](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/parking-study.webp). The diagram uses the game’s ground painter with vehicles and shadows hidden.
 
 | Treatment | Lots | What the street scene shows |
 | --- | ---: | --- |
@@ -23,6 +25,6 @@ The ground painter clips rows to mapped polygons. The separate Jones Park layout
 
 ## Rebuild and verify
 
-Run `python build-parking.py --check` from the repository root with Pillow, NumPy and SciPy. Omit `--check` to regenerate [the row table](../parking-rows.js). Regenerate the four-location diagram with `node review-parking.mjs`. Run `node test-parking.mjs` with Node 24 and @napi-rs/canvas to check lot identity, clipping, painted surfaces, vehicle headings, clearances and the low-resolution ground layer.
+Run `python build-parking.py --check` from the repository root with Pillow, NumPy and SciPy. Omit `--check` to regenerate [the row table](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/parking-rows.js). Regenerate the four-location diagram with `node review-parking.mjs`. Run `node test-parking.mjs` with Node 24 and @napi-rs/canvas to check lot identity, clipping, painted surfaces, vehicle headings, clearances and the low-resolution ground layer.
 
-The [original polygons](../landscape.json) and [derived placements](../parking-rows.js) use [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See [vector source details](vector-sources.md) and the [source register](../SOURCES.md).
+The [original polygons](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/landscape.json) and [derived placements](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/parking-rows.js) use [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See [vector source details](vector-sources.md) and the [source register](SOURCES.md).

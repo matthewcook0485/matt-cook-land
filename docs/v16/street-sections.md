@@ -1,6 +1,8 @@
+> Historical v16 notes. Interactive links lead to the [archived source](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/street-sections.md).
+
 # Canton streets and viewing positions
 
-[Start at Jones Park](../#circuit) or [compare the library](../field.html?q=%231642&compare=1).
+[Start at Jones Park](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/index.html) or [compare the library](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/field.html).
 
 ## What the tour covers
 
@@ -26,7 +28,7 @@ The visible curb, map stroke, walking surface, driving response, roadside furnit
 
 ## Which views are usable
 
-A line from each street camera to its selected frontage is checked for crossings with other mapped building outlines. Of 826 crossings, 514 switched to a clearer view on the same road within 37 m. The [312 remaining views](../field.html?filter=6) carry a warning. A second camera is offered at 6,970 stops. This test ignores trees, vehicles, fences, relief, and self-occlusion by the target building. It does not establish that the entire façade is visible.
+A line from each street camera to its selected frontage is checked for crossings with other mapped building outlines. Of 826 crossings, 514 switched to a clearer view on the same road within 37 m. The [312 remaining views](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/field.html) carry a warning. A second camera is offered at 6,970 stops. This test ignores trees, vehicles, fences, relief, and self-occlusion by the target building. It does not establish that the entire façade is visible.
 
 The field map classifies an outline by its area centroid in the Census polygons, accounting for interior holes. The area filter uses the outline rather than its nearest roadway. Multiple storefronts or homes can share a single outline. The 6,793 active outlines inside the boundary yield 6,796 street stops, with 1,599 photo references and 6,124 second angles. The remaining 1,114 outlines are outside those limits. These figures describe the project inventory. No independent count of all current structures is available.
 

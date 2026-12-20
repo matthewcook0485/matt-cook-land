@@ -4,7 +4,7 @@
 
 Walk out from Jones Park in Canton, Illinois. Navigate at metre scale using a reconstruction of the mapped town and its surroundings. The glass habitat is fictional. Press **C** to see the animated Matt avatar. Use **WASD** to move, drag to look, **Shift** to run or brake, **F** for a car, **B** for the horn and **E** to interact. While driving, **C** changes between chase and driver's views. **M** opens the aerial map. Tap the speaker for audio. Use the left stick and drag the view on touchscreens.
 
-The map includes the separate Lake Breeze Drive area. You can search roads, select a destination or touch the map. Visit Cup of Canton, the Majestic Theatre, the Historic Depot, the Historic Parlin Library, Wesley or the Canton Harvester Inn. The in-game help panel can save a viewpoint in your browser. Room plans, unobserved facades, displays and stories are interpretations.
+The map includes the separate Lake Breeze Drive area. You can search roads, selected addresses or outline IDs such as `#2678`, choose a destination or touch the map. Visit Cup of Canton, the Majestic Theatre, the Historic Depot, the Historic Parlin Library, Wesley or the Canton Harvester Inn. The in-game help panel can save a viewpoint in your browser. Room plans, unobserved facades, displays and stories are interpretations.
 
 ## Build from the saved art
 
@@ -24,9 +24,10 @@ For a single inspection copy of the entire exterior, including live Geometry Nod
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 -P author/assemble.py -- canton all
+blender -b .cache/canton-all.blend --python-exit-code 1 -P tests/assembly.py
 ```
 
-Regeneration is optional. `npm run author` replaces the generated source layers from the committed normalized Canton input and the Python modeling modules. Choose a particular layer with `blender -b --factory-startup --python-exit-code 1 -P author/main.py -- author cities/canton square`. The other layer names are land, buildings, life, rooms, landmarks and habitat. [Update one building or block](cities/canton/buildings.md) to preserve unrelated art. Blender file headers and editor state may differ on regeneration. The runtime build reads the committed scenes, with stable ordering and deterministic gzip header times.
+Regeneration is optional. `npm run author` replaces the generated source layers from the committed normalized Canton input and the Python modeling modules. Choose a particular layer with `blender -b --factory-startup --python-exit-code 1 -P author/main.py -- author cities/canton square`. The other layer names are land, buildings, additions, life, access, yards, rooms, landmarks and habitat. [Update one building or block](cities/canton/buildings.md) to preserve unrelated art. Blender file headers and editor state may differ on regeneration. The runtime build reads the committed scenes, with stable ordering and deterministic gzip header times.
 
 ## Verify
 

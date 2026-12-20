@@ -3,7 +3,7 @@
   "unit": "one outline record, not a verified property or household",
   "attribution": "© Microsoft and © OpenStreetMap contributors. ODbL 1.0. See buildings.md.",
   "inputs": {
-    "buildings.json": "61f40ab8b16a3d67ce491ac1f755a5e22921c3b4a3633c3964c2cd540d391e17",
+    "buildings.json": "092ece5708a13f3edbf703c9ba3e48a7b84a434da4721cc886237c373fea5df5",
     "land.json": "b1158fb357ae71b333483e2106e7dcf816744f5ca7b66f0f478e18dcae3ecc13",
     "rooms.json": "d48e00efad31a8676d6dbf515cbb47b6c4caf9ee8b49c35a20ec30e6cb02e9f7"
   },
@@ -16,54 +16,54 @@
     "limitations": "Every record lacks surveyed facade dimensions, field recognition testing, verified current occupancy, and a full measured materials and entrance schedule. Empty gap lists mean evidence exists in these categories only."
   },
   "summary": {
-    "outlines": 7910,
+    "outlines": 7909,
     "featuresByStatus": {
-      "inferred": 6229,
+      "inferred": 6228,
       "photo": 1629,
       "location": 52
     },
     "partCentroids": {
       "0": 0,
-      "1": 6796,
+      "1": 6795,
       "-1": 1114
     },
     "roadSegments": 1598,
     "segmentsWithFeatures": 1275,
     "support": {
       "facade": {
-        "inferred": 6229,
+        "inferred": 6228,
         "photo-layout": 1601,
         "location": 52,
         "photo-cues": 28
       },
       "entrance": {
-        "unverified": 6327,
+        "unverified": 6326,
         "photo-layout": 1577,
         "linked": 6
       },
       "roof": {
         "ridge-fit": 3714,
-        "estimated": 955,
+        "estimated": 954,
         "envelope": 2761,
         "hip-fit": 283,
         "flat-fit": 197
       },
       "materials": {
-        "roof-sample": 6109,
+        "roof-sample": 6108,
         "photo-colors": 1601,
         "estimated": 200
       },
       "streetscape": {
         "aerial-section": 5868,
-        "model-section": 2042
+        "model-section": 2041
       }
     },
     "gaps": {
-      "facade": 6281,
-      "entrance": 6327,
-      "materials": 6309,
-      "streetscape": 2042,
-      "roof": 3716
+      "facade": 6280,
+      "entrance": 6326,
+      "materials": 6308,
+      "streetscape": 2041,
+      "roof": 3715
     }
   },
   "blocks": [
@@ -1638,7 +1638,7 @@
     {"road":"654722056-0-0","name":"E State Rte 9","width_m":8.5,"streetscape":"aerial-section","boundaryParts":[-1],"gaps":{"facade":6,"entrance":6,"materials":6,"roof":3},"features":[{"id":7239,"part":-1,"offset_m":76.13,"facade":"inferred","entrance":"unverified","roof":"ridge-fit","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","materials"]},{"id":7285,"part":-1,"offset_m":91.59,"facade":"inferred","entrance":"unverified","roof":"ridge-fit","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","materials"]},{"id":7295,"part":-1,"offset_m":46.86,"facade":"inferred","entrance":"unverified","roof":"ridge-fit","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","materials"]},{"id":7422,"part":-1,"offset_m":34.93,"facade":"inferred","entrance":"unverified","roof":"estimated","materials":"estimated","confidence":"unrated","gaps":["facade","entrance","roof","materials"]},{"id":7437,"part":-1,"offset_m":125.16,"facade":"inferred","entrance":"unverified","roof":"estimated","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","roof","materials"]},{"id":7504,"part":-1,"offset_m":43.3,"facade":"inferred","entrance":"unverified","roof":"envelope","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","roof","materials"]}]},
     {"road":"654722057-0-0","name":"E State Rte 9","width_m":8,"streetscape":"aerial-section","boundaryParts":[-1],"gaps":{"facade":4,"entrance":4,"roof":2,"materials":4},"features":[{"id":7208,"part":-1,"offset_m":123.13,"facade":"inferred","entrance":"unverified","roof":"envelope","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","roof","materials"]},{"id":7297,"part":-1,"offset_m":162.99,"facade":"inferred","entrance":"unverified","roof":"ridge-fit","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","materials"]},{"id":7584,"part":-1,"offset_m":211.62,"facade":"inferred","entrance":"unverified","roof":"ridge-fit","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","materials"]},{"id":7676,"part":-1,"offset_m":133.74,"facade":"inferred","entrance":"unverified","roof":"envelope","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","roof","materials"]}]},
     {"road":"654977738-0-0","name":"S 1st Ave","width_m":8.5,"streetscape":"aerial-section","boundaryParts":[1],"gaps":{"facade":5,"entrance":5,"roof":4,"materials":5},"features":[{"id":377,"part":1,"offset_m":15.08,"facade":"inferred","entrance":"unverified","roof":"envelope","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","roof","materials"]},{"id":1644,"part":1,"offset_m":52.78,"facade":"inferred","entrance":"unverified","roof":"ridge-fit","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","materials"]},{"id":1839,"part":1,"offset_m":10.9,"facade":"inferred","entrance":"unverified","roof":"estimated","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","roof","materials"]},{"id":3628,"part":1,"offset_m":15.38,"facade":"inferred","entrance":"unverified","roof":"envelope","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","roof","materials"]},{"id":5265,"part":1,"offset_m":14.4,"facade":"photo-layout","entrance":"photo-layout","roof":"envelope","materials":"photo-colors","confidence":"medium","gaps":["roof"],"reference":"https://www.realtor.com/realestateandhomes-detail/445-S-1st-Ave_Canton_IL_61520_M80987-01882","captureDate":null,"rights":"reference-only"},{"id":5573,"part":1,"offset_m":17.47,"facade":"inferred","entrance":"unverified","roof":"ridge-fit","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","materials"]}]},
-    {"road":"654977751-0-0","name":"E Holly St","width_m":10.4,"streetscape":"model-section","boundaryParts":[1],"gaps":{"facade":2,"entrance":2,"roof":1,"materials":2,"streetscape":2},"features":[{"id":4023,"part":1,"offset_m":22.03,"facade":"inferred","entrance":"unverified","roof":"estimated","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","roof","materials","streetscape"]},{"id":7089,"part":1,"offset_m":5.59,"facade":"inferred","entrance":"unverified","roof":"ridge-fit","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","materials","streetscape"]}]},
+    {"road":"654977751-0-0","name":"E Holly St","width_m":10.4,"streetscape":"model-section","boundaryParts":[1],"gaps":{"facade":1,"entrance":1,"materials":1,"streetscape":1},"features":[{"id":7089,"part":1,"offset_m":5.59,"facade":"inferred","entrance":"unverified","roof":"ridge-fit","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","materials","streetscape"]}]},
     {"road":"654977752-0-0","name":"","width_m":10.4,"streetscape":"model-section","boundaryParts":[1],"gaps":{"facade":5,"entrance":5,"materials":5,"streetscape":5,"roof":2},"features":[{"id":1976,"part":1,"offset_m":36.8,"facade":"inferred","entrance":"unverified","roof":"ridge-fit","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","materials","streetscape"]},{"id":2673,"part":1,"offset_m":8.43,"facade":"inferred","entrance":"unverified","roof":"estimated","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","roof","materials","streetscape"]},{"id":3666,"part":1,"offset_m":9.19,"facade":"inferred","entrance":"unverified","roof":"envelope","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","roof","materials","streetscape"]},{"id":6207,"part":1,"offset_m":45.24,"facade":"inferred","entrance":"unverified","roof":"ridge-fit","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","materials","streetscape"]},{"id":6466,"part":1,"offset_m":43.48,"facade":"inferred","entrance":"unverified","roof":"hip-fit","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","materials","streetscape"]}]},
     {"road":"654977817-0-0","name":"","width_m":10.4,"streetscape":"model-section","boundaryParts":[1],"gaps":{"facade":2,"entrance":2,"materials":2,"streetscape":2},"features":[{"id":3301,"part":1,"offset_m":45.72,"facade":"inferred","entrance":"unverified","roof":"ridge-fit","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","materials","streetscape"]},{"id":3703,"part":1,"offset_m":7.09,"facade":"inferred","entrance":"unverified","roof":"flat-fit","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","materials","streetscape"]}]},
     {"road":"654977838-0-0","name":"","width_m":10.4,"streetscape":"model-section","boundaryParts":[1],"gaps":{"facade":5,"entrance":5,"roof":2,"materials":5,"streetscape":5},"features":[{"id":233,"part":1,"offset_m":11.43,"facade":"inferred","entrance":"unverified","roof":"envelope","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","roof","materials","streetscape"]},{"id":663,"part":1,"offset_m":15.2,"facade":"inferred","entrance":"unverified","roof":"envelope","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","roof","materials","streetscape"]},{"id":1937,"part":1,"offset_m":9.55,"facade":"inferred","entrance":"unverified","roof":"ridge-fit","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","materials","streetscape"]},{"id":2824,"part":1,"offset_m":18.19,"facade":"inferred","entrance":"unverified","roof":"ridge-fit","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","materials","streetscape"]},{"id":3597,"part":1,"offset_m":9.69,"facade":"inferred","entrance":"unverified","roof":"ridge-fit","materials":"roof-sample","confidence":"unrated","gaps":["facade","entrance","materials","streetscape"]}]},

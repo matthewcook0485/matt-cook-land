@@ -77,7 +77,7 @@ def run(folder,dest):
                 if idx in outlines:raise ValueError('Duplicated outline '+idx)
                 outlines[idx]=key
             if 'station_m' in o:
-                proof.append(dict(name=o.name,center=[float(x),float(y),float(z)],bounds=[vs.min(0).tolist(),vs.max(0).tolist()],tile=key,source=f.stem,triangles=len(b)//40,digest=sha256(b).hexdigest()))
+                proof.append(dict(name=o.name,center=[float(x),float(y),float(z)],bounds=[vs.min(0).tolist(),vs.max(0).tolist()],tile=key,source=f.stem,offset=sum(map(len,pieces[key])),triangles=len(b)//40,digest=sha256(b).hexdigest()))
             pieces[key].append(b);sources[key].add(f.stem)
     index={}
     for key in sorted(sources):

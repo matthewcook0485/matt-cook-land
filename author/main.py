@@ -60,7 +60,7 @@ def write(layer):
 
 if mode in ('author','proof'):
     import importlib
-    layers=['square','rooms','habitat','land','buildings','landmarks','life']
+    layers=['square','rooms','habitat','land','buildings','landmarks','life','access','yards','additions']
     if proof: layers=['square','rooms','land']
     elif len(args)>2: layers=args[2:]
     for layer in layers:

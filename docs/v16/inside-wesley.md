@@ -1,8 +1,10 @@
+> Historical v16 notes. Interactive links lead to the [archived source](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/inside-wesley.md).
+
 # Wesley United Methodist · 120 N Avenue A
 
-[Enter the sanctuary](../#inside-wesley) · [See both sides of the belfry](../#view-97) · [Compare the building outline](../field.html?q=%232201&compare=1)
+[Enter the sanctuary](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/index.html) · [See both sides of the belfry](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/index.html) · [Compare the building outline](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/field.html)
 
-At the [organ bench](../#inside-wesley-3), select **Play the organ** and try the on-screen keys or the matching letters on a physical keyboard. The octave is a musical interaction built for the game.
+At the [organ bench](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/index.html), select **Play the organ** and try the on-screen keys or the matching letters on a physical keyboard. The octave is a musical interaction built for the game.
 
 The corner tower has doors on West Chestnut and North Avenue A. In the game either entrance leads to the rear of the sanctuary. Follow the center aisle to the cross aisle and open the hymnal. The organ console stands to the left of the chancel, and the handbells rest on a padded table to the right. To leave by a specific street, walk up to the corresponding door and face it.
 

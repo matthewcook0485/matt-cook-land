@@ -1,8 +1,10 @@
+> Historical v16 notes. Interactive links lead to the [archived source](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/canopy-fit.md).
+
 # Street trees in Canton
 
 Some of the old tree positions put tall trees in the middle of cultivated fields. Others missed wooded slopes or stretched far across an open yard. The updated street scene estimates the location of the crown, its spread, and whether the terrain beneath it should have a tree at all.
 
-The input layers are the [2025 USDA NAIP RGB photography](NAIP.md) at 75 cm per pixel and the [2022 USGS 3DEP surface](flight-surface.md) at 1.5 m intervals. The [source register](../SOURCES.md) also identifies street, water, path, rail and building layers used for clearance. The [machine-readable canopy layer](../canopy-fit.bin) is supplied under the same [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) terms for derived data, with credit to [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and © Microsoft.
+The input layers are the [2025 USDA NAIP RGB photography](NAIP.md) at 75 cm per pixel and the [2022 USGS 3DEP surface](flight-surface.md) at 1.5 m intervals. The [source register](SOURCES.md) also identifies street, water, path, rail and building layers used for clearance. The [machine-readable canopy layer](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/canopy-fit.bin) is supplied under the same [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) terms for derived data, with credit to [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and © Microsoft.
 
 ## What changed
 
@@ -20,9 +22,9 @@ These starting views use nearby frontage stops. The cited heights come from the 
 
 | Start on the road | Direction from the starting point | Approximate crown height |
 | --- | --- | ---: |
-| [North Sixth Avenue](../#walk-3559) | 15 m northwest | 18.5 m |
-| [North Avenue F](../#walk-5427) | 17 m northeast | 17.2 m |
-| [West Elm Street](../#walk-3445) | 18 m southeast | 18.7 m |
+| [North Sixth Avenue](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/index.html) | 15 m northwest | 18.5 m |
+| [North Avenue F](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/index.html) | 17 m northeast | 17.2 m |
+| [West Elm Street](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/index.html) | 18 m southeast | 18.7 m |
 
 ## Coverage check
 

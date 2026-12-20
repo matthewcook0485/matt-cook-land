@@ -1,6 +1,8 @@
+> Historical v16 notes. Interactive links lead to the [archived source](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/inside-parlin.md).
+
 # Historic Parlin Library
 
-[See the entrance from East Chestnut](../#view-98) · [Inspect the footprint](../field.html?q=%231642&compare=1)
+[See the entrance from East Chestnut](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/index.html) · [Inspect the footprint](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/field.html)
 
 This room imagines a visit around 1900 to the original Parlin Public Library at 210 East Chestnut Street. The current Parlin-Ingersoll Public Library stands at [205 West Chestnut Street](https://www.parliningersoll.org/hours-location/). The game does not depict the present occupants of the east-side building.
 

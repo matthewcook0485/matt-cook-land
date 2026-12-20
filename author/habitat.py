@@ -15,9 +15,31 @@ def build():
     for i in range(36):
         for j in range(-17,18):
             a,b=pt(i,j),pt(i,j+1)
-            ribs.beam(a,b,4 if i%6==0 else 1.75,'metal:#adcbd2',4)
+            ribs.beam(a,b,5.6 if i%6==0 else 2.7,'metal:#adcbd2',4)
             if j%3==0:ribs.beam(a,pt(i+1,j),2.3,'metal:#b5d5df',4)
     ribs.finish()
+    panels=Mesh('Shell • laminated panes')
+    for i in range(36):
+        for j in range(-18,18):
+            corners=[pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)]
+            if j==-18:corners.pop(0)
+            if j==17:corners.pop()
+            panels.face(corners,'glass:#d1ffff' if (i+j)%3 else 'glass:#c3efff')
+    panels.finish()
+    legs=Mesh('Shell • foundation')
+    for i in range(72):
+        def head(a):
+            t=a*tau/72
+            return u+h['cradle_radius']*sin(t), v+h['cradle_radius']*cos(t), h['cradle_y']
+        legs.beam(head(i),head(i+1),54,'metal:#657987')
+        if i%6==0:legs.beam(head(i),(u,v,h['cradle_y']-920),18,'metal:#8e9a9c')
+    for support in data['supports']:
+        x,z,y=support['head']
+        a,c,b=support['foot']
+        legs.beam((x,y,z),(a,b,c),109,'metal:#7b8790',12)
+        legs.cyl(a,b,c,292,150,'metal:#435668',24)
+        legs.cyl(x,y,z,148,143,'metal:#638595',24)
+    legs.finish()
     m=Mesh('Shell • deck collar')
     for i in range(144):
         a=i*tau/144;b=(i+1)*tau/144

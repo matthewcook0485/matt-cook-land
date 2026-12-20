@@ -25,6 +25,7 @@ if (mass.length!==7783 || input.length!==8005 || planes.length!==40025) {
   throw Error('Unexpected source inventory')
 }
 const rows=[]
+const retired=new Map(JSON.parse(read(new URL('../cities/canton/buildings-retired.json',import.meta.url))).map(b=>[b.id,b]))
 const square={2678:10.62,3537:11.7,1613:11.6,3179:11.5,6557:8.5,1843:10.5,1979:11.5,4032:6.1,5413:6.1,4109:14.92}
 
 const extras=data('reference/locust-new.json')
@@ -117,6 +118,13 @@ for(let id=0;id<input.length;id++){
  if(id===3469)row.parts=[rect(425,-196.86,487,-134.97),rect(439.11,-134.97,471.4,-119.48),...[-7.98,-2.66,2.66,7.98].map(dx=>post(455.25+dx,-115.8,1.26)),post(455.68,-109.48,5.44,.66)]
  if(id===4616)row.parts=Array.from({length:9},(_,i)=>post(574.57,-938.52+i*4.214,8.84,.21)).concat([post(574.57,-923.77,8.84,4.24)])
  if(id===3540)row.parts=[rect(-117.4,-316.55,-75.9,-270.2),rect(-75.9,-286.39,-69.7,-273.4),...[-285.68,-280,-274.1].map(y=>post(-62.1,y,.66))]
+ if(id===7894) {
+   // Keep the old survey rectangle and fit. The Blender mesh and collision
+   // also include the projection documented in cities/canton/spot-checks.md.
+   row.parts=[p,rect(-338.5,-563.6,-328.8,-554.5)]
+   row.roofStudy={eaves:4.65,ridge:6.2,rim:6.65,well:[-333.3,-578.7,-318.5,-571.4]}
+   row.note='North wing, tiles 88–89. The 2025 NAIP roof and processed 2022 3DEP heights support a projection. Its extent, enclosure, roof transitions, vents and facade are estimates. See spot-checks.md.'
+ }
  if(square[id]) row.h=square[id]
  if(mass[id]) {
    const {id:sourceId,district,tile,basis,height}=mass[id]
@@ -134,7 +142,10 @@ for(let id=0;id<input.length;id++){
   if(note)row.note=note
   if(alias)row.alias=alias
  }
- rows.push(row)
+ const prior=retired.get(id)
+ if(prior) {
+   if(JSON.stringify(row)!==JSON.stringify(prior)) throw Error('Retired source record changed '+id)
+ } else rows.push(row)
 }
 console.log(rows.length,rows.filter(r=>r.parts?.length===0),Object.fromEntries(Object.entries(Object.groupBy(rows,b=>b.status)).map(([k,a])=>[k,a.length])))
 write(output,'[\n'+rows.map(r=>JSON.stringify(r)).join(',\n')+'\n]\n')

@@ -9,11 +9,11 @@ const read = name => JSON.parse(file(name+'.json'))
 const {roads,water,terrain:grid} = read('land')
 const {hull} = read('habitat')
 const {decks} = read('square')
-const obstacles = ['square','life-obstacles','landmarks'].flatMap(name=>read(name).obstacles||[])
+const obstacles = ['square','life-obstacles','landmarks','yards','access'].flatMap(name=>read(name).obstacles||[])
 const bytes = file('land.bin')
 const heights = new Int16Array(bytes.buffer,bytes.byteOffset,bytes.byteLength/2)
 // No render chunks, mesh loader, or scene state are available during this test.
-const world = new World({roads,water,grid,hull,buildings:read('buildings'),
+const world = new World({roads,water,grid,hull,buildings:read('buildings').concat(read('additions')),
   obstacles,decks,start:path.pose},heights)
 
 test('North Main replay crosses into a second tile, makes a U-turn and crosses back',()=>{

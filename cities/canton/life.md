@@ -14,7 +14,7 @@ Of the original candidates, 38,906 have a zero record and are omitted. The study
 
 The [Jones Park study](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/park-layout.js) supplies 15 additional estimated locations. The four trees at Opera House Plaza are decorative additions. The model layers these 19 specimens separately from the canopy samples. Together they bring the Blender total to 132,341 tree placements.
 
-The parking input uses mapped lot rings and fitted stall measurements in land.json. Occupancy, vehicle models and paint are invented. The parked fleet uses six variants of the player's car. The 246 parked cars and 19 garden specimens have persistent obstacle polygons. Outside those gardens, canopy anchors are approximate and there is no stem collision.
+The parking input uses mapped lot rings and fitted stall measurements in land.json. Occupancy, vehicle models and paint are invented. The six parked variants include a coupe, hatchback, long-roof estate and taller crossover. A deterministic swap pass varies neighboring silhouettes and paint while preserving district totals for each body and all stall positions. The 246 parked cars and 19 garden specimens have persistent obstacle polygons. Outside those gardens, canopy anchors are approximate and there is no stem collision.
 
 ## Editing
 

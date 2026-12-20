@@ -804,7 +804,57 @@ def drives(m,b,floor,z,rand):
             m.box(u,v+s*1.52,z+2.48,1.15,1.35,.22,IVORY)
 
 
-SPECIAL = {1002:depot,1642:parlin,2201:sanctuary,1606:churches,4775:churches,
+def north_wing(m,b,floor,z,rand):
+    """7894. The 2022 grid rises toward a recessed plant well and a north ridge."""
+    (sw,se,ne,nw),(a,b0,c,d) = b['parts']
+    ring=[sw,se,ne,b0,c,d,a,nw]
+    floor=min(floor,*(ground(*v)-1.34 for v in (c,d)))
+    study=b['roofStudy']
+    eave=z+study['eaves']
+    ridge=z+study['ridge']
+    wall='brick:#97634b'
+    roof='roof:#c3bab9'
+    shell(m,ring,floor,eave,wall)
+    # Only the outside wall is built, with no hidden wall at the join.
+    front=fronts(m,ring,z)
+    for q in front:
+        q.panel(q.w/2,eave-z-.28,q.w,.28,IRON)
+        q.panel(q.w/2,-.61,q.w,1.12,STONE)
+    for j in (0,1,2,7):
+        band_windows(front[j],1,STONE,rand,False,7)
+    q=front[4]
+    q.sash(q.w/2,.05,3.12,2.6,IRON,4)
+    q.block(q.w/2,2.81,4.44,.28,.57,'metal:#76534a')
+    for s in (-1,1):
+        q.sash(q.w/2+3.27*s,.81,1.91,1.74,STONE,2)
+    for j in (3,5):
+        q=front[j]
+        q.sash(q.w/2,.81,5.64,1.74,STONE,4)
+    # Rise from the outer eaves to the four sides of the equipment recess.
+    points=[(*v,eave) for v in ring]
+    well=rect(*study['well'])
+    rim=[(*v,z+study['rim']) for v in well]
+    for j,k,l,h in ((0,1,1,0),(1,2,2,1),(2,3,3,2),(7,0,0,3)):
+        m.face([points[j],points[k],rim[l],rim[h]],roof)
+    m.face([points[6],points[7],rim[3]],roof)
+    tip=(*mid(c,d),ridge)
+    join=(*mid(a,b0),ridge)
+    m.face([points[4],points[5],tip],wall)
+    m.face([points[3],points[4],tip,join],roof)
+    m.face([join,tip,points[5],points[6]],roof)
+    m.face([rim[3],points[3],join],roof)
+    m.face([rim[3],join,points[6]],roof)
+    deck=z+b['h']
+    m.face([(*v,deck) for v in well],SLATE)
+    shell(m,list(reversed(well)),deck,z+study['rim'],IRON)
+    # Pale rooftop projections on the 2025 orthophoto. Functions are inferred.
+    for x,y,w in [(-331,-573.4,2.4),(-324,-573.4,2.4),(-328.5,-577,1.6),
+                  (-324,-577,1.6),(-320.5,-577,1.6)]:
+        m.box(x,y,deck+.49,w,w,.98,'metal:#bcbec2')
+        m.cyl(x,y,deck+1.01,w*.32,.08,IRON,10)
+
+
+SPECIAL = {7894:north_wing,1002:depot,1642:parlin,2201:sanctuary,1606:churches,4775:churches,
            860:works,3252:works,3469:works,29:drives,3782:drives,3540:drives,4616:drives}
 
 

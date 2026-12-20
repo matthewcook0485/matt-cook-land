@@ -2,6 +2,18 @@
 
 Open [square.blend](scenes/square.blend) in Blender 4.3.2. The ten selectable objects in **Footprints** carry the same outline numbers as [buildings.json](buildings.json). In **Model**, the gazebo, paths and seating, clock and memorial, plaza and tea sign are separate meshes. The surrounding terrain, roads, trees and interiors each have their own source scenes.
 
+## Editing a shared building
+
+For the three shared outlines below, expand **Model** in Blender's Outliner and search by street number. Choose a **Front** object for the individual shop or **Door** for just the threshold, frame, glazing and handle. For example, `Front 2678 | 52 E Elm` carries the pale facade, display, lettering and canopy. `Door 2678 | 52 E Elm` is an independent mesh. The tilted drink is a third object, `52 Elm • tilted tea`. The roof, party walls and alley return remain on `Outline 2678`.
+
+| Shared mass | Individually editable frontages | Entrance objects |
+| --- | --- | --- |
+| 3537 | 35, 29, 25, 21, 17, 15, 3 and 1 East Side Square | Nine, including a secondary door at 15 |
+| 2678 | 68 and 52 East Elm, plus three unlettered bays labeled by position | Five |
+| 1979 | 46, 48, 54, 62, 70, 74 and 82 North Main | Seven |
+
+The two **Band** objects preserve the common cladding at 25 and 29 and the shared upper facade at 1 and 3. Each component stores its original `outline_id` and label. Each entrance also records the matching `frontage` object name. The frontage divisions are estimates, including those in groups with known street addresses. Individual door objects do not imply additional playable interiors. If an interactive entrance moves, update its landing in the room inputs and retest the approach.
+
 ## The walk
 
 Start at Jones Park. Face the octagonal red roof and climb the three steps. Walk around the left of the center pier. Descend the north ramp and turn right onto the crosswalk through the lawn. Pass north of the bin. Follow the eastern path south to the red arch. The five curved ribs lead to the covered stage at Opera House Plaza.
@@ -38,7 +50,7 @@ The source grid is in metres east, north and up. [square-outlines.json](square-o
 2. The authoring pass saves and reopens the base scene, then [sign.py](../../author/sign.py) adds one editable mesh named `52 Elm • tilted tea` at station 40.82 m. To test an independent change, move a straw vertex in that object and save the Blender scene.
 3. Run `npm run build` to export the saved scenes. The compiler records the sign bounds, triangle count and geometry digest in the chunk index. A subsequent full authoring pass will replace manual changes, so retain the edited scene or translate lasting changes into author inputs.
 4. Keep walking geometry aligned when changing large objects. In `square.json`, obstacle rings use horizontal east and north points. The gazebo uses octagon apothem `r`, deck rise `h` and absolute elevation `z`. A step stores west, east, south, north and absolute tread elevation in that order. The ramp stores the same bounds followed by south and north elevations. The source footprint file and collision parts for the two covered drives reside in `buildings.json`.
-5. Run `node --test tests/square.test.js` after changing stationing, approaches, obstacles or steps. After a complete build, the Blender audit below checks the actual threshold, roof joins and bent straw, then verifies the geometry digest and a single exact copy of the sign bytes in the exported tile.
+5. Run `node --test tests/square.test.js` after changing stationing, approaches, obstacles or steps. After a complete build, the Blender audit below checks the actual threshold, roof joins and bent straw, then verifies the geometry digest and a single exact copy of each component and the sign bytes in the exported tile.
 
    ```sh
    blender -b -t 1 --factory-startup --python-exit-code 1 -P tests/square_scene.py -- dist/chunks

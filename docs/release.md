@@ -1,0 +1,9 @@
+# Updating the public game
+
+1. Fetch the current GitHub main and confirm the existing public Sites project still points to the release you intend to update. Work on a branch. Preserve the existing audience and .openai/hosting.json. Stop for reconciliation if another edit landed in either place.
+2. Use a clean, identifiable GitHub commit. Install with npm ci. Run npm run check and npm run browser, plus the scene audits in the README. The release manifest records the commit and byte digests for the build. Never ship a proof build.
+3. Merge by fast-forward or a reviewed merge and build the exact resulting commit. Verify the remote branch. The Sites source repository has its own commit history. Transfer this source with the tested static output, retaining release.json and the license files. Use the Sites repository credential and workflow without putting credentials or signed URLs in either tree.
+4. Package .openai/hosting.json and the dist tree from the verified Sites source commit in the deployment tar. Check the SHA-256 of every path against release.json. Save a version, deploy to the existing project, wait for a terminal state and confirm the URL, saved version and public audience. When a change appears between checks, reconcile before publishing.
+5. For rollback, the previous release remains in Sites version history. To restore source through GitHub, make a new commit reverting the relevant change. Do not force-push or discard later work. Rebuild and verify the corresponding distribution before publishing a restored revision.
+
+The Sites project ID is appgprj_6b26c5bf17d08191b65e6747a66bc5c4. The previous deployment is version 16, with Sites source d6cd2eb78205449c9a657dc9dc80ffb65558edcb and GitHub baseline d2145707429c3a996506f121613af8501ac2f875.

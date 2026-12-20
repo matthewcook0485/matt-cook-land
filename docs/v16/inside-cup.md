@@ -1,6 +1,8 @@
+> Historical v16 notes. Interactive links lead to the [archived source](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/inside-cup.md).
+
 # Cup of Canton · 52 East Elm Street
 
-[Visit the tea shop](../#inside-cup)
+[Visit the tea shop](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/index.html)
 
 This room depicts the café in its **2022 opening season**. A family that had served Canton at China Inn Buffet for 26 years started renovating the shop in December 2021. The Chamber recorded a ribbon cutting the following May.
 
@@ -13,6 +15,6 @@ This room depicts the café in its **2022 opening season**. A family that had se
 
 ## Geometry and interpretation
 
-The game places this shop on the 10.5 m frontage between stations 31.5 m and 42 m of the East Elm row in [elm-front.js](../elm-front.js). Its entrance lies near (62.45, −80.21) in the local grid. From outside, a player facing south has the same offset doorway as the interior. The [East Elm street model](elm-front.md) groups multiple shops in outline 2678.
+The game places this shop on the 10.5 m frontage between stations 31.5 m and 42 m of the East Elm row in [elm-front.js](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/elm-front.js). Its entrance lies near (62.45, −80.21) in the local grid. From outside, a player facing south has the same offset doorway as the interior. The [East Elm street model](elm-front.md) groups multiple shops in outline 2678.
 
 The playable room spans an estimated 10.1 m by 12.6 m with a 3.68 m ceiling. It shows the customer area and a shallow service backdrop. Exact dimensions, furniture positions, quantities, fixtures, wall graphics, menu text and equipment details are interpretations. The windows use abstract reflections. The double exit doors are shared game geometry. These are original 3D models with no interior photographs stored in the game.

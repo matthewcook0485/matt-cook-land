@@ -35,6 +35,47 @@ def footprint(m, p, base, cap, color, bottom=True, roof='roof:#766f68', skip=())
         m.face([(*v[:2],base) for v in reversed(ring)], '#524f49')
 
 
+class SharedOutline(Mesh):
+    """Keep one roof and collision ID while modeling each shop independently."""
+    def __init__(self,index):
+        super().__init__(f'Outline {index}')
+        self.index=index
+        self.parts={}
+
+    def part(self,kind,label,front=None):
+        name=f'{kind} {self.index} | {label}'
+        if name in self.parts:
+            raise ValueError(f'Duplicate component {name}')
+        m=Mesh(name)
+        m.outline=self
+        m.label=label
+        m.front=front
+        self.parts[name]=m
+        return m
+
+    def finish(self):
+        mass=super().finish()
+        for mesh in self.parts.values():
+            obj=mesh.finish()
+            obj['outline_id']=self.index
+            obj['component']=mesh.label
+            obj['evidence']='Estimated shop boundaries and entrance placement. See square.md.'
+            if mesh.front:
+                obj['frontage']=mesh.front.name
+            # Local pivots keep rotation and scaling practical. Exact integer
+            # translations preserve the world-space float coordinates on export.
+            from mathutils import Matrix
+            points=list(obj.bound_box)
+            pivot=[]
+            for axis in (0,1):
+                lo,hi=min(p[axis] for p in points),max(p[axis] for p in points)
+                mid=round((lo+hi)*.5)
+                pivot.append(mid if (lo>=mid*.5>=0 or hi<=mid*.5<=0) else 0)
+            obj.location=(pivot[0],pivot[1],0)
+            obj.data.transform(Matrix.Translation(-obj.location))
+        return mass
+
+
 class Front:
     """A street wall, read left to right from the sidewalk."""
     def __init__(self,m,a,b,base=None):
@@ -52,6 +93,11 @@ class Front:
 
     def inset(self,l,r,v=0,level=None):
         return Front(self.m,self.p(l,0,v)[:2],self.p(r,0,v)[:2],self.base if level is None else level)
+
+    def separate(self,label,kind='Front'):
+        outline=self.m if isinstance(self.m,SharedOutline) else self.m.outline
+        self.m=outline.part(kind,label)
+        return self
 
     def b(self,u,h,v,w,t,d,col):
         self.m.box(*self.p(u,h,v),w,d,t,col,self.angle)
@@ -124,7 +170,18 @@ class Front:
         else:
             self.b(u,t+.147,v+.012,w+.34,.194,.276,trim)
 
-    def door(self,u,number,metal=ZINC,pair=False):
+    def door(self,u,number,metal=ZINC,pair=False,*,secondary=False):
+        if not hasattr(self.m,'outline'):
+            self._joinery(u,number,metal,pair)
+            return
+        front=self.m
+        self.m=front.outline.part('Door',front.label+(' side' if secondary else ''),front)
+        try:
+            self._joinery(u,number,metal,pair)
+        finally:
+            self.m=front
+
+    def _joinery(self,u,number,metal,pair):
         for offset in ([-.533,.533] if pair else [0]):
             x=u+offset
             self.b(x,1.57,.104,1.20,3.01,.204,DARK)
@@ -207,9 +264,9 @@ class Front:
 
 
 def cup():
-    """The five facades share one original outline and one edited Blender mesh."""
+    """Five individually editable facades share a single mapped roof outline."""
     p=RINGS[2678]
-    m=Mesh('Outline 2678')
+    m=SharedOutline(2678)
     wall=Front(m,p[3],p[0])
     # Five contiguous roof strips from the actual northern and southern edges.
     rear=Front(m,p[2],p[1])
@@ -222,7 +279,8 @@ def cup():
     l=0
     for k,(r,H,paint,trim,count,door,num,shop) in enumerate(lineup):
         a,b=wall.p(l)[:2],wall.p(r)[:2]
-        f=Front(m,a,b)
+        labels=('E Elm east end','68 E Elm','E Elm center','52 E Elm','E Elm west end')
+        f=Front(m,a,b).separate(labels[k])
         L=f.w
         ring=[a,b,rear.p(r/wall.w*rear.w)[:2],rear.p(l/wall.w*rear.w)[:2]]
         footprint(m,ring,min(ground(*q) for q in ring)-.44,f.base+H-.633,paint,skip=(0,))
@@ -257,6 +315,7 @@ def cup():
             f.b(L/2,3.552,.154,L-.511,1.022,.331,col)
             for i in range(count+1):
                 f.b(.368+(L-.736)*i/count,3.56,.346,.109,.887,.087,trim)
+        f.m=m
         # Chimneys, a duct cabinet and a flush parapet lip along the alley.
         f.b(L*.67,H-.34,-10.4,1.8,.705,1.303,'metal:#969388')
         f.post(L*.67,H+.062,-10.4,.411,.12,IRON,12)
@@ -269,15 +328,17 @@ def cup():
 
 def shell(index,side,roof,color):
     p=RINGS[index]
-    m=Mesh('Outline '+str(index))
+    m=SharedOutline(index) if index==3537 else Mesh('Outline '+str(index))
     f=Front(m,p[side],p[(side+1)%len(p)])
     footprint(m,p,min(ground(*q) for q in p)-.54,f.base+roof,color,skip=(side,))
     return f
 
 
-def bay(row,l,r,H,paint,trim):
+def bay(row,l,r,H,paint,trim,label=None,kind='Front'):
     a,b=row.p(l)[:2],row.p(r)[:2]
     f=Front(row.m,a,b)
+    if label:
+        f.separate(label,kind)
     f.wall(H,paint,trim)
     return f
 
@@ -328,7 +389,7 @@ def finial(f,x,h,v,col):
 
 
 def randolph(row):
-    f=bay(row,41.7,row.w,11.91,'brick:#daba8d',BROWN)
+    f=bay(row,41.7,row.w,11.91,'brick:#daba8d',BROWN,'1 and 3 E Side Sq','Band')
     w=f.w
     x=w/2
     for i in range(8):
@@ -337,7 +398,7 @@ def randolph(row):
         f.b(q,6.847,.241,1.073,.061,.128,CREAM)
         f.b(q,4.721,.102,1.347,.124,.219,STONE)
     for k in range(2):
-        part=f.inset(k*x,(k+1)*x)
+        part=f.inset(k*x,(k+1)*x).separate(f'{3-2*k} E Side Sq')
         part.glazing(x*.5,3-2*k,BROWN,ZINC,pair=True)
         part.shade(.103,x-.103,4.071,3.19,1.383,'#8e2e45',.478,'MTZ FITNESS')
         for j in range(5):
@@ -375,7 +436,7 @@ def randolph(row):
 def east_side():
     row=shell(3537,1,10.12,'brick:#ac684d')
     # Cardosi, 35 East Side Square
-    f=bay(row,0,8.05,11.765,'brick:#ae7355','#88715e')
+    f=bay(row,0,8.05,11.765,'brick:#ae7355','#88715e','35 E Side Sq')
     f.glazing(3.401,35,STONE,ZINC,pair=True)
     f.b(4.025,4.778,.117,7.551,3.451,.239,'metal:#999c99')
     for i in range(7):
@@ -390,14 +451,14 @@ def east_side():
         f.rod((4.023,12.48,.163),(x,11.842,.163),.122,BROWN,4)
     f.disc(4.023,12.117,.193,.17,BRASS)
     # 29 & 25 share the ribbed cladding and the long fascia.
-    f=bay(row,8.05,21.82,10.776,'siding:#c6ccca',ZINC)
+    f=bay(row,8.05,21.82,10.776,'siding:#c6ccca',ZINC,'25 and 29 E Side Sq','Band')
     for k in range(56):
         f.b(.2+k*.243,7.29,.027,.031,6.846,.057,ZINC)
     for i,q in enumerate([1.697,4.785,8.8,11.823]):
         f.sash(q,6.42,1.744,1.566,IVORY,idx=i)
         f.b(q,7.212,.197,.075,1.636,.134,ZINC)
     for i,door in enumerate((2.36,5.71)):
-        part=f.inset(6.88*i,6.88*(i+1))
+        part=f.inset(6.88*i,6.88*(i+1)).separate(f'{29-4*i} E Side Sq')
         part.glazing(door,29-i*4,STONE,ZINC if i==0 else IVORY)
         if i:
             part.arch(door,2.49,.332,.411,.095,IVORY)
@@ -408,10 +469,12 @@ def east_side():
                 part.b(u,.878,.103,.141,.61,.123,ZINC)
     f.shade(.07,13.70,4.1,3.104,1.47,DARK)
     f.b(6.885,4.162,.152,13.647,.695,.411,IVORY)
-    f.b(3.448,4.139,.429,5.225,.607,.167,'#832b38')
-    f.letter('CKCOMPUTERS',3.448,4.139,.538,4.778,.415,IVORY)
+    signwall=f.inset(0,f.w)
+    signwall.m=row.m.parts['Front 3537 | 29 E Side Sq']
+    signwall.b(3.448,4.139,.429,5.225,.607,.167,'#832b38')
+    signwall.letter('CKCOMPUTERS',3.448,4.139,.538,4.778,.415,IVORY)
     # 21, Saint Peter's Church, and former studio lettering
-    f=bay(row,21.82,28.27,11.11,RED,IVORY)
+    f=bay(row,21.82,28.27,11.11,RED,IVORY,'21 E Side Sq')
     f.glazing(3.241,21,IVORY,IVORY)
     for q in (1.647,4.836):
         for k in (-1,1):
@@ -421,7 +484,7 @@ def east_side():
     f.shade(.157,6.293,4.079,3.207,1.167,IRON,.468,"SAINT PETER'S CHURCH")
     f.letter('N STYLE STUDIO',3.25,8.979,.069,4.727,.459,CREAM)
     # 17, arched windows and a round tree emblem
-    f=bay(row,28.27,34.63,10.586,'brick:#e6e1cb','#5c5453')
+    f=bay(row,28.27,34.63,10.586,'brick:#e6e1cb','#5c5453','17 E Side Sq')
     f.glazing(5.063,17,CREAM,BROWN)
     for i in range(3):
         f.sash(1.283+i*1.893,5.708,.897,2.23,STONE,'arch',idx=i)
@@ -433,12 +496,12 @@ def east_side():
         f.disc(1.043+.266*cos(a),3.985+.249*sin(a),.471,.148,PINE,9)
     f.letter('The Breathing Tree',3.878,3.863,.436,3.852,.399,CREAM)
     # 15, historical display
-    f=bay(row,34.63,41.7,11.692,'brick:#af4d36',IVORY)
+    f=bay(row,34.63,41.7,11.692,'brick:#af4d36',IVORY,'15 E Side Sq')
     dentils(f,11.675,IVORY,12)
     for i in range(3):
         f.sash(1.45+2.092*i,5.381,1.138,2.593,IVORY,'point',idx=i)
     f.glazing(3.37,15,BROWN,ZINC,pair=True)
-    f.door(6.322,'')
+    f.door(6.322,'',secondary=True)
     nameplate(f,'KOBOLDS & KABINETS','#68352e','#f3ca88',t=.411)
     randolph(row)
     p=RINGS[3537]
@@ -1032,7 +1095,7 @@ def majestic(f):
 
 def west():
     p=RINGS[1979]
-    m=Mesh('Outline 1979')
+    m=SharedOutline(1979)
     row=Front(m,p[1],p[2])
     # Lane under the western wing. The roof keeps the mapped outline intact.
     z=row.base
@@ -1057,7 +1120,7 @@ def west():
     for i,(r,num,label,col,txt,door,H) in enumerate(shops):
         paint=['brick:#9c5845','brick:#ad624e','brick:#a16150',RED,'brick:#c59d74',
                'brick:#bb7952','brick:#b56645'][i]
-        f=bay(row,l,r,H,paint,BROWN if num==62 else STONE)
+        f=bay(row,l,r,H,paint,BROWN if num==62 else STONE,f'{num} N Main')
         w=f.w
         l=r
         if num==62:
@@ -1089,6 +1152,7 @@ def west():
                 if .525<q<w-.525:
                     planter(m,*f.p(q,0,.944)[:2],.934)
         dentils(f,H,STONE,9)
+        f.m=m
         f.b(w/2,z+10.452-f.base,-6.292,1.73,.748,1.671,'metal:#9f9487')
     m.finish()
 

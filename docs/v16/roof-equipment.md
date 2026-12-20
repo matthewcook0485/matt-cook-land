@@ -1,3 +1,5 @@
+> Historical v16 notes. Interactive links lead to the [archived source](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/roof-equipment.md).
+
 # Exterior roof details
 
 The street renderer now places **104 features on 46 roofs**. The inspection covered 240 commercial, civic and other large flat building shells. The game no longer places generic rooftop boxes at fixed fractions of the roof width and depth. On a roof without usable evidence this pass adds nothing.
@@ -16,8 +18,8 @@ An edge section requires at least four elevated cells along the perimeter. The d
 
 ## Runtime and checks
 
-The [feature records](../roof-units.js) use the same footprint IDs as the [building table](../houses.json). Each row contains the rotation in milliradians, rectangular projections and edge runs. A projection records local X and Z, width, depth, height, brightness, elevated cell count and contrast diagnostics. For a photo-only feature the cell count is zero and the final two fields give the dark pixel count and tile ID. An edge run records wall index, start and end distances along that edge, height, supporting cell count and contrast.
+The [feature records](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/roof-units.js) use the same footprint IDs as the [building table](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/houses.json). Each row contains the rotation in milliradians, rectangular projections and edge runs. A projection records local X and Z, width, depth, height, brightness, elevated cell count and contrast diagnostics. For a photo-only feature the cell count is zero and the final two fields give the dark pixel count and tile ID. An edge run records wall index, start and end distances along that edge, height, supporting cell count and contrast.
 
-The [renderer](../roof-equipment.js) adds the shells to existing window batches and the caps and louvers to the trim batches. Low detail omits the trim. Across the full city this adds 1,040 shell triangles and up to 1,408 trim triangles before subtracting the removed generic boxes. Each area streams with its buildings. The optional aerial renderer keeps the original surface.
+The [renderer](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/roof-equipment.js) adds the shells to existing window batches and the caps and louvers to the trim batches. Low detail omits the trim. Across the full city this adds 1,040 shell triangles and up to 1,408 trim triangles before subtracting the removed generic boxes. Each area streams with its buildings. The optional aerial renderer keeps the original surface.
 
 Run `node test-roof-equipment.mjs` to verify the active roof IDs, horizontal containment, elevated positions, non-overlapping equipment boxes, finite geometry and both detail settings. Run `python roof-rebuild/roof-equipment.py --check` with NumPy, SciPy, Pillow and Node.js to repeat the measurements. Omit `--check` to regenerate the table.

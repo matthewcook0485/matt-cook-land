@@ -1,3 +1,5 @@
+> Historical v16 notes. Interactive links lead to the [archived source](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/roof-fit.md).
+
 # Canton street roofs
 
 The street renderer now uses a second fit on **1,567 roofs**. The centers of 703 of those bounding boxes lie more than one mile from Jones Park. The same footprint IDs and ground coordinates remain in place. An updated roof may still have estimated siding, windows and doors.
@@ -18,7 +20,7 @@ The [2022 USGS Illinois Mid-North block 2 survey](https://www.fisheries.noaa.gov
 
 One quarter of grid positions are reserved using a fixed lattice. The fitter estimates eave and rise from the other positions, tries both principal ridge directions and nine offsets, and penalizes complex shapes. On near-rectangular footprints it can fit each end separately or fit a second, shorter ridge. The renderer cuts both valleys into the main plane and locates gable trim relative to the shifted peak. Samples with sparse coverage, inconsistent heights or too little improvement leave the prior model in place. The model limits height and pitch so entrances, windows and parked vehicles still fit.
 
-The [plane table](../roof-planes.js) keeps its original five-byte layout. In the [supplementary table](../roof-profiles.js) two values give the left and right ridge setbacks as percentages of the long span. Three values give a secondary gable's center, half-width and peak height as percentages of the eave length and main rise. The game needs no extra elevation downloads to construct these roofs.
+The [plane table](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/roof-planes.js) keeps its original five-byte layout. In the [supplementary table](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/roof-profiles.js) two values give the left and right ridge setbacks as percentages of the long span. Three values give a secondary gable's center, half-width and peak height as percentages of the eave length and main rise. The game needs no extra elevation downloads to construct these roofs.
 
 ## Checks and limitations
 

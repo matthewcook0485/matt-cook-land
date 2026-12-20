@@ -1,53 +1,143 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#192728">
-<title>Matt Cook Land · Canton, Illinois</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<canvas id="scene" tabindex="0" aria-label="Canton street view. Use WASD to walk and drag to turn."></canvas>
-<div id="hud">
- <header>
-  <div class="place glass">
-   <svg class="mark" viewBox="0 0 42 42" fill="none" aria-hidden="true"><circle cx="21" cy="21" r="19" stroke="#ffcc76" stroke-width="1.7"/><path d="M3 25H39M8 29H34M13 33H29" stroke="#ffcc76" stroke-width="1.7"/><path d="M9 22A12 12 0 0 1 33 22H29V17H26V21H24V15H22V11H20V15H18V21H16V18H13V22Z" fill="#ffcc76"/></svg>
-   <div><small>Matt Cook Land</small><strong id="location">Canton, Illinois</strong></div>
-  </div>
-  <div id="compass"><span id="azimuth">S</span><i></i></div>
-  <div class="actions">
-   <button class="glass" id="audio" title="Sound" aria-label="Turn sound on"><svg viewBox="0 0 24 24"><path d="M11 4 5.5 9H2v6h3.5l5.5 5z"/><path id="wave" d="m16 9 6 6m0-6-6 6"/></svg></button>
-   <button class="glass" id="cam" title="Camera (C)" aria-label="Change camera"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
-   <button class="glass" id="open" title="Map (M)" aria-label="Open map"><svg viewBox="0 0 24 24"><path d="m2 6 6-3 8 3 6-3v15l-6 3-8-3-6 3zm6-3v15m8-12v15"/></svg><span>Map</span></button>
-  </div>
- </header>
- <div id="dot"></div>
- <div id="toast" role="status" hidden></div>
- <button id="interact" hidden></button>
- <footer>
-  <button class="glass" id="drive"><svg viewBox="0 0 24 24"><path d="m4 11 2-6h12l2 6M3 11h18q1 0 1 2v5H2v-5q0-2 1-2zm1 7v2m16-2v2M5 14.5h2m10 0h2"/></svg><span id="mode">Drive</span><kbd>F</kbd></button>
-  <div id="hint" class="glass"><kbd>WASD</kbd> Move <b></b> Drag to look <b></b> <kbd>Shift</kbd> Run</div>
-  <button class="glass" id="help" title="Controls (?)" aria-label="Controls and settings">?</button>
- </footer>
- <div id="stick"><i></i></div><button class="glass" id="run">Run</button>
-</div>
-<div id="loading"><div><small>Matt Cook Land</small><h1>Canton, Illinois</h1><p id="progress">Opening the city…</p><i></i></div></div>
-<dialog id="map"><div class="panel">
- <div id="atlas"><img src="region.jpg" alt="2025 NAIP aerial view of the city"><canvas id="bounds" width="1600" height="1600"></canvas><i id="pin"></i><div id="legend">2025 NAIP  ·  City limits in gold</div></div>
- <section><button class="close" aria-label="Close map">×</button>
- <small>Matt Cook Land</small><h2>Canton, Illinois</h2>
- <input id="search" type="search" placeholder="Find a place or street" aria-label="Find a place or street">
- <div id="places"></div><div id="attribution"></div></section>
-</div></dialog>
-<dialog id="controls"><section>
- <button class="close" aria-label="Close controls">×</button>
- <small>Matt Cook Land</small><h2>Controls</h2>
- <dl><dt>Walk or drive</dt><dd>W A S D</dd><dt>Turn</dt><dd>Drag or ← →</dd><dt>Run or brake</dt><dd>Shift</dd><dt>Enter or interact</dt><dd>E</dd><dt>Get a car or step out</dt><dd>F</dd><dt>Change view</dt><dd>C</dd><dt>City map</dt><dd>M</dd><dt>Hide controls</dt><dd>H</dd></dl>
- <p>On touchscreens, use the left stick to move and drag the scene to look. Drive moves you to the nearest road. You can also pick a spot on the map.</p>
- <div class="buttons"><button id="save">Save here</button><button id="restore">Return</button><button id="bench">Route check</button></div>
- <p id="stats"></p><a href="credits.html" target="_blank" rel="noopener">Sources &amp; credits</a>
-</section></dialog>
-<dialog id="report"><section><button class="close" aria-label="Close report">×</button><small>Play test</small><h2>Route check</h2><pre id="results"></pre></section></dialog>
-<script type="module" src="game.js"></script>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+    <meta name="theme-color" content="#192728" />
+    <title>Matt Cook Land · Canton, Illinois</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas
+      id="scene"
+      tabindex="0"
+      aria-label="Canton street view. Use WASD to walk and drag to turn."
+    ></canvas>
+    <div id="hud">
+      <header>
+        <div class="place glass">
+          <svg class="mark" viewBox="0 0 42 42" fill="none" aria-hidden="true">
+            <circle cx="21" cy="21" r="19" stroke="#ffcc76" stroke-width="1.7" />
+            <path d="M3 25H39M8 29H34M13 33H29" stroke="#ffcc76" stroke-width="1.7" />
+            <path
+              d="M9 22A12 12 0 0 1 33 22H29V17H26V21H24V15H22V11H20V15H18V21H16V18H13V22Z"
+              fill="#ffcc76"
+            />
+          </svg>
+          <div><small>Matt Cook Land</small><strong id="location">Canton, Illinois</strong></div>
+        </div>
+        <div id="compass"><span id="azimuth">S</span><i></i></div>
+        <div class="actions">
+          <button class="glass" id="audio" title="Sound" aria-label="Turn sound on">
+            <svg viewBox="0 0 24 24">
+              <path d="M11 4 5.5 9H2v6h3.5l5.5 5z" />
+              <path id="wave" d="m16 9 6 6m0-6-6 6" />
+            </svg>
+          </button>
+          <button class="glass" id="cam" title="Camera (C)" aria-label="Change camera">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+          </button>
+          <button class="glass" id="open" title="Map (M)" aria-label="Open map">
+            <svg viewBox="0 0 24 24"><path d="m2 6 6-3 8 3 6-3v15l-6 3-8-3-6 3zm6-3v15m8-12v15" /></svg
+            ><span>Map</span>
+          </button>
+        </div>
+      </header>
+      <div id="dot"></div>
+      <div id="toast" role="status" hidden></div>
+      <button id="interact" hidden></button>
+      <footer>
+        <button class="glass" id="drive">
+          <svg viewBox="0 0 24 24">
+            <path d="m4 11 2-6h12l2 6M3 11h18q1 0 1 2v5H2v-5q0-2 1-2zm1 7v2m16-2v2M5 14.5h2m10 0h2" /></svg
+          ><span id="mode">Drive</span><kbd>F</kbd>
+        </button>
+        <div id="hint" class="glass">
+          <kbd>WASD</kbd> Move <b></b> Drag to look <b></b> <kbd>Shift</kbd> Run
+        </div>
+        <button class="glass" id="help" title="Controls (?)" aria-label="Controls and settings">?</button>
+      </footer>
+      <div id="stick"><i></i></div>
+      <button class="glass" id="run">Run</button>
+    </div>
+    <div id="loading">
+      <div>
+        <small>Matt Cook Land</small>
+        <h1>Canton, Illinois</h1>
+        <p id="progress">Opening the city…</p>
+        <i></i>
+      </div>
+    </div>
+    <dialog id="map">
+      <div class="panel">
+        <div id="atlas">
+          <img src="region.jpg" alt="2025 NAIP aerial view of the city" /><canvas
+            id="bounds"
+            width="1600"
+            height="1600"
+          ></canvas
+          ><i id="pin"></i>
+          <div id="legend">2025 NAIP · City limits in gold</div>
+        </div>
+        <section>
+          <button class="close" aria-label="Close map">×</button> <small>Matt Cook Land</small>
+          <h2>Canton, Illinois</h2>
+          <input
+            id="search"
+            type="search"
+            placeholder="Find a place, address or street"
+            aria-label="Find a place, address or street"
+          />
+          <div id="places"></div>
+          <div id="attribution"></div>
+        </section>
+      </div>
+    </dialog>
+    <dialog id="controls">
+      <section>
+        <button class="close" aria-label="Close controls">×</button>
+        <small>Matt Cook Land</small>
+        <h2>Controls</h2>
+        <dl>
+          <dt>Walk or drive</dt>
+          <dd>W A S D</dd>
+          <dt>Turn</dt>
+          <dd>Drag or ← →</dd>
+          <dt>Run or brake</dt>
+          <dd>Shift</dd>
+          <dt>Enter or interact</dt>
+          <dd>E</dd>
+          <dt>Get a car or step out</dt>
+          <dd>F</dd>
+          <dt>Change view</dt>
+          <dd>C</dd>
+          <dt>City map</dt>
+          <dd>M</dd>
+          <dt>Hide controls</dt>
+          <dd>H</dd>
+        </dl>
+        <p>
+          On touchscreens, use the left stick to move and drag the scene to look. Drive moves you to the
+          nearest road. You can also pick a spot on the map.
+        </p>
+        <div class="buttons">
+          <button id="save">Save here</button><button id="restore">Return</button
+          ><button id="bench">Route check</button>
+        </div>
+        <p id="stats"></p>
+        <a href="credits.html" target="_blank" rel="noopener">Sources &amp; credits</a>
+      </section>
+    </dialog>
+    <dialog id="report">
+      <section>
+        <button class="close" aria-label="Close report">×</button><small>Play test</small>
+        <h2>Route check</h2>
+        <pre id="results"></pre>
+      </section>
+    </dialog>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>

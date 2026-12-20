@@ -4,19 +4,28 @@ The game renders meshes exported from Blender. This register supplies the author
 
 ## Coverage
 
-The original design archive has 7,783 Microsoft outlines. The [v16 reconciliation](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reconcile.js) suppressed 98. The project retained 7,685 records, added 222 roof studies from airborne imagery and laser data, then included [three additional Locust studies](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/locust-new.json). The result is 7,910 addressable outline IDs. A roof can cover several businesses or units. The two older Cook Polymer records are modeled as adjoining sections of one corrected roof.
+The original design archive has 7,783 Microsoft outlines. The [v16 reconciliation](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reconcile.js) suppressed 98. This rebuild retired one more, [4023](buildings-retired.json), after [aerial and elevation checks](adjudication.md). It retained 7,684 Microsoft records, added 222 roof studies from airborne imagery and laser data, then included [three additional Locust studies](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/locust-new.json). The primary register has 7,909 numeric IDs. The [alternate-extract review](alternate-extract.md) adds six more with IL-prefixed IDs in [additions.json](additions.json), for **7,915 registered outlines**. Five further candidates match dedicated airport geometry and ten remain unresolved. A roof can cover several businesses or units. The two older Cook Polymer records are modeled as adjoining sections of one corrected roof.
 
-Of those 7,910 outline centroids, 6,796 fall inside the main Census component. None fall in the detached Lake Breeze Drive polygon. The roads and land there are included, and four road edges have vertices inside that polygon. Another 1,114 centroids are outside Canton, including the surrounding habitat and any holes. Centroid classification uses the original ring and respects all seven holes. These totals describe source coverage. A roof can be outdated, a lighter structure may be missing, or a mapped outline may cross a boundary. There is no independently verified count of current occupied buildings.
+Of the 7,909 primary outline centroids, 6,795 fall inside the main Census component. None fall in the detached Lake Breeze Drive polygon. The roads and land there are included, and four road edges have vertices inside that polygon. Another 1,114 centroids are outside Canton, including the surrounding habitat and any holes. Centroid classification uses the original ring and respects all seven holes. These totals describe source coverage. A roof can be outdated, a lighter structure may be missing, or a mapped outline may cross a boundary. There is no independently verified count of current occupied buildings.
+
+The table and block report describe the primary register. All six alternate-extract additions fall in the main component and have inferred facades. Together the registers include 6,801 municipal and 1,114 buffer centroids.
 
 | Evidence available | Outline IDs | How to read it |
 |---|---:|---|
 | Photo-informed facade layout | 1,601 | A public reference was associated with a particular outline and coded into architectural parameters. The identity and dimensions can still be wrong. |
 | Photo-informed cues | 28 | A specific photograph informed the design or site context. Some views show only a portion. |
 | Location evidence | 52 | A listing, map or overhead study supports identification. The street elevation remains interpretive. |
-| Inferred frontage | 6,229 | The model estimates elevation and openings using the outline, available laser or aerial observations and neighboring palettes. |
+| Inferred frontage | 6,228 | The model estimates elevation and openings using the outline, available laser or aerial observations and neighboring palettes. |
 | Roof shape evidence | 4,194 | The source table contains 3,714 ridge fits, 283 hips and 197 flat fits. Another 2,761 records have height envelopes only. |
 
 Material colors and facade positions are estimates. Interior links exist at nine modeled doors serving six places. An entry on a residential facade is decorative. A mapped address, a roof match and a recognizable current elevation are separate claims. No façade has been certified in the field or by a blind recognition test.
+
+## Corrections from the aerial review
+
+[The supplement](adjudication.md) links the 98 older exclusions to the original source IDs. The [additional roof checks](spot-checks.md) cover the 222 v16 additions. Two decisions change the active model.
+
+- The aerial shows lawn across **4023**, and only 2 of 72 interior samples have building heights. The inactive source record remains verbatim in [buildings-retired.json](buildings-retired.json). To restore it if later evidence warrants, move its record into the active ledger in ID order, keeping the archive as an empty list if no retired records remain. Refresh the report and regenerate the district scenes, accounting for manual edits. The optional importer checks retired inputs against the archive before omitting them. The staging script also accepts `--retire 4023` to reproduce the scoped removal from an earlier district file that still contains this ID.
+- **7894** keeps the original rectangle and survey fit. The [roof study](spot-checks.md) supports an attached north wing and the 2025 aerial shows a dark center strip with pale projections. In `parts`, the second rectangle meets the first at north −563.6 m and extends to −554.5 m between east −338.5 and −328.8 m. The selected perimeter, enclosed walls and facade are inferences. Measurements along the processed 2022 grid suggest eaves near 4.65 m and a north–south ridge near 6.2 m. The `roofStudy` object preserves those estimates, the inferred height of the rim and the bounds of the modeled equipment recess. The well and vents are interpretations. The original `fit` remains available for comparison.
 
 ## Finding gaps and correcting one block
 
@@ -47,7 +56,7 @@ The [normalized ledger](buildings.json) contains all ordinary authoring inputs. 
 
 | Fields | Meaning |
 |---|---|
-| `origin` | Microsoft feature ID, archive district, archive tile, input height basis and original height. Of the retained records, 5,032 carry model heights and 2,653 had placeholder values. |
+| `origin` | Microsoft feature ID, archive district, archive tile, input height basis and original height. Of the retained records, 5,031 carry model heights and 2,653 had placeholder values. |
 | `p`, `front` | Counterclockwise ring of east and north metres, plus zero-based index of the selected starting vertex. Dedicated elevations can address several edges and tenants. |
 | `parts`, `clearance` | Optional replacement ground collision rings and opening height in metres. Examples include the three road passages, smaller roadside setbacks, station wings, the car wash, pumps, library steps and hotel columns. |
 | `h` | Authoring height in metres, generally the eaves or parapet. Taller towers, ridge crests and steps use their own dimensions. |

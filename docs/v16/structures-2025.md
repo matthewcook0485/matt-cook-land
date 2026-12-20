@@ -1,6 +1,8 @@
+> Historical v16 notes. Interactive links lead to the [archived source](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/structures-2025.md).
+
 # Additional buildings around Canton
 
-[Inspect any of the 122 new outlines](structures-2025.html#r7883) against the [2025 USDA aerial photographs](NAIP.md) and the [2022 USGS elevation survey](flight-surface.md). The game now draws and collides with these structures. The fitted outlines cover about 18,719 m² in plan. Fifty-five centers fall within one mile of Jones Park. The remaining 67 are elsewhere in the playable area, which extends beyond the municipal boundary.
+[Inspect any of the 122 new outlines](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/structures-2025.html) against the [2025 USDA aerial photographs](NAIP.md) and the [2022 USGS elevation survey](flight-surface.md). The game now draws and collides with these structures. The fitted outlines cover about 18,719 m² in plan. Fifty-five centers fall within one mile of Jones Park. The remaining 67 are elsewhere in the playable area, which extends beyond the municipal boundary.
 
 ## What the surveys show
 

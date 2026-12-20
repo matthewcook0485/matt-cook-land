@@ -1,6 +1,8 @@
+> Historical v16 notes. Interactive links lead to the [archived source](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/roof-survey.md).
+
 # Canton roof survey
 
-This update combines the [2025 USDA NAIP aerial](NAIP.md) with sampled 2022 USGS 3DEP laser returns from [Illinois Mid-North, block 2](https://usgs-lidar-public.s3.amazonaws.com/IL_MidNorth_2_D22/ept.json). The [federal project description](https://www.fisheries.noaa.gov/inport/item/79888) identifies this block as covering part of Fulton County. Building outlines derive from Microsoft footprints. See [the source register](../SOURCES.md) for credits and reuse terms.
+This update combines the [2025 USDA NAIP aerial](NAIP.md) with sampled 2022 USGS 3DEP laser returns from [Illinois Mid-North, block 2](https://usgs-lidar-public.s3.amazonaws.com/IL_MidNorth_2_D22/ept.json). The [federal project description](https://www.fisheries.noaa.gov/inport/item/79888) identifies this block as covering part of Fulton County. Building outlines derive from Microsoft footprints. See [the source register](SOURCES.md) for credits and reuse terms.
 
 ## How the shapes were measured
 

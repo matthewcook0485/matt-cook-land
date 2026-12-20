@@ -17,8 +17,8 @@ const world=new World({roads,water:[],buildings,obstacles:[],hull:{...hull,deck_
 
 test('every retained source outline occurs once and carries stable provenance',()=>{
   assert.equal(byId.size,buildings.length)
-  assert.equal(buildings.length,7783-98+222+3)
-  assert.equal(buildings.filter(b=>b.origin).length,7685)
+  assert.equal(buildings.length,7783-98-1+222+3)
+  assert.equal(buildings.filter(b=>b.origin).length,7684)
   assert.equal(buildings.filter(b=>b.alias).length,3)
   for(const b of buildings){
     assert.ok(b.h>0 && b.front>=0 && b.front<b.p.length)
@@ -40,7 +40,7 @@ test('block report covers both municipal components and all outline IDs without 
   const {summary,blocks}=report
   assert.deepEqual(new Set(blocks.map(g=>g.road)),new Set(roads.map(r=>r.id)))
   assert.ok(blocks.some(g=>g.boundaryParts.includes(0)&&g.name==='Lake Breeze Dr'))
-  assert.deepEqual(summary.partCentroids,{'0':0,'1':6796,'-1':1114})
+  assert.deepEqual(summary.partCentroids,{'0':0,'1':6795,'-1':1114})
   const features=blocks.flatMap(g=>g.features)
   assert.equal(features.length,buildings.length)
   assert.deepEqual(new Set(features.map(f=>f.id)),new Set(byId.keys()))
@@ -53,6 +53,24 @@ test('block report covers both municipal components and all outline IDs without 
     if(b.status==='inferred')assert.ok(item.gaps.includes('facade'))
   }
   assert.equal(features.reduce((sum,f)=>sum+(f.doors||0),0),9)
+})
+
+test('aerial corrections keep source IDs, preserve the archive and change only physical coverage',()=>{
+  const [retired]=read('buildings-retired.json')
+  assert.equal(retired.id,4023)
+  assert.equal(retired.origin[0],'023111111-40103')
+  assert.equal(byId.has(retired.id),false)
+  assert.ok(contains(retired.p,458.41,-1223.095))
+  assert.ok(world.clear(458.41,-1223.095))
+  const wing=byId.get(7894)
+  assert.deepEqual(wing.p,wing.parts[0])
+  assert.deepEqual(wing.p,[[-341.35,-585.6],[-310.65,-585.6],[-310.65,-563.6],[-341.35,-563.6]])
+  assert.equal(wing.parts[1][0][1],wing.p[2][1])
+  assert.equal(contains(wing.p,-333.5,-558),false)
+  assert.ok(contains(wing.parts[1],-333.5,-558))
+  assert.equal(world.clear(-333.5,-558),false)
+  assert.ok(world.clear(-333.5,-553))
+  assert.equal(wing.status,'inferred')
 })
 
 test('every building approach for the playable interiors is clear before mesh streaming',()=>{

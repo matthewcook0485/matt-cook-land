@@ -1,6 +1,6 @@
 // World-space finish library. The mesh compiler supplies surface IDs and paint.
 // Geometry, including glyphs, curbs, windows and door frames, comes from Blender.
-export const vertexShader=`
+export const vertexShader = `
 attribute vec4 paint;
 varying vec3 pos,tint;
 varying float kind;
@@ -19,7 +19,7 @@ void main(){
   if(kind==12.)pos.x+=.075*sin(1.6*time+pos.y*.8+.4*pos.z);
   gl_Position=projectionMatrix*viewMatrix*vec4(pos,1.);
 }`
-const noise=`
+const noise = `
 float hash(vec2 p){
   vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);
 }
@@ -28,7 +28,7 @@ float noise(vec2 p){
   return mix(mix(hash(i),hash(i+vec2(1,0)),a.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1)),a.x),a.y);
 }
 `
-export const skyShader=`
+export const skyShader = `
 varying vec3 ray;
 uniform vec3 sun;
 uniform float time;
@@ -45,20 +45,35 @@ void main(){
   c+=vec3(.97,.73,.4)*(.3*pow(mu,9.)+.55*pow(mu,102.)+.65*smoothstep(.9991,.9996,mu));
   gl_FragColor=vec4(c,1.);
 }`
-export const cutout=`
+export const cutout = `
 varying float kind;
 varying vec2 coords;
 uniform sampler2D leaf;
 void main(){if(kind>11.5&&texture2D(leaf,coords).a<.38)discard;gl_FragColor=vec4(1.);}
 `
-export const fragmentShader=`
+// A soft contact shadow on the road under the local moving player.
+export const contact = `
+uniform vec3 foot;
+uniform vec2 driveForward;
+float grounding(vec3 pos) {
+  if(foot.y<.5)return 1.;
+  vec2 delta=pos.xz-foot.xz;
+  if(foot.y>1.5){
+    vec2 d=abs(vec2(dot(delta,driveForward),dot(delta,vec2(-driveForward.y,driveForward.x))));
+    return 1.-.58*(1.-smoothstep(.04,1.,length(max(d-vec2(1.77,.62),vec2(0.)))));
+  }
+  return 1.-.36*(1.-smoothstep(.0,1.17,length(delta*vec2(1.,1.23))));
+}
+`
+export const fragmentShader = `
 varying vec3 pos,tint;
 varying float kind;
 varying vec2 coords;
 uniform float time,inside,shell,quality;
 uniform sampler2D leaf,depths;
 uniform mat4 shadowVP;
-uniform vec3 sun,foot;
+uniform vec3 sun;
+${contact}
 ${noise}
 float shade(vec3 p,vec3 n){
   vec4 a=shadowVP*vec4(p+n*.028,1.);
@@ -81,7 +96,13 @@ void main(){
   vec3 cam=pos-cameraPosition;
   float distanceToEye=length(cam);
   vec3 v=cam/distanceToEye;
-  if(shell>.5){gl_FragColor=vec4(mix(vec3(.65,.8,.91),tint,.45),.34);return;}
+  if(shell>.5){
+    if(abs(kind-8.)<.5){
+      float gleam=.017+.031*pow(abs(dot(v,normalize(vec3(.4,.8,.23)))),8.);
+      gl_FragColor=vec4(tint,gleam);
+    }else gl_FragColor=vec4(mix(vec3(.54,.68,.775),tint,.38),abs(kind-11.)<.5?.86:.33);
+    return;
+  }
   vec3 n=normalize(cross(dFdx(pos),dFdy(pos)));
   vec3 refl=reflect(v,n);
   vec3 c=tint;
@@ -135,7 +156,7 @@ void main(){
   }
   if(k==8||k==10)c+=ao*.46*pow(max(0.,dot(refl,sun)),39.);
   if(k==11)c=tint*1.24;
-  if(n.y>.5)c*=1.-foot.y*.34*(1.-smoothstep(.0,1.17,length((pos.xz-foot.xz)*vec2(1.,1.23))));
+  if(n.y>.5 && k>=1 && k<=3)c*=grounding(pos);
   c=(c-.38)*1.06+.38;
   float haze=smoothstep(25.,quality<0.?165.:355.,distanceToEye);
   c=mix(c,vec3(.807,.853,.875),haze);

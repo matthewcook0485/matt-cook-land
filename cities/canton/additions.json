@@ -1,0 +1,164 @@
+[
+  {
+    "id": "IL2068989",
+    "p": [
+      [
+        -3640.443,
+        1216.631
+      ],
+      [
+        -3631.331,
+        1225.735
+      ],
+      [
+        -3640.357,
+        1234.769
+      ],
+      [
+        -3649.469,
+        1225.665
+      ]
+    ],
+    "h": 3.6,
+    "front": 0,
+    "status": "inferred",
+    "source": "alternate-extract.md",
+    "confidence": "visible roof, sparse height support",
+    "note": "Illinois DNR Microsoft 2068989. USDA NAIP 2025 roof, 2022 3DEP building grid 2/72 cells. Approximate placement and height. Openings inferred."
+  },
+  {
+    "id": "IL2072006",
+    "p": [
+      [
+        -3535.33,
+        1123.75
+      ],
+      [
+        -3526.27,
+        1123.75
+      ],
+      [
+        -3526.27,
+        1132.85
+      ],
+      [
+        -3535.33,
+        1132.85
+      ]
+    ],
+    "h": 4.0,
+    "front": 0,
+    "status": "inferred",
+    "source": "alternate-extract.md",
+    "confidence": "visible roof, sparse height support",
+    "note": "Illinois DNR Microsoft 2072006. USDA NAIP 2025 roof, 2022 3DEP building grid 1/36 cells. Approximate placement and height. Openings inferred."
+  },
+  {
+    "id": "IL2076032",
+    "p": [
+      [
+        -3612.745,
+        1274.24
+      ],
+      [
+        -3612.745,
+        1294.56
+      ],
+      [
+        -3622.055,
+        1294.56
+      ],
+      [
+        -3622.055,
+        1274.24
+      ]
+    ],
+    "h": 4.4,
+    "front": 0,
+    "status": "inferred",
+    "source": "alternate-extract.md",
+    "confidence": "visible roof, sparse height support",
+    "note": "Illinois DNR Microsoft 2076032. USDA NAIP 2025 roof, 2022 3DEP building grid 13/98 cells. Approximate placement and height. Openings inferred."
+  },
+  {
+    "id": "IL2061885",
+    "p": [
+      [
+        2705.565,
+        -7.46
+      ],
+      [
+        2714.635,
+        -7.46
+      ],
+      [
+        2714.635,
+        2.86
+      ],
+      [
+        2705.565,
+        2.86
+      ]
+    ],
+    "h": 3.6,
+    "front": 0,
+    "status": "inferred",
+    "source": "alternate-extract.md",
+    "confidence": "visible roof and height support",
+    "note": "Illinois DNR Microsoft 2061885. USDA NAIP 2025 roof, 2022 3DEP building grid 42/42 cells. Approximate placement and height. Openings inferred."
+  },
+  {
+    "id": "IL2063561",
+    "p": [
+      [
+        2228.274,
+        -73.578
+      ],
+      [
+        2238.555,
+        -59.048
+      ],
+      [
+        2235.126,
+        -56.622
+      ],
+      [
+        2224.845,
+        -71.152
+      ]
+    ],
+    "h": 3.4,
+    "front": 0,
+    "status": "inferred",
+    "source": "alternate-extract.md",
+    "confidence": "visible roof and height support",
+    "note": "Illinois DNR Microsoft 2063561. USDA NAIP 2025 roof, 2022 3DEP building grid 27/33 cells. Approximate placement and height. Openings inferred."
+  },
+  {
+    "id": "IL2079435",
+    "p": [
+      [
+        4962.072,
+        1890.25
+      ],
+      [
+        4969.295,
+        1892.343
+      ],
+      [
+        4967.728,
+        1897.75
+      ],
+      [
+        4960.505,
+        1895.657
+      ]
+    ],
+    "h": 3.2,
+    "front": 0,
+    "status": "inferred",
+    "source": "alternate-extract.md",
+    "confidence": "visible roof, sparse height support",
+    "note": "Illinois DNR Microsoft 2079435. USDA NAIP 2025 roof, 2022 3DEP building grid 14/19 cells. Approximate placement and height. Openings inferred."
+  }
+]

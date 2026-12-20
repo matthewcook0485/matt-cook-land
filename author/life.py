@@ -269,7 +269,7 @@ def crosses(p, q):
     return False
 
 
-def parking():
+def stalls():
     # Keep both end bumpers clear of every road centre. Reject overlapping
     # stall detections at bends via circles around each half of a car.
     rng = Random(117392)
@@ -314,22 +314,96 @@ def parking():
         yield kind,x,y,z+h,yaw,corners
 
 
+def parking():
+    """Reassign paint within districts, keeping the same count of each body.
+
+    Work on accepted positions only. The loss favours distinct shapes in the
+    next stall and distinct colours across the whole immediately visible row.
+    """
+    rows = list(stalls())
+    kinds = [r[0] for r in rows]
+    near = [[] for _ in rows]
+    districts = {}
+    for i,(_,x,y,*_) in enumerate(rows):
+        district = (floor((x+840)/1680),floor((y+840)/1680))
+        districts.setdefault(district,[]).append(i)
+        for j,(_,u,v,*_) in enumerate(rows[:i]):
+            gap = hypot(x-u,y-v)
+            if gap < 11:
+                near[i].append((j,gap))
+                near[j].append((i,gap))
+
+    def cost(i,kind,skip):
+        return sum((24 if gap < 4.5 else 6 if gap < 8 else 2)
+                   if kinds[j]==kind else int(gap < 4.5 and kinds[j]%3 == kind%3)
+                   for j,gap in near[i] if j!=skip)
+
+    for group in districts.values():
+        for _ in range(3):
+            for i in group:
+                a = kinds[i]
+                if not cost(i,a,-1):
+                    continue
+                best,gain = i,0
+                for j in group:
+                    b = kinds[j]
+                    if a == b:
+                        continue
+                    delta = cost(i,a,j)+cost(j,b,i)-cost(i,b,j)-cost(j,a,i)
+                    if delta > gain:
+                        best,gain = j,delta
+                kinds[i],kinds[best] = kinds[best],a
+    for kind,row in zip(kinds,rows):
+        yield (kind,*row[1:])
+
+
+def parked_body(m,j,color):
+    from rooms import car
+    car(m,color,parked=True)
+    trim = 'metal:#30373c'
+    paint = 'metal:'+color
+    if j%3:
+        # Move the four canopy rings on the parked copy. An estate has a
+        # vertical tailgate and a long cargo window. The crossover stands
+        # taller and has a shorter upper deck and dark side protection.
+        estate, suv = j==2,j==5
+        rise = .235 if estate else .415 if suv else .135
+        stretch = 1.118 if estate else .947 if suv else .591
+        rear = .301 if estate else .213 if suv else .036
+        def cabin(x,y,z):
+            if z>1.28:
+                return x, y-stretch if y<0 else y, z+rise
+            if y<-1.15 and z in (.777,.868):
+                return x,y-rear,z
+            return x,y,z
+        m.verts[:] = [cabin(*v) for v in m.verts]
+        for s in (-1,1):
+            m.beam((s*.796,-.286,.85),(s*.691,-.369,1.355+rise),.049,trim,4)
+            if estate or suv:
+                m.beam((s*.798,-1.158,.86),(s*.687,-1.15,1.354+rise),.044,paint,4)
+                m.box(s*.52,-.579,1.407+rise,.05,1.62,.056,trim)
+                m.box(s*.904,.018,.347 if suv else .408,.048,1.93,.141 if suv else .047,trim)
+            m.box(s*.904,-.605,.71,.037,.163,.031,'metal:#c8cdd0')
+        if estate or suv:
+            m.box(0,-.64-stretch,1.36+rise,1.38,.166,.067,paint)
+            m.box(0,-.735-stretch,1.354+rise,.476,.029,.032,'light:#d53528')
+    # Unlettered number plates, bumper and sill detail, all inside the
+    # existing parked clearance rectangle. Driving geometry stays separate.
+    m.box(0,-2.177,.466,.516,.049,.189,trim)
+    m.box(0,-2.205,.466,.443,.016,.139,'#e3dfce')
+    m.box(0,-2.173,.316,1.522,.076,.077,trim)
+    for s in (-1,1):
+        for y in (-1.34,1.36):
+            m.beam((s*.925,y,.334),(s*.933,y,.334),.094,trim,7)
+        m.box(s*.931,.637,.853,.029,.154,.077,paint)
+
+
+
 def fleet():
     from kit import Mesh, instance
-    from rooms import car
     for j, color in enumerate(VEHICLES):
         m = Mesh(f'Parked {j}')
-        car(m,color,parked=True)
-        if j%3:
-            # Change the roof from a coupe to a hatchback or estate body.
-            tall = j%3 == 2
-            m.verts[:] = [(x, y-(.837 if tall else .51) if y<0 and z>1.28 else y,
-                           z+(.26 if tall else .141) if z>1.28 else z) for x,y,z in m.verts]
-            for s in (-1,1):
-                m.beam((s*.791,-.361,.848),(s*.69,-.376,1.51),
-                       .042,'metal:#262c33',4)
-                if tall:
-                    m.box(s*.513,-.495,1.685,.049,1.47,.043,'metal:#4c4f54')
+        parked_body(m,j,color)
         m.finish()
     cars = []
     for j,x,y,z,yaw,corners in parking():
@@ -341,6 +415,9 @@ def fleet():
         for x,y,k in group['trees']:
             r = .6 if place == 'Opera House Plaza' else .243*k
             trees.append(rectangle(x,y,0,r,r))
-    (ROOT/'life-obstacles.json').write_text(json.dumps(
+    path = ROOT/'life-obstacles.json'
+    payload = json.dumps(
         dict(parked=len(cars), garden=len(trees), obstacles=cars+trees),
-        separators=(',',':'))+'\n')
+        separators=(',',':'))+'\n'
+    if not path.exists() or path.read_text()!=payload:
+        path.write_text(payload)

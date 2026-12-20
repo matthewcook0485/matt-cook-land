@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Additional structures · Matt Cook Land</title>
+<style>
+ *{box-sizing:border-box}body{background:#0b1822;color:#edf1ef;font:1rem/1.5 system-ui;margin:0}main{max-width:60rem;margin:auto;padding:1.25rem}
+ h1{margin:.6rem 0 0;font-size:clamp(1.7rem,6vw,2.6rem);line-height:1.1}p{max-width:65ch;color:#b9cbd1;margin:.75rem 0}
+ nav,.views{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap}nav{margin:1.25rem 0}
+ a{color:#95e5cf;font-weight:600;text-underline-offset:3px}figure{margin:0;flex:1;min-width:min(100%,19rem)}figcaption{font-size:.92rem;color:#e6f5f7}canvas{width:100%;aspect-ratio:1;display:block;margin-bottom:.6rem}
+ select{font:inherit;padding:.6rem;background:#162e3b;color:#fff;border:1px solid #4d717a;border-radius:.5rem}#stats{color:#f9d897;font-variant-numeric:tabular-nums}#name{letter-spacing:.1em;text-transform:uppercase;color:#77d8ca;font-size:.87rem}
+</style>
+<main>
+ <nav><a href="../field.html">Field map</a><a href="structures-2025.md">Survey method</a></nav>
+ <div id="name">Matt Cook Land · Canton, Illinois</div>
+ <h1 id="heading">Recovered structures</h1>
+ <nav><a id="prev">Previous</a><select id="choice" aria-label="Choose a roof"></select><a id="next">Next</a></nav>
+ <div class="views">
+  <figure><canvas id="photo" width="600" height="600"></canvas><figcaption>USDA NAIP · 2025 aerial</figcaption></figure>
+  <figure><canvas id="laser" width="600" height="600"></canvas><figcaption>USGS 3DEP · 2022 building surface</figcaption></figure>
+ </div>
+ <p id="stats"></p><p id="note"></p>
+ <p>North is up. Gold marks the modeled roof edge. Cyan marks the estimated ridge. Brighter squares indicate higher building surfaces on a 1.5 m grid. Dark gaps can include missing measurements. The two surveys were made three years apart.</p>
+ <nav><a id="walk">Street view in game</a><a id="fly">Fly above roof</a><a href="../SOURCES.md">Sources</a></nav>
+</main>
+<script type="module">
+import {planes} from '../roof-planes.js'
+const $=k=>document.getElementById(k),first=7883,last=8004
+const rows=await fetch('../houses.json').then(r=>r.json())
+const notes=await fetch('structures-notes.json').then(r=>r.json())
+for(let k=first;k<=last;k++)$('choice').add(new Option('Roof #'+k,k))
+$('choice').onchange=()=>location.hash='r'+$('choice').value
+const raster=async i=>{
+ const [im,h]=await Promise.all([
+  new Promise((ok,fail)=>{const a=new Image();a.onload=()=>ok(a);a.onerror=fail;a.src='../air/'+i+'.webp'}),
+  fetch('../elevation/'+i+'.dat').then(async r=>r.ok?new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()):null)
+ ])
+ return {im,h}
+}
+let sequence=0
+async function draw(){
+ const seq=++sequence
+ const n=Number(location.hash.slice(2)),id=Number.isInteger(n)&&n>=first&&n<=last?n:first
+ const row=rows[id],p=Array.from({length:4},(_,i)=>[row[2*i+2]/100,row[2*i+3]/100])
+ const X=p.reduce((s,a)=>s+a[0],0)/4,Z=p.reduce((s,a)=>s+a[1],0)/4
+ const extent=Math.ceil(Math.max(...p.flatMap(([x,z])=>[Math.abs(x-X),Math.abs(z-Z)]))+9)
+ const s=300/extent,px=x=>300+(x-X)*s,pz=z=>300+(Z-z)*s
+ $('choice').value=String(id);$('prev').href='#r'+(id===first?last:id-1);$('next').href='#r'+(id===last?first:id+1)
+ $('heading').textContent='Recovered roof #'+id
+ $('walk').href='../#walk-'+id;$('fly').href='../#building-'+id
+ const [e,b,axis,fit,ridge]=[0,1,2,3,4].map(k=>planes.charCodeAt(id*5+k))
+ const pair=notes[id-first]
+ $('stats').textContent=(['','','Flat','Gable','Hip'][fit]||'Estimated')+' · '+(row[0]/100).toFixed(2)+' m eaves · '+(b*.025).toFixed(2)+' m rise · '+pair[0]+' cells · '+(extent*2)+' m across'
+ $('note').textContent=(pair[1]||'')+' Wall finishes and openings are estimates. The nearest road is a viewing position and may be distant from the roof.'
+ const a=$('photo').getContext('2d'),c=$('laser').getContext('2d')
+ for(const ctx of [a,c]){ctx.fillStyle='#132536';ctx.fillRect(0,0,600,600)}
+ const pages=[]
+ for(let j=Math.floor((6075-Z-extent)/900);j<=Math.floor((6075-Z+extent)/900);j++)
+ for(let i=Math.floor((4825+X-extent)/900);i<=Math.floor((4825+X+extent)/900);i++)pages.push(raster(j*12+i).then(t=>({...t,i,j})))
+ const tiles=await Promise.all(pages)
+ if(seq!==sequence)return
+ for(const {im,h,i,j} of tiles){
+  const x=-4825+900*i,z=6075-900*j
+  a.drawImage(im,px(x),pz(z),900*s+.3,900*s+.3)
+  if(!h)continue
+  for(let u=Math.max(0,Math.floor((X-extent-x)/1.5));u<=Math.min(600,(X+extent-x)/1.5+1);u++)
+  for(let v=Math.max(0,Math.floor((z-Z-extent)/1.5));v<=Math.min(600,(z-Z+extent)/1.5+1);v++){
+   const k=u+601*v
+   if(!(h[601*601+(k>>3)]&(128>>(k&7))))continue
+   c.fillStyle='hsl(178,46%,'+Math.min(94,15+h[k]*.2*61/(row[0]/100+b*.025))+'%)'
+   c.fillRect(px(x+u*1.5-.75),pz(z-v*1.5+.75),1.5*s-1,1.5*s-1)
+  }
+ }
+ for(const ctx of [a,c]){
+  function stroke(list,color){
+   ctx.beginPath()
+   list.forEach(([x,z],i)=>ctx[i?'lineTo':'moveTo'](px(x),pz(z)))
+   ctx.strokeStyle='#00121dbb';ctx.lineWidth=6;ctx.stroke()
+   ctx.strokeStyle=color;ctx.lineWidth=3;ctx.stroke()
+  }
+  stroke([...p,p[0]],'#ffe087')
+  if(fit>=3){
+   const [u,v,w,t]=[0,1,2,3].map(j=>p[(j+axis-1)%4])
+   const mix=(a,b,s)=>a.map((x,i)=>x+s*(b[i]-x))
+   const len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
+   const l=mix(u,t,ridge/200),r=mix(v,w,ridge/200),cap=fit===4?Math.min(.41,.45*len(u,t)/len(u,v)):0
+   stroke([mix(l,r,cap),mix(r,l,cap)],'#50fff6')
+  }
+ }
+}
+const render=()=>draw().catch(()=>{$('note').textContent='Could not load the survey tiles. Reload to retry.'})
+addEventListener('hashchange',render);render()
+</script>
+</html>

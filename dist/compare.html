@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Street comparisons · Matt Cook Land</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eef4f9;background:#0d1b23;font:16px/1.55 system-ui}main{max-width:1030px;margin:auto;padding:26px clamp(17px,4vw,42px) 65px}a{color:#ffd369;text-decoration:none;font-weight:650}a:hover{text-decoration:underline}nav{display:flex;justify-content:space-between;font-size:.92rem}h1{font-size:clamp(2.2rem,6vw,3.6rem);margin:0;letter-spacing:-.045em;line-height:1.08}h2{margin:3px 0 0;font-size:1.4rem;letter-spacing:-.02em}p{max-width:68ch;color:#c4d3dd;margin:10px 0 21px}article{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(16px,4vw,38px);border-top:1px solid #37505e;padding:24px 0}small{color:#86decb;font-weight:600;font-size:.8rem}img{display:block;width:100%;aspect-ratio:1.55;object-fit:cover;border-radius:14px;background:#162c39}label{display:block;margin:37px 0 8px;letter-spacing:.17em;font-weight:700;font-size:.75rem;color:#ffd369}section a{margin:0 16px 8px 0;font-size:.92rem;display:inline-block}.start{color:#172930;background:#ffd369;border-radius:24px;padding:9px 18px}@media(max-width:670px){article{grid-template-columns:1fr}h2{font-size:1.2rem}article p{margin-bottom:12px}}
+</style></head><body><main>
+<nav><a href="./">Play Matt Cook Land</a><a href="field.html">Field map</a><a href="survey.html">Street register</a></nav>
+<label>CANTON &nbsp; / &nbsp; ILLINOIS</label><h1>From the same street</h1>
+<p>Compare game views with Google Street View from five positions checked in Canton. The dates refer to the panoramas seen during review. Google may show a newer image or move the camera to a nearby road.</p>
+<p>The pictures below come from the game. The comparison view uses an estimated camera height of 2.43 m and a 79° horizontal lens in landscape. Walk to return to eye level.</p>
+<section id="list"></section>
+<p>Explore all the other streets in the <a href="survey.html">street register</a>. Every frontage links to a comparison position. These additional links include unreviewed views.</p>
+</main><script type="module">
+import {studies} from './street-studies.js'
+import {streetLink} from './atlas.js'
+const make=(p,t,v)=>{const n=document.createElement(t);p.append(n);if(v)n.textContent=v;return n}
+studies.forEach(([name,x,z,a,date,note],i)=>{
+ const row=make(document.querySelector('#list'),'article'),image=make(row,'img')
+ image.src='reference/approach-'+i+'.jpg';image.alt='Game view of '+name;image.loading=i<2?'eager':'lazy'
+ const s=make(row,'div');make(s,'small',date+' · '+a+'°');make(s,'h2',name);make(s,'p',note)
+ const play=make(s,'a','Open game view');play.className='start';play.href='./?light=0#view-'+(92+i)
+ const road=make(s,'a','Street View ↗');road.href=streetLink(x,z,a*Math.PI/180);road.target='_blank';road.rel='noopener noreferrer'
+})
+</script></body></html>

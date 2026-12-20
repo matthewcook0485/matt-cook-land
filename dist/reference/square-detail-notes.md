@@ -1,0 +1,42 @@
+# Jones Park storefront survey
+
+The eastern street wall was matched against independent ground-level photos. These models keep the mapped footprint edges and use the actual sequence of buildings. Widths within a shared outline, frame depths, floor heights and shades were estimated by eye. The illustration of each business is an original drawing. No reference image is included in the game.
+
+## East Side Square south of Opera House Plaza
+
+The [city’s newer park photograph](https://www.cantonillinois.org/wp-content/uploads/Gazebo-1.jpg) shows the lower portions of 35, 29, 25 and 21. A [second city view](https://www.cantonillinois.org/wp-content/uploads/Gazebo-and-Painted-Electrical-Box-1.jpg) shows the row continuing down to the Randolph. The [city panorama](https://www.cantonillinois.org/wp-content/uploads/Jones-Park-Header.jpg) and an [independent oblique photograph](https://imagescdn.homes.com/i2/zODnIDl1YwY3O01PfKbf6kF9utIz4Wg885xP0Ucy-V8/117/canton-il-5.jpg?p=1) show an earlier version of the roofline. I used the newer black canopy and white sign band in place of the older red canopy.
+
+| Address and outline | Matched features | Uncertainty |
+|---|---|---|
+| 35, ID 3537 | The former [Cardosi building](https://www.cantonillinois.org/wp-content/uploads/December-Chamber-Courier.pdf#page=8) has a projecting horizontal canopy, muted gray panel and three narrow upper windows. | No current occupant assigned. Some windows are hidden by tree branches in the newer view. |
+| 29 and 25, ID 3537 | Ribbed pale vertical metal, four pairs of short upstairs panes, shared dark awning and white fascia. The [CKCOMPUTERS](https://ckcomputers.net/) lettering is on a small burgundy panel. A separate white door on the right has a semicircular fanlight. | The computer display is interpretive. No business sign assigned to 25. |
+| 21, ID 3537 | The newer photo shows Saint Peter’s Church on the charcoal awning, with N Style Studio still on the brick upstairs. The [city church directory](https://www.cantonillinois.org/community/churches/) corroborates the address. Two pairs of white sash windows, a recessed central entrance and small-pane storefronts. | Both sets of letters reflect the ground photograph. The salon is not presented as a second active business. |
+| 17, ID 3537 | [The Breathing Tree](https://thebreathingtree.org/contact) has a white recessed wall with three tall narrow arched windows, a dark belt, round tree emblem and a recessed entry on the right. | The lettering and leaf shapes are interpretive. |
+| 15, ID 3537 | The red brick building has three pointed hoods and a white bracketed cornice. Glazed paired doors and a side entry. The [January 2022 Main Street issue](https://www.cantonillinois.org/wp-content/uploads/Canton-Main-Street-January-2022-Newsletter.pdf#page=2) supplies game-store colors. | The [Chamber Courier](https://www.cantonillinois.org/wp-content/uploads/January-2022-Chamber-Courier.pdf#page=3) and [Main Street newsletter](https://www.cantonillinois.org/wp-content/uploads/Canton-Main-Street-November-2022-Newsletter.pdf#page=3) document the archival name Kobolds & Kabinets. The die graphic is original. The [lease listing](https://realmo.com/listing/15-e-side-sq-canton-il-61520/20190908) leaves current tenancy uncertain. |
+| 1 and 3, ID 3537 | The Randolph Block has **eight** tall upper windows, with six pointed hoods flanking a central pair of roundels. Deep brown boxed cornice with ten recessed panels, raised curved 1883 crest and three finials. Twin burgundy awnings shelter the two sets of glass doors. | The eight-window count supersedes the initial six-window interpretation. The current tenant at 1 is confirmed on the [MTZ Fitness website](https://mtz.fitness/). Equipment behind the glazing draws on the [gym tour](https://mtz.fitness/virtual-tours/) and is not a surveyed floor plan. |
+
+The Randolph was built in 1883 and connected to its adjoining building during renovation. The property owner’s [archival photo](https://www.cfcproperties.com/wp-content/uploads/2008/11/111418_Purchased_Randolph_Bldg.jpg) and [restoration gallery](https://www.cfcproperties.com/gallery/the-randolph/) document the change. The archival image clearly shows both kinds of window hood, the cornice supports and the arched inscription.
+
+### Detail visible from the sidewalk
+
+The [property owner](https://www.cfcproperties.com/commercial/canton/randolph-building/) lists both 1 and 3 East Side Square. Each entrance now carries a different glass number. Their order follows the street numbering pattern, as do the door numbers at 25 and 35. The exact number plates and positions are estimates. The [Chamber’s August 2022 issue](https://www.cantonillinois.org/wp-content/uploads/August-2022-Chamber-Courier.pdf#page=5) identifies a former use of 25. The fascia remains blank pending a recent photograph of a tenant sign.
+
+The upper part of the Randolph has a deeper crest frame, a beaded rim, individually outlined window hoods and an arched inscription. The gym glazing separates the views of the free weights, machines and treadmills. The storefronts use recessed glazing, shaded doorway returns, window frames and details beneath the awnings. The simulated brick faces follow courses about 7.4 cm high. Reflections and merchandise are painted, with one image spanning the panes of each shop window. These storefront details add no new playable rooms.
+
+## Opera House Plaza
+
+The [City of Canton](https://www.cantonillinois.org/city-of-canton/opera-house-plaza/) identifies the red arch, lighting and covered stage at 45 East Side Square. The [city’s vision book](https://www.cantonillinois.org/wp-content/uploads/Canton-Opera-House-PRESENTATION_Final.pdf#page=8) shows round ornaments in the metal fence, masonry seats, an open trellis and a brick-colored pedestrian walk. Those are **design references**. The model uses the existing pier spacing, seat-wall extents and five overhead ribs. The arch trim, number of metal rings, pavement lengths and in-ground light locations are estimates. No new barriers extend into the walk.
+
+## East Side Square north of Opera House Plaza
+
+For ID 1613, an [independent view across the park](https://imagescdn.homes.com/i2/OENCQpzn-uijvGVuhiNr4JIY6Hi5aXf-hAzyZ2Lla2I/102/jones-park-canton-il.jpg?p=1) shows [Advanced Rehab and Sports Medicine](https://members.cantonillinois.org/list/member/advanced-rehab-sports-medicine-63) in the **southern** part facing the square at 61. The clinic has a cobalt canopy, high sign, five narrow rectangular windows, and large ground-floor panes. Its taller northern neighbor shows three pointed upper hoods and a tan lower infill. No tenant assigned to that portion.
+
+## East Elm Street
+
+The [municipal panorama](https://www.cantonillinois.org/wp-content/uploads/Jones-Park-Header.jpg) looks south through the gazebo. The roof edges and the relationship to Main Street distinguish the two sections of ID 3179. The pale eastern wall shows paired dark windows with red rectangular insets and a deep green canopy. Its neighbor at the Main Street corner has two groups of arched windows in red brick. The city’s [first walking history stop](https://www.cantonillinois.org/wp-content/uploads/Walking-History-1.pdf) documents the former bank and adjacent clothing store. [Another stop](https://www.cantonillinois.org/wp-content/uploads/Walking-History-4.pdf) documents the historic storefront at 10. The [Chamber](https://members.cantonillinois.org/list/member/odds-ends-resale-661) supplies the Odds & Ends Resale name. The individual entrance positions, exact number of paired windows behind the gazebo and current sign design are estimates.
+
+ID 6557 has the lowest visual confidence. The panorama shows part of a lower wall with a broad green shade. The [Thrivent office directory](https://connect.thrivent.com/christopher-piper) confirms 24 East Elm. The red sign, panel divisions and arrangement of doors and windows are estimates.
+
+## Verification
+
+The four outline replacements and the plaza additions use the existing street-wall and joinery batches and the same eleven sign and house-number slots. Both high- and low-detail meshes were constructed with the game’s Babylon build and checked for finite positions, normals and colors, valid UVs and indices, and compatibility with the block format’s 16-bit index limit. The earlier elevation proof predates these refinements. The geometry test does not measure frame rate on a visitor’s device.

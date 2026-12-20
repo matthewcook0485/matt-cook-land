@@ -1,0 +1,50 @@
+[
+  {
+    "id": "D-locust-3",
+    "label": "Jimmy John’s · 58 W Locust St",
+    "street": "W Locust St",
+    "edge": 2,
+    "source": "https://locations.jimmyjohns.com/il/canton/sandwiches-4034.html",
+    "photo": false,
+    "note": "The address is on the south frontage between Market Court and Avenue A. The 2025 image shows an east patio and short white roof, also located by the 2022 scan. Storefront, wall finish and awnings are estimates.",
+    "boundsMetres": [
+      -139.227,
+      174.356,
+      -122.666,
+      184.692
+    ],
+    "heightMetres": 5.173
+  },
+  {
+    "id": "D-locust-4",
+    "label": "Dunkin’ and Baskin-Robbins · 59 W Locust St",
+    "street": "W Locust St",
+    "edge": 0,
+    "source": "https://www.dunkindonuts.com/locations/us/il/canton/59-w-locust-st/store-356396/",
+    "photo": true,
+    "note": "The co-branded shop behind Arby’s has a white shell, warm entry tower, blue return and paved loop. The driver window, rear service and panel scale are inferred.",
+    "boundsMetres": [
+      -118.764,
+      241.639,
+      -107.422,
+      260.534
+    ],
+    "heightMetres": 4.753
+  },
+  {
+    "id": "D-locust-6",
+    "label": "Arby’s · 260 N Main St",
+    "street": "N Main St",
+    "edge": 1,
+    "source": "https://www.arbys.com/locations/us/il/canton/260-n-main-st/store-9084/",
+    "photo": true,
+    "note": "The project engineer shows the east white projection, charcoal corners, red canopies, return window, paired rooftop boxes and Spruce drive. The west service wall and exact elevation are estimates.",
+    "boundsMetres": [
+      -85.671,
+      313.072,
+      -52.936,
+      323.758
+    ],
+    "heightMetres": 4.357
+  }
+]

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Canton field map · Matt Cook Land</title>
+<style>
+:root{color-scheme:dark;--yellow:#ffda7d;--border:#2c4654;--fg:#f4f8fc;--bg:#10212a;--mint:#52e4c2;--gray:#a2b6c6}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--fg);background:var(--bg);height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
+h1,h2,p{margin:0}h1{font-size:1.1rem;letter-spacing:-.025em}h2{font-size:clamp(1.1rem,2.5vw,1.45rem);letter-spacing:-.035em;line-height:1.23}
+small,footer{color:var(--gray);font-size:.78rem}p{color:#bfd1da;font-size:.93rem;margin:8px 0 12px}
+header,nav,.row,.tools,.options,.links,footer{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+header{justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--border);background:#0c1a23}
+header span{border-left:1px solid var(--border);margin-left:8px;padding-left:14px;font-weight:440;color:var(--gray)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 358px;min-height:0}
+button,a,input,select,textarea{font:inherit;line-height:1.3;touch-action:manipulation}
+a{color:var(--yellow);text-decoration:none;font-weight:650}a:hover{text-decoration:underline}
+button,a.cta,input,select,textarea{border:1px solid #406071;border-radius:11px;min-height:40px;background:#152e3d;color:var(--fg);padding:9px 13px}
+button,a.cta{font-size:.86rem;cursor:pointer;font-weight:630}a.cta{display:inline-flex;align-items:center;justify-content:center}
+button:hover,a.cta:hover{border-color:var(--yellow);text-decoration:none}
+a.primary,button.primary,button[aria-pressed=true]{color:#14242d;border-color:var(--yellow);background:var(--yellow)}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+article{position:relative;min-width:0;isolation:isolate;overflow:hidden;background:#09161e}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;position:absolute;inset:0}
+.tools,.options,#measure{position:absolute;z-index:1;filter:drop-shadow(0 2px 8px #00172077)}
+.tools{top:14px;left:14px;gap:5px}.tools button{border-radius:22px;color:white;background:#0a1924ed}
+.options{right:14px;top:14px;flex-direction:column;gap:4px}.options button{font-size:20px;min-width:42px;padding:5px;background:#0a1924ed}
+#measure{left:12px;bottom:12px;background:#0c1b25e8;border-radius:10px;padding:5px 10px;font-size:12px}
+#measure i{border:solid var(--fg);border-width:0 1px 1px;height:6px;display:inline-block;margin-right:7px;vertical-align:3px}
+aside{border-left:1px solid var(--border);overflow:auto;overscroll-behavior:contain;padding:18px}
+input,select,textarea{width:100%;font-size:16px;background:#0b1d27;min-width:0}
+input::placeholder,textarea::placeholder{color:#9eb4bf}
+.row{flex-wrap:nowrap;gap:6px}.row>input{flex:1}
+#filter{margin:8px 0}
+#stats{font-size:12px;color:#c1d4da;letter-spacing:.01em}
+.legend{display:flex;flex-wrap:wrap;gap:11px;font-size:12px;color:#ccdae1;margin:10px 0}
+.legend span::before{content:"";display:inline-block;vertical-align:1px;width:9px;height:9px;border-radius:2px;background:var(--dot);margin-right:5px}
+#selection,details,footer{border-top:1px solid var(--border);padding:15px 0 0;margin-top:15px}
+#kind{display:block;font-size:.73rem;letter-spacing:.09em;font-weight:700;text-transform:uppercase;margin-bottom:6px}
+#step{justify-content:space-between;margin:13px 0 0}
+#ids{font-size:.78rem;color:#c1d4da}
+#meta{margin-top:6px;color:#a8c3d1}
+.links{gap:6px}.links a:not(.cta){font-size:.85rem;margin:6px 7px 3px 0}
+details summary{cursor:pointer;font-size:.9rem;font-weight:640}
+textarea{resize:vertical;min-height:80px;margin:10px 0 5px}
+footer a,footer small{font-size:.74rem}footer{padding-bottom:20px}
+[hidden]{display:none!important}
+@media(max-width:790px){header{padding:8px 12px}header span{display:none}nav{font-size:.82rem}h1{font-size:1rem}main{grid-template-columns:1fr;grid-template-rows:minmax(190px,49%) minmax(0,51%)}aside{border:0;border-top:1px solid var(--border);padding:12px 15px max(18px,env(safe-area-inset-bottom))}.tools{top:8px;left:8px}.tools button{font-size:.78rem;padding:8px 11px;min-height:37px}.options{top:8px;right:8px}.legend{margin:6px 0}#selection{margin-top:9px;padding-top:12px}#measure{bottom:8px;left:8px}}
+@media(max-height:510px) and (orientation:landscape){main{grid-template-columns:1fr 283px;grid-template-rows:1fr}aside{border-left:1px solid var(--border)}}
+#alignment{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:min(66%,355px);z-index:3;background:#0c1b25f0;padding:7px 15px 4px;border-radius:13px;box-shadow:0 5px 16px #0005}
+#alignment span{display:flex;justify-content:space-between;font-weight:600;letter-spacing:.04em;font-size:12px}
+#split{height:24px;min-height:24px;display:block;cursor:ew-resize;padding:0;margin:0;accent-color:#ffda7d}
+#compareFit{position:absolute;right:14px;bottom:14px;z-index:3;border-radius:22px;background:#091e27eb;color:white}
+#compareFit[aria-pressed=true]{background:#ffda7d;color:#152831}
+#roadInfo{display:block;color:#b5ccda;font-size:.9rem;margin-bottom:12px}
+@media(max-width:790px){#compareFit{bottom:8px;right:8px;min-height:37px;font-size:.8rem}#alignment{left:9px;transform:none;bottom:8px;width:calc(100% - 137px)}article:has(#compareFit[aria-pressed=true]) #measure{bottom:71px}}
+@media(max-width:375px){.tools button{padding-inline:7px}.tools{gap:3px}}
+#limits{display:grid;grid-template-columns:42% minmax(0,1fr);gap:6px}
+#limits select{min-width:0;padding-right:4px;text-overflow:ellipsis;font-size:.85rem}
+</style>
+</head>
+<body>
+<header><h1>Canton field map <span>Matt Cook Land</span></h1><nav><a href="survey.html">Register</a> · <a href="./">Play Canton ↗</a></nav></header>
+<main>
+<article>
+<canvas id="world" tabindex="0" aria-label="Building evidence in Canton. Click a building or use Previous and Next. Arrow keys pan the map."></canvas>
+<div class="tools"><button id="town">City</button><button id="mile">One mile</button><button id="park">Square</button><button id="air" aria-pressed="false">Aerial</button></div>
+<div class="options"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button></div>
+<div id="measure"></div>
+<div id="alignment" hidden><span>2025 aerial <b>Game map</b></span><input id="split" type="range" min="0" max="100" value="50" aria-label="Compare aerial photo and game geometry"></div>
+<button id="compareFit" aria-pressed="false">Compare</button>
+</article>
+<aside>
+<form id="find" class="row"><input id="q" type="search" aria-label="Street, building number or address" placeholder="Street, address or #ID"><button class="primary">Find</button></form>
+<div id="limits"><select id="scope" aria-label="Study area"><option value="">Whole game</option><option value="city">Canton limits</option><option value="outer">Surroundings</option></select>
+<select id="filter" aria-label="Show buildings by evidence"><option value="">All viewing stops</option><option value="2">Exterior photo</option><option value="1">Location reference only</option><option value="0">Needs exterior research</option><option value="3">Recovered roofs</option><option value="5">Two street angles</option><option value="6">Obstructed views</option><option value="4">My field notes</option></select></div>
+<div id="stats" aria-live="polite">Indexing frontage views…</div>
+<div class="legend"><span style="--dot:var(--mint)">Photo</span><span style="--dot:var(--yellow)">Location</span><span style="--dot:#93a5b8">Unverified</span></div>
+<div id="step" class="row"><button id="previous">‹ Previous</button><span id="ids"></span><button id="next">Next ›</button></div>
+<section id="selection" aria-live="polite">
+<small id="kind">Jones Park</small><h2 id="title">Choose a building</h2>
+<small id="meta"></small><p id="detail">Tap a footprint to see its evidence and open the corresponding view in the game. Use the street name to follow a block in order.</p>
+<span id="roadInfo"></span><div class="links" id="links"></div>
+</section>
+<details id="notes" hidden><summary>My field note</summary><textarea id="memo" aria-label="Correction for this building" placeholder="Describe the detail to fix or add a source link."></textarea><div class="row"><button id="save">Save note</button><button id="download">Export notes</button></div><p id="status"></p></details>
+<footer>USDA NAIP 2025 · USGS 3DEP · U.S. Census<br>© Microsoft · © OpenStreetMap contributors<a href="SOURCES.md">Sources</a><a href="compare.html">Street comparisons</a><small>The dotted teal line marks the Census city limits. Drag Compare across the aerial to check road edges and footprints. Distances are game metres. The gold circle is one mile from Jones Park. A photograph supports visible details only. The map includes outbuildings and estimated outlines.</small></footer>
+</aside></main>
+<script type="module" src="field.js"></script>
+</body></html>

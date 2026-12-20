@@ -9,7 +9,7 @@ const read = f => JSON.parse(file(f))
 const buildings=read('buildings.json')
 const byId=new Map(buildings.map(b=>[b.id,b]))
 const report=read('buildings-coverage.json')
-const {roads}=read('land.json')
+const {roads,water}=read('land.json')
 const {hull}=read('habitat.json')
 const rooms=read('rooms.json')
 // Isolate building clearances from water, parked cars and the glass boundary.
@@ -51,6 +51,58 @@ test('Redcrest retains its mapped footprint and carries dedicated drawing eviden
   assert.equal(study.facade,'drawing')
   assert.ok(!study.gaps.includes('facade'))
   assert.ok(study.gaps.includes('materials'))
+})
+
+test('Canton High School keeps its mapped outline and separate northeast extension',()=>{
+  const b=byId.get(1614)
+  assert.equal(b.status,'location')
+  assert.equal(b.origin[0],'023111111-16036')
+  assert.equal(b.origin[4],5.51)
+  assert.equal(b.p.length,31)
+  assert.equal(b.h,7.4)
+  assert.deepEqual(b.parts[0],b.p)
+  const added=b.parts[1]
+  assert.deepEqual(added.slice(0,5),b.p.slice(23,28).reverse())
+  const area=added.reduce((total,[x,y],i)=>{
+    const [u,v]=added[(i+1)%added.length]
+    return total+(x*v-y*u)/2
+  },0)
+  assert.ok(Math.abs(area-b.roofStudy.infill.areaM2)<.01)
+  assert.equal(b.roofStudy.infill.coreBuildingNodes,0)
+  for(const [x,y] of [[74,1388],[67,1375]]){
+    assert.equal(contains(b.p,x,y),false)
+    assert.ok(contains(added,x,y))
+    assert.equal(world.clear(x,y),false)
+  }
+  assert.equal(world.clear(40,1372),false)
+  assert.ok(world.clear(74,1416)&&world.clear(30,1320))
+  const study=report.blocks.flatMap(g=>g.features).find(f=>f.id===1614)
+  assert.equal(study.facade,'location')
+  assert.equal(study.entrance,'unverified')
+  assert.equal(study.roof,'partial-grid')
+  assert.ok(['facade','entrance','roof'].every(k=>study.gaps.includes(k)))
+  assert.equal(read('replacements.json').active.find(r=>r.outline===1614).source,'school')
+})
+
+test('drive the center and both edges of N Main and N 1st Ave near the school',()=>{
+  const obstacles=['life-obstacles','landmarks','square'].flatMap(k=>read(k+'.json').obstacles)
+  const local=new World({roads,water,buildings:[...buildings,...read('additions.json')],obstacles,hull})
+  const ids=new Set(['15553952-0-0','15553977-0-0','15569934-0-0','15569935-0-0'])
+  let count=0
+  for(const {a:[x,y],b:[u,v],yaw,road} of local.all){
+    if(!ids.has(road.id))continue
+    const n=Math.ceil(Math.hypot(x-u,y-v)*2)
+    for(let k=0;k<=n;k++){
+      const X=x+(u-x)*k/n,Y=y+(v-y)*k/n
+      if(Y<1240||Y>1460)continue
+      for(const side of [-1,0,1]){
+        const d=side*(road.w-1.25)
+        assert.ok(local.driveClear(X+Math.cos(yaw)*d,Y-Math.sin(yaw)*d,yaw),road.id)
+        count++
+      }
+    }
+  }
+  assert.ok(count>1800)
 })
 
 test('block report covers both municipal components and all outline IDs without duplicates',()=>{

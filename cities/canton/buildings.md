@@ -25,6 +25,14 @@ Material colors and facade positions are estimates. Interior links exist at nine
 
 [Redcrest at 345 W Elm St](redcrest.md) has a dedicated Blender scene for outline 1946. Its south-facing edge is index 9. The [Library of Congress item il0896](https://www.loc.gov/pictures/item/il0896/) identifies survey HABS IL-1209. The measured drawings (2000) support the historic elevation. The modeled 13.08 m height, material colors and registration to local terrain remain interpretations. The Microsoft source ID 023111111-19467, its 4.76 m estimate and the original collision polygon remain in the primary register. To reproduce the scoped migration from the earlier district, use `--external 1946` in the patch tool. The current district already excludes the generic building.
 
+## Canton High School
+
+[The school](school.md) uses a dedicated scene for **1614**. The [district reference](https://www.cantonusd.org/contact-information.html) supports the location. Openings, wall finishes and the ground-level entrance remain inferred. Memorial Stadium belongs to the [public grounds layer](landmarks.md).
+
+The original 31 vertices of Microsoft feature 023111111-16036 remain in `p` and the first collision polygon. The original height estimate of 5.51 m remains in `origin`. The [2022 USGS 3DEP grid](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/flight-surface.md) gives 4,553 positive building nodes among 4,798 inside that polygon, with a median of 7.4 m and a maximum of 12.2 m. The median supplies `h`. The `roofStudy` record lists separate sampled heights around the campus.
+
+The second collision polygon follows a roughly 909 m² roof-like area northeast of the school in [2025 NAIP](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/NAIP.md) tile 65. Only 46 of 405 earlier grid nodes show positive building heights there, with none among the 160 strictly inside the central test area. The modeled enclosure and 4.4 m height are estimates. The report marks the roof as partially supported and retains the evidence gap. To reproduce the migration from a district that still includes the generic school, run the patch tool with `--external 1614` after activating the dedicated scene.
+
 ## Corrections from the aerial review
 
 [The supplement](adjudication.md) links the 98 older exclusions to the original source IDs. The [additional roof checks](spot-checks.md) cover the 222 v16 additions. Two decisions change the active model.
@@ -72,7 +80,7 @@ The [normalized ledger](buildings.json) contains all ordinary authoring inputs. 
 
 [buildings.py](../../author/buildings.py) writes one editable mesh per ordinary record. Its geometry includes source-guided ridges and hips, irregular roof intersections, shutter and porch variants, station lamps and ticket projection, towers, arches, fuel islands and other modeled detail. The more complex sites use dedicated geometry and can supersede a fitted outline or roof. Regional palettes, secondary elevations, roof seams, opening sizes, fixtures and materials include artistic estimates. Some details present in the original observations remain unmodeled. A fit in the evidence report describes the available evidence independently of whether the final artist used that exact fit.
 
-The normal build uses saved Blender libraries. To regenerate all ordinary buildings from recipes, use the command below. This replaces the 37 existing building district scenes. It will overwrite manual edits to those scenes. The ten central square footprints, stadium stand and Redcrest live in other layers.
+The normal build uses saved Blender libraries. To regenerate all ordinary buildings from recipes, use the command below. This replaces the 37 existing building district scenes. It will overwrite manual edits to those scenes. The ten central square footprints, stadium stand, Redcrest and Canton High School live in other layers.
 
 ```sh
 blender -b -t 2 --factory-startup --python-exit-code 1 -P author/main.py -- author cities/canton buildings

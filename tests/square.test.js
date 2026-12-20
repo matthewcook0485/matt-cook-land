@@ -77,3 +77,17 @@ test('the hotel drive-through stays open between the columns', () => {
   assert.equal(world.clear(-55.22+4.31,170.29),false)
   assert.equal(world.clear(-55.22-4.31,179.36),false)
 })
+
+test('storefront evidence keeps the three shared outlines and uncertain addresses separate', () => {
+  const data = read('square-evidence')
+  const bays = data.rows.flatMap(g => g.bays)
+  assert.deepEqual(data.rows.map(g=>g.outline).sort((a,b)=>a-b), [1979,2678,3537])
+  assert.equal(bays.length, 20)
+  assert.equal(bays.reduce((n,b)=>n+b.doorM.length,0),21)
+  assert.deepEqual(bays.find(b=>b.label==='52 E Elm').doorM,[34.44])
+  assert.equal(data.rows.flatMap(g=>g.unassigned).length,7)
+  for (const b of bays) {
+    assert.ok(b.date && b.rights.length && b.assessment)
+    for (const id of b.refs || []) assert.ok(data.references[id])
+  }
+})

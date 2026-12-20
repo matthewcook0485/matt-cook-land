@@ -80,6 +80,13 @@ try {
     await page.locator('#toast').waitFor({state:'hidden'})
     await capture('redcrest')
     console.log('Loaded one detailed building 1946 in -3_0')
+    await page.locator('#open').click()
+    await page.getByRole('button', { name: 'Canton High School', exact: true }).click()
+    await page.locator('#scene[data-tile="0_6"]').waitFor({ timeout: 45000 })
+    await page.locator('#toast').waitFor({ state: 'hidden' })
+    assert.equal(await page.locator('#location').innerText(), 'Canton High School')
+    await capture('school')
+    console.log('Visited Canton High School in 0_6')
   }
   if (mobile) {
     await page.locator('#audio').tap()

@@ -6,7 +6,7 @@
 4. Package .openai/hosting.json and the dist tree from the verified Sites source commit in the deployment tar. Check the SHA-256 of every path against release.json. Save a version, deploy to the existing project, wait for a terminal state and confirm the URL, saved version and public audience. When a change appears between checks, reconcile before publishing.
 5. For rollback, the previous release remains in Sites version history. To restore source through GitHub, make a new commit reverting the relevant change. Do not force-push or discard later work. Rebuild and verify the corresponding distribution before publishing a restored revision.
 
-The Sites project ID is appgprj_6b26c5bf17d08191b65e6747a66bc5c4. The previous deployment is version 16, with Sites source d6cd2eb78205449c9a657dc9dc80ffb65558edcb and GitHub baseline d2145707429c3a996506f121613af8501ac2f875.
+The Sites project ID is appgprj_6b26c5bf17d08191b65e6747a66bc5c4. The original rollback deployment is version 16, with Sites source d6cd2eb78205449c9a657dc9dc80ffb65558edcb and GitHub baseline d2145707429c3a996506f121613af8501ac2f875.
 
 ## Verifying the static build
 
@@ -17,3 +17,9 @@ python3 tools/site_archive.py --site ../site --tar ../deployment.tar
 ```
 
 The verifier compares every source Git blob and mode, checks both distributions and reopens the static archive to verify each member. It has no credentials and performs no publishing. Use the Sites plugin to save and deploy the corresponding verified source revision.
+
+## Blender releases
+
+Version 17 used GitHub cb1ad2a and Sites cb763a5. Version 18 used GitHub 25d383d and Sites 51c4a15 and added the embedded tab icon and the live browser test. Neither release contains the later school scene. When verifying a new release, wait for public assets to match the checksums before starting the replay. An edge location can briefly serve the prior index during a change.
+
+The Sites source remote accepted the initial transition in two fast-forward pushes because its per-request limit was 64 MiB. The intermediate commit added only the saved Blender scenes to the previous source tree. The deployment archive was saved and published only at the full verified commit. No split is needed for normal incremental releases.

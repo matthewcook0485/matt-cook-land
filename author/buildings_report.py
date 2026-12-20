@@ -106,13 +106,15 @@ def report():
         front = ('photo-layout' if f else 'photo-cues') if photo else b['status']
         entry = 'linked' if use else ('photo-layout' if photo and 'd' in f.get('front',[]) else 'unverified')
         roof = ['estimated','envelope','flat-fit','ridge-fit','hip-fit'][b.get('fit',[0]*4)[3]]
+        if i==1614:
+            roof='partial-grid'
         material = 'photo-colors' if photo and f else 'roof-sample' if b.get('tone') else 'estimated'
         street = group['streetscape']
         values = [front,entry,roof,material,street]
         # Only available support is counted. An inferred front still needs a
         # photograph even when the property has an address or listing.
         gaps = [k for k,ok in zip(FIELDS,[photo or drawing,entry!='unverified',
-                roof not in ('estimated','envelope'),material=='photo-colors',
+                roof not in ('estimated','envelope','partial-grid'),material=='photo-colors',
                 street=='aerial-section']) if not ok]
         for k,v in zip(FIELDS,values):
             evidence[k][v]+=1
@@ -125,6 +127,9 @@ def report():
             item.update(reference=b['source'],captureDate=None,rights='reference-only')
         if drawing:
             item.update(captureDate='2000',study='HABS IL-1209, item il0896',detail='redcrest.md')
+        if i==1614:
+            item.update(study='2022 USGS 3DEP and 2025 USDA NAIP, tile 65',detail='school.md',
+                        roofGap='Northeast enclosure and height inferred from the later roof and neighboring elevations.')
         if use:
             item.update(room=use,doors=len(doors))
         group['features'].append(item)

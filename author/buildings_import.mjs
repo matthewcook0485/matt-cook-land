@@ -142,6 +142,21 @@ for(let id=0;id<input.length;id++){
   if(note)row.note=note
   if(alias)row.alias=alias
  }
+ if(id===1614) {
+   // Keep the 31-vertex Microsoft outline intact. The extra 2025 roof meets
+   // the east edge of the north wing and rejoins the ring on edge 27.
+   const infill=[...p.slice(23,28).reverse(),[96.4,1404.8],[76.9,1412.5],[72.9,1404.1],[67.31709484,1404.1]]
+   row.parts=[p,infill]
+   row.h=7.4
+   row.roofStudy={
+     tile:65,gridYear:2022,aerialYear:2025,buildingNodes:4553,interiorNodes:4798,
+     medianM:7.4,maximumM:12.2,
+     zoneMediansM:{northwest:7.4,southwest:11,southLink:7.8,north:3.8,central:9.4,
+       east:4.4,eastExtension:5.2,southeastSouthToNorth:[9.6,8.4,7.4],eastStrip:4.2},
+     infill:{areaM2:909.42,buildingNodes:46,interiorNodes:405,coreBuildingNodes:0,coreNodes:160,inferredHeightM:4.4}
+   }
+   row.note='Canton High School. The 2022 USGS 3DEP grid supports several roof heights. The added northeast area follows 2025 USDA NAIP imagery. Its perimeter, height and enclosure are inferred. Street elevations, materials and entrance placement remain estimates. See school.md.'
+ }
  if(id===1946) Object.assign(row,{
    h:13.08,status:'drawing',name:'Redcrest · 345 W Elm St',front:9,
    source:'https://www.loc.gov/pictures/item/il0896/',

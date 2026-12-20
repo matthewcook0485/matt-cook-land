@@ -53,6 +53,15 @@
       "description": "345 W Elm Street. South elevation based on HABS measured drawings. Exterior only."
     },
     {
+      "name": "Canton High School",
+      "pose": [
+        25.4,
+        1322.7,
+        0.42
+      ],
+      "description": "1001 N Main St. Wing shapes follow aerial and height studies. The school entrances and finishes are inferred."
+    },
+    {
       "name": "Lake Breeze Drive",
       "pose": [
         4698.073,
@@ -80,6 +89,13 @@
       "y": -1.9,
       "w": 31,
       "d": 87
+    },
+    {
+      "name": "Canton High School",
+      "x": 39,
+      "y": 1362,
+      "w": 172,
+      "d": 144
     }
   ],
   "checkTiles": [

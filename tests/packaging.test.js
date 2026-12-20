@@ -61,7 +61,13 @@ test(
       )
       assert.equal(instances, 132587)
       const { active, reserved } = JSON.parse(readFileSync('cities/canton/replacements.json'))
-      assert.equal(city.details.length, active.length)
+      assert.equal(city.details.length, active.filter(a => a.format !== 'mcl').length)
+      for (const a of active) {
+        const tile = city.chunks[city.outlines[a.outline]]
+        assert.ok(tile)
+        if (a.format === 'mcl') assert.ok(tile.scenes.includes(a.source))
+        else assert.ok(city.details.some(d => d.id === String(a.outline) && d.source === a.source))
+      }
       assert.equal(city.details.filter(a => a.id === '1946').length, 1)
       for (const r of reserved) if (r.outline) {
         assert.ok(city.outlines[r.outline])
@@ -89,4 +95,20 @@ test('Every map location is clear in the shipped package without a mesh loader',
     assert.deepEqual([p.x, p.y], s.pose.slice(0, 2))
     assert.ok(pkg.chunks[[p.x, p.y].map((v) => Math.floor(v / pkg.tile + 0.5)).join('_')], s.name)
   }
+})
+
+test('school entry is reachable between the persistent canopy piers', { skip: !built }, () => {
+  const pkg = JSON.parse(gunzipSync(read('city.mcl')))
+  if (pkg.id !== 'canton') return
+  const world = new World(pkg, new Int16Array(read('land.bin').buffer))
+  const school = JSON.parse(readFileSync('cities/canton/replacements.json')).active.find(a => a.outline === 1614)
+  assert.equal(school.obstacles.length, 4)
+  for (const ring of school.obstacles) {
+    const [x,y] = ring.reduce(([a,b],[x,y]) => [a + x / 4, b + y / 4], [0,0])
+    assert.equal(world.clear(x,y,.3), false)
+  }
+  const [x,y] = pkg.spawns.find(a => a.name === 'Canton High School').pose
+  for(let n=0;n<=50;n++) assert.ok(world.clear(x+(32.59-x)*n/50, y+(1338.47-y)*n/50, .3))
+  assert.equal(world.clear(33.2,1341,.3), false)
+  assert.equal(pkg.outlines[1614], '0_6')
 })

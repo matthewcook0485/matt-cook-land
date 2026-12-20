@@ -77,7 +77,8 @@ const world = {
     name,
     front,
   })),
-  obstacles: [square, life, landmarks, read('yards', {}), read('access', {})].flatMap(
+  obstacles: [square, life, landmarks, read('yards', {}), read('access', {}),
+    ...(read('replacements', {}).active || [])].flatMap(
     (s) => s.obstacles || [],
   ),
   decks: square.decks || [],
@@ -95,10 +96,18 @@ if (!proof) {
     throw Error('Incomplete Blender export')
   const replacements = read('replacements', {active: []})
   const detailIDs = new Set((index.details || []).map(d => d.id))
-  if (detailIDs.size !== replacements.active.length ||
-      replacements.active.some(a => !index.details?.some(d => d.id === String(a.outline) &&
-        a.source === d.source && index.chunks[d.tile])) ||
-      replacements.reserved?.some(a => detailIDs.has(String(a.outline)))) {
+  const activeIDs = new Set(replacements.active.map(a => String(a.outline)))
+  const assetPresent = (a) => {
+    const id = String(a.outline), tile = index.outlines[id]
+    if (!index.chunks[tile]) return false
+    if (a.format === 'mcl')
+      return !detailIDs.has(id) && index.chunks[tile].scenes.includes(a.source)
+    return index.details?.some(d => d.id === id && d.tile === tile && d.source === a.source)
+  }
+  if (activeIDs.size !== replacements.active.length ||
+      detailIDs.size !== replacements.active.filter(a => a.format !== 'mcl').length ||
+      replacements.active.some(a => !assetPresent(a)) ||
+      replacements.reserved?.some(a => activeIDs.has(String(a.outline)))) {
     throw Error('Review active and reserved replacements before release')
   }
   for (const [k, e] of Object.entries(index.chunks))

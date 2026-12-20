@@ -16,15 +16,100 @@
         2022,
         2025
       ]
-    }
-  ],
-  "reserved": [
+    },
     {
       "outline": 1614,
       "address": "1001 N Main St",
       "name": "Canton High School",
-      "exclude": "Memorial Stadium"
-    },
+      "exclude": "Memorial Stadium",
+      "source": "school",
+      "format": "mcl",
+      "credit": "Sebastian (window, canopy and entrance modules adapted to the surveyed site)",
+      "evidence": "school.md",
+      "rights": "Contributor original modules, public NAIP and 3DEP studies, Microsoft footprint under ODbL. Reference images excluded.",
+      "confidence": "Mapped campus envelope with inferred 2025 northeast extension, height zones and inferred openings. Supplied whole-building placement rejected.",
+      "dates": [
+        2019,
+        2022,
+        2025
+      ],
+      "obstacles": [
+        [
+          [
+            25.2615,
+            1339.0354
+          ],
+          [
+            25.6373,
+            1338.9309
+          ],
+          [
+            25.7418,
+            1339.3066
+          ],
+          [
+            25.3661,
+            1339.4111
+          ]
+        ],
+        [
+          [
+            38.7784,
+            1335.2758
+          ],
+          [
+            39.1542,
+            1335.1713
+          ],
+          [
+            39.2587,
+            1335.547
+          ],
+          [
+            38.8829,
+            1335.6515
+          ]
+        ],
+        [
+          [
+            -27.6246,
+            1386.348
+          ],
+          [
+            -27.4957,
+            1385.9799
+          ],
+          [
+            -27.1276,
+            1386.1088
+          ],
+          [
+            -27.2565,
+            1386.4769
+          ]
+        ],
+        [
+          [
+            -22.988,
+            1373.1063
+          ],
+          [
+            -22.8591,
+            1372.7382
+          ],
+          [
+            -22.491,
+            1372.8671
+          ],
+          [
+            -22.6199,
+            1373.2352
+          ]
+        ]
+      ]
+    }
+  ],
+  "reserved": [
     {
       "outline": 2948,
       "address": "210 W Walnut St",

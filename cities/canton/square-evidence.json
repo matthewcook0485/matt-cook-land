@@ -1,0 +1,87 @@
+{
+  "source": "Sebastian, Canton storefronts Batch 01, 2026-12-20, compared with the v16 studies in square.md and the saved Blender model",
+  "sourceSHA256": "c5a0b835343b5468e438098ad234a023754a57ec5499829a374cd2717bd167cd",
+  "scope": "Records are numbered from 1 after the header. Batch confidence applies to the stated evidence only. Dates describe the sources. Current occupancy, exact bay boundaries and physical door locations have not been field verified.",
+  "rights": {
+    "web": "Reference only. Linked images and publications remain with their publishers.",
+    "address": "Address leads only. County associations are reported by Batch 01. No parcel records, private links or photographs are included.",
+    "overhead": "USDA NAIP 2025 and USGS 3DEP 2022, public domain. Roof evidence only.",
+    "outline": "Microsoft and OpenStreetMap contributors, ODbL 1.0. See square.md."
+  },
+  "stationing": "Model metres along the named edge. Door centers and front names describe the Blender scene. A model name does not verify an address. Use Front or Door, the outline number, a space, a vertical bar, a space and the label to select an object.",
+  "references": {
+    "cup": "https://www.cantonillinois.org/wp-content/uploads/August-2022-Chamber-Courier.pdf#page=4",
+    "cupAddress": "https://www.cupofcanton.com/",
+    "time": "https://members.cantonillinois.org/list/member/official-time-out-131",
+    "timePhoto": "https://www.cantonillinois.org/wp-content/uploads/January-2022-Chamber-Courier.pdf#page=5",
+    "jeweler": "https://fullerjewelrystore.com/",
+    "partnership": "https://www.cantonillinois.org/spoon-river-partnership/",
+    "shops": "https://www.cantonillinois.org/wp-content/uploads/Canton-Main-Street-January-2022-Newsletter.pdf",
+    "theater": "https://www.cantonillinois.org/wp-content/uploads/Majestic-Theatre-1.jpg",
+    "theaterHistory": "https://cinematreasures.org/theaters/4305",
+    "boutique": "https://members.cantonillinois.org/list/member/di-s-boutique-158",
+    "emporium": "https://www.cantonillinois.org/wp-content/uploads/Newsletter-122020.pdf#page=1",
+    "guide": "https://www.cantonillinois.org/wp-content/uploads/2024-Unique-Dining-and-Shopping-Guide.pdf#page=2",
+    "park": "https://www.cantonillinois.org/wp-content/uploads/Gazebo-1.jpg",
+    "park2": "https://www.cantonillinois.org/wp-content/uploads/Gazebo-and-Painted-Electrical-Box-1.jpg",
+    "computers": "https://ckcomputers.net/",
+    "former25": "https://www.cantonillinois.org/wp-content/uploads/August-2022-Chamber-Courier.pdf#page=5",
+    "church": "https://www.cantonillinois.org/community/churches/",
+    "tree": "https://thebreathingtree.org/contact",
+    "gameStore": "https://www.cantonillinois.org/wp-content/uploads/January-2022-Chamber-Courier.pdf#page=3",
+    "randolph": "https://www.cfcproperties.com/gallery/the-randolph/",
+    "fitness": "https://mtz.fitness/"
+  },
+  "rows": [
+    {
+      "outline": 2678,
+      "edge": "North face from east to west",
+      "bays": [
+        {"label":"E Elm east end","doorM":[3.12],"address":null,"record":1,"batchConfidence":"medium","date":"2022 and 2025","rights":["overhead"],"assessment":"The 12.4 m roof break supports the mass. Batch 01 proposes 68 here. This unlettered front has no confirmed address."},
+        {"label":"68 E Elm","doorM":[18.15],"address":"68 E Elm St","record":1,"batchConfidence":"medium","date":"2022-01 photograph, undated listing","rights":["web"],"refs":["time","timePhoto"],"assessment":"Official Time Out is listed at 68. The modeled sign and canopy occupy stations 12.4–21.2. The actual frontage and entrance orientation are unresolved."},
+        {"label":"E Elm center","doorM":[26.44],"address":null,"record":3,"batchConfidence":"low","date":"2026-12-20 address archive","rights":["address"],"assessment":"The 21.2–31.5 m span is inferred. No separate address or tenant has been confirmed."},
+        {"label":"52 E Elm","doorM":[34.44],"address":"52 E Elm St","record":5,"batchConfidence":"high","date":"2022-08 photograph, undated shop listing","rights":["web"],"refs":["cup","cupAddress"],"assessment":"The entrance on the left, dark awning and large drink are photo-informed. Station 34.44 is a modeled alignment. The banner may have been temporary."},
+        {"label":"E Elm west end","doorM":[48.9],"address":"44 E Elm St","record":6,"batchConfidence":"low-medium","date":"2026-12-20 address archive","rights":["address"],"assessment":"Candidate only. No current tenant, door spacing or facade photo established."}
+      ],
+      "unassigned": [
+        {"address":"56 E Elm St","record":4,"batchConfidence":"low","date":"2026-12-20 address archive","rights":["address"],"assessment":"The suggested 12.4–21.2 m span already carries the game's Time Out sign. No independent front identified."},
+        {"address":"60 E Elm St","record":3,"batchConfidence":"low","date":"2026-12-20 address archive","rights":["address"],"assessment":"A possible association with the unlettered center is unverified."},
+        {"address":"64 E Elm St","record":2,"batchConfidence":"low","date":"2026-12-20 address archive","rights":["address"],"assessment":"The number of distinct fronts shared by 56, 60 and 64 is unknown."}
+      ]
+    },
+    {
+      "outline": 1979,
+      "edge": "East face from south to north",
+      "bays": [
+        {"label":"46 N Main","doorM":[4.153],"address":"46 N Main St","record":8,"batchConfidence":"high","date":"2022-01 newsletter and undated storefront image","rights":["web"],"refs":["jeweler","shops"],"assessment":"Fuller's green frontage and centered door have visual support. The width and displays are inferred."},
+        {"label":"48 N Main","doorM":[9.748],"address":"48 N Main St","record":9,"batchConfidence":"medium-high","date":"2022 as reported in Batch 01","rights":["web"],"refs":["partnership"],"assessment":"Partnership and Chamber lettering draws on a banner. The model uses three upper openings where the prior study described two."},
+        {"label":"54 N Main","doorM":[20.161],"address":"54 N Main St","record":10,"batchConfidence":"medium-high","date":"2022-01","rights":["web"],"refs":["shops"],"assessment":"Georgia Rae's opening photos support a dark sign and round mark. The reconstruction shows that earlier identity."},
+        {"label":"62 N Main","doorM":[37.8],"address":"62 N Main St","record":11,"batchConfidence":"high","date":"Undated municipal photo","rights":["web"],"refs":["theater"],"assessment":"The Majestic marquee and right-hand glass entrance have photographic support. The 15.95 m span and upper window rhythm are estimates."},
+        {"label":"70 N Main","doorM":[45.919],"address":"70 N Main St","record":13,"batchConfidence":"medium-low","date":"Undated directory entry","rights":["web"],"refs":["boutique"],"assessment":"Di's Boutique is a location lead. Placement within the row, burgundy awning and trim are inferred."},
+        {"label":"74 N Main","doorM":[54.295],"address":"74 N Main St","record":14,"batchConfidence":"medium","date":"2020-12","rights":["web"],"refs":["emporium"],"assessment":"The historical Emporium sign spans two businesses. Allocation of the display windows is inferred."},
+        {"label":"82 N Main","doorM":[66.083],"address":"82 N Main St","record":15,"batchConfidence":"low","date":"2024 guide","rights":["web"],"refs":["guide"],"assessment":"The guide supports Camino Real on the block. The canopy, entrance and colors are illustrative."}
+      ],
+      "unassigned": [
+        {"address":"42 N Main St","record":7,"batchConfidence":"low","date":"2026-12-20 address archive","rights":["address"],"assessment":"No separate bay south of 46 is established."},
+        {"address":"42 W Chestnut St","record":7,"batchConfidence":"low","date":"2026-12-20 address archive","rights":["address"],"assessment":"No separately documented frontage. The mapped street lies north of the roof."},
+        {"address":"46 W Chestnut St","record":7,"batchConfidence":"low","date":"2026-12-20 address archive","rights":["address"],"assessment":"No separately documented frontage. This lead is distinct from 46 N Main."},
+        {"address":"64 N Main St","record":12,"batchConfidence":"medium","date":"1984 conversion reported in theater history, 2026-12-20 address archive","rights":["address","web"],"refs":["theaterHistory"],"assessment":"The history suggests the theater absorbed an adjoining shop. A separate current storefront is unverified."}
+      ]
+    },
+    {
+      "outline": 3537,
+      "edge": "West face from north to south",
+      "bays": [
+        {"label":"35 E Side Sq","doorM":[3.401],"address":"35 East Side Square","record":16,"batchConfidence":"medium-high","date":"Post-2022 per Batch 01, exact capture unknown","rights":["web"],"refs":["park"],"assessment":"Gray panel, horizontal canopy and three narrow upper windows. No present tenant assigned."},
+        {"label":"29 E Side Sq","doorM":[10.41],"address":"29 East Side Square","record":17,"batchConfidence":"medium-high","date":"Undated park view and business page","rights":["web"],"refs":["park2","computers"],"assessment":"The computer shop and burgundy panel have support. The division with 25 and the displays remain estimates."},
+        {"label":"25 E Side Sq","doorM":[20.64],"address":"25 East Side Square","record":18,"batchConfidence":"medium","date":"2022-08 former use and undated park view","rights":["web"],"refs":["park","former25"],"assessment":"The shared canopy and pale ribs have support. No current sign is established. The rebuild has one entrance at 25, fewer than the earlier study suggests."},
+        {"label":"21 E Side Sq","doorM":[25.061],"address":"21 East Side Square","record":19,"batchConfidence":"high","date":"Undated park view and city directory","rights":["web"],"refs":["park","church"],"assessment":"The church awning and older N Style Studio wall lettering represent different periods. They do not establish two active tenants."},
+        {"label":"17 E Side Sq","doorM":[33.333],"address":"17 East Side Square","record":20,"batchConfidence":"high","date":"Undated park view and contact page","rights":["web"],"refs":["tree","park2"],"assessment":"The arched windows and right-hand entrance have support. The tree emblem is original art."},
+        {"label":"15 E Side Sq","doorM":[38,40.952],"address":"15 East Side Square","record":21,"batchConfidence":"medium","date":"2022-01","rights":["web"],"refs":["shops","gameStore"],"assessment":"Kobolds & Kabinets is an archival name. Current tenancy and exact door positions remain uncertain."},
+        {"label":"3 E Side Sq","doorM":[45.683],"address":"3 East Side Square","record":22,"batchConfidence":"high","date":"1883 crest and undated restoration views","rights":["web"],"refs":["randolph"],"assessment":"High confidence applies to the shared Randolph architecture. Both awnings in the model bear MTZ lettering. A separate fitness tenancy at 3 is unconfirmed."},
+        {"label":"1 E Side Sq","doorM":[53.649],"address":"1 East Side Square","record":22,"batchConfidence":"high","date":"1883 crest, undated restoration views and gym site","rights":["web"],"refs":["randolph","fitness"],"assessment":"The owner gallery supports eight upper windows and the crest. MTZ Fitness is documented at 1. The display and division with 3 are inferred."}
+      ],
+      "unassigned": []
+    }
+  ]
+}

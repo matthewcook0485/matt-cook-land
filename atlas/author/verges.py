@@ -220,13 +220,16 @@ def cable(t,a,b,height,off,sag):
         assert min(r[2]-ground(*r[:2]) for r in (p,q))>4.6
 
 
-def curb(t,a,b,n0,n1,top0,top1,shade):
+def curb(t,a,b,n0,n1,top0,top1,shade,detail=False):
     # Chamfer catches the grazing sun, darker aggregate at the vertical face.
     def profile(o,n,h):
+        lip=[(-.461,.033),(-.399,.034),(-.154,.035),(-.078,.037)] if detail else [(-.285,.033),(-.074,.037)]
+        shape=lip+[(-.012,.039),(.012,max(.041,h-.031)),(.043,h),(.218,h),(.219,-.011)]
         return [(o[0]+n[0]*w,o[1]+n[1]*w,ground(o[0]+n[0]*w,o[1]+n[1]*w)+height)
-                for w,height in [(-.285,.033),(-.012,.039),(.012,h-.031),(.043,h),(.218,h),(.219,-.011)]]
+                for w,height in shape]
     first,last=profile(a,n0,top0),profile(b,n1,top1)
-    colors=('concrete:908777','concrete:847866','concrete:c3b9a5',shade,'concrete:847f73')
+    lip=['asphalt:48423b','concrete:a89c87','concrete:978974'] if detail else ['concrete:908777']
+    colors=lip+['concrete:655948','concrete:847866','concrete:c3b9a5',shade,'concrete:847f73']
     for i,c in enumerate(colors):
         pts=[first[i],last[i],last[i+1],first[i+1]]
         if (b[0]-a[0])*n0[1]-(b[1]-a[1])*n0[0]<0:
@@ -235,16 +238,232 @@ def curb(t,a,b,n0,n1,top0,top1,shade):
     counts['curbPieces']+=1
 
 
-def inlet(t,line,u,sign):
+def inlet(t,line,u,sign,detail=False):
     def plane(v,w,d,z,color):
         drape(t,[line.point(u+x,sign*(v+y)) for x,y in ((-w,-d),(w,-d),(w,d),(-w,d))],z,color)
-    plane(-.3,.564,.267,.044,'concrete:746954')
-    plane(-.3,.496,.241,.052,'metal:28282a')
+    # Iron grating and the dark slot behind the dropped gutter opening.
+    plane(-.344,.733,.326,.045,'concrete:736853')
+    plane(-.344,.654,.293,.052,'metal:4f4840')
+    plane(-.344,.585,.249,.059,'metal:212123')
     for j in range(-5,6):
-        drape(t,[line.point(u+j*.085+x,sign*y) for x,y in ((-.017,-.528),(.017,-.528),(.017,-.07),(-.017,-.07))],
-              .064,'metal:777363')
-    plane(-.3,.477,.015,.071,'metal:635a52')
+        drape(t,[line.point(u+j*.103+x,sign*y) for x,y in ((-.019,-.599),(.019,-.599),(.019,-.087),(-.019,-.087))],
+              .067,'metal:857865')
+    plane(-.343,.597,.022,.074,'metal:5d5750')
+    if detail:
+        plane(-.052,.584,.038,.081,'metal:34312c')
+        for v in (-.611,.611):
+            for w in (-.124,-.554):
+                anchor=line.point(u+v,sign*w)
+                t.at(*anchor).cyl(*anchor,ground(*anchor)+.063,.021,.023,'metal:ad9e80',6)
+        def throat(hw,d,base,h,col):
+            q=[line.point(u+x,sign*d) for x in (-hw,hw)]
+            bottom=[(*p,ground(*p)+base) for p in q]
+            top=[(*p,ground(*p)+h) for p in q]
+            face=[*bottom,*top[::-1]]
+            t.at(*q[0]).face(face if sign>0 else face[::-1],col)
+        throat(.618,-.018,.045,.137,'metal:514938')
+        throat(.554,-.024,.057,.121,'metal:232320')
+        throat(.619,-.027,.121,.139,'metal:85785f')
+        plane(.082,.628,.107,.158,'metal:605745')
+        for side in (-1,1):
+            x,y=line.point(u+side*.98,sign*(-.233))
+            instance('Street drift '+str((side+1)//2),x,y,ground(x,y)+.082,
+                     .545,1.58,1,atan2(line.dy,line.dx))
+            counts['drifts']+=1
     counts['inlets']+=1
+
+
+# Eastings and widths in the saved local frame. "existing" entries use the
+# drive ends in land.json or a saved walkway tongue in access.blend. The six
+# additional residential driveways are artistic inferences within open gaps.
+CHESTNUT = {
+    1:[(-506,3.24,'poured'),(-497.05,1.16,'path'),(-486.8,3.02,'twin'),
+       (-455.3,2.96,'bitumen'),(-448,1.21,'path'),(-437.1,3.7,'existing')],
+    -1:[(-499.9,3.21,'bitumen'),(-473.6,1.12,'path'),(-465.1,3.73,'poured'),
+        (-454.05,1.48,'existing'),(-447.5,3.12,'poured'),(-439.3,1.19,'path'),
+        (-394.4,6.2,'existing')]
+}
+
+
+def chestnut(t,r,sign):
+    """Splayed mouths, cut-down lips and visible reveals at the detached walks."""
+    from library_street import LIMITS
+    from land import _side
+    walk=r['walk'][(sign+1)//2]/10
+    near,back=walk-.73,walk+.73
+    rng=Random(535+sign)
+    path=_trim(r['p'],6.5,6.5)
+    edge=_shift(path,sign*r['w'])
+    lower,upper=-525.6,LIMITS[0] if sign>0 else -303.6
+
+    def xy(x,d):
+        # Drape each easting at the local offset of the mitered sidewalk.
+        trace=_shift(path,sign*(r['w']+d))
+        for (a,b),(c,e) in zip(trace,trace[1:]):
+            if a<=x<=c:
+                return (x,b+(e-b)*(x-a)/(c-a))
+        raise ValueError((x,d))
+
+    def mark(a,b,u,v,z,c):
+        drape(t,[xy(a,u),xy(b,u),xy(b,v),xy(a,v)],z,c)
+
+    def ground_edge(a,b,depth):
+        _side(t,[xy(a,depth),xy(b,depth)],.047,.002,'concrete:766c5a')
+
+    # Work around the actual public library tie rather than reserving every
+    # metre of its road graph link. The separate library scene owns x >= -384
+    # on the north side through -306.1, including its fitted drive spacing.
+    ramps=[]
+    for x,width,kind in CHESTNUT[sign]:
+        half=width/2
+        flare=1.27 if width>=2.5 else .47
+        ramps.append((x-half-flare,x+half+flare))
+        counts['ChestnutCuts']+=1
+        asphalt=kind=='bitumen'
+        base='asphalt:656362' if asphalt else rng.choice(
+            ['concrete:c4bbae','concrete:bcb3a1','concrete:b4aea2','concrete:beb6ab'])
+        weather='asphalt:5b5b59' if asphalt else 'concrete:a8a190'
+        edge_mat='asphalt:4b4946' if asphalt else 'concrete:8f8676'
+        if kind!='existing':
+            # Continue new apron across the grass only. Keep the saved walk
+            # continuous, including its original 56 mm level at both reveals.
+            mark(x-half,x+half,.1,near,.047,base)
+            if width>2.5:
+                counts['inferredDrives']+=1
+                # Vary the independent paving panels and lawn drive finishes.
+                stop=back+rng.uniform(11.3,13.2)
+                if kind=='twin':
+                    mark(x-half,x+half,back,back+1.4,.047,base)
+                    for k in (-1,1):
+                        mark(x+k*.862-.361,x+k*.862+.361,back+1.4,stop,.047,base)
+                        for y in (4.8,8.7):
+                            mark(x+k*.862-.361,x+k*.862+.361,back+y,back+y+.033,.054,edge_mat)
+                else:
+                    for a,b in ((.12,near),(back,stop)):
+                        if a==back:
+                            mark(x-half,x+half,a,b,.047,base)
+                        # A partly worn-in pair of tire paths.
+                        for k in (-1,1):
+                            lane=x+k*.874
+                            mark(lane-.118,lane+.133,a+.132,b-.112,.051,weather)
+                        if not asphalt:
+                            mark(x-.014,x+.014,a,b,.056,edge_mat)
+                            joints=max(2,round((b-a)/3.05))
+                            for j in range(1,joints):
+                                y=a+(b-a)*j/joints
+                                mark(x-half,x+half,y,y+.034,.058,edge_mat)
+                    ground_edge(x-half,x+half,stop)
+                    for k in (-1,1):
+                        _side(t,[xy(x+k*half,back),xy(x+k*half,stop)],.047,.002,edge_mat)
+            else:
+                for j in (1,2):
+                    mark(x-half,x+half,near*j/3,near*j/3+.026,.056,edge_mat)
+        else:
+            # The land layer has unflared paving at 23 mm. Connect the saved
+            # strip without covering the sidewalk or its existing approach.
+            mark(x-half,x+half,.06,.72,.049,'concrete:b2a997')
+            # Blend slight differences between the saved orthophoto bearing
+            # and the direction of the street normal underneath the cheek.
+            for k in (-1,1):
+                side=x+k*half
+                mark(side-.128,side+.128,.41,1.97,.042,'concrete:b3aa98')
+        for k in (-1,1):
+            # Curved approach cheek and narrow, darker tooling along its rim.
+            stations=[(.105,1),(.31,.7),(.66,.39),(1.04,.18),(1.58,.04),(1.99,0)]
+            points=[xy(x+k*(half+f*flare),d) for d,f in stations]
+            _side(t,points,.047,.001,edge_mat)
+            for (a,f),(b,g) in zip(stations,stations[1:]):
+                side=x+k*half
+                a1,b1=side+k*f*flare,side+k*g*flare
+                cheek=[xy(side,a),xy(a1,a),xy(b1,b)]
+                if g:
+                    cheek.append(xy(side,b))
+                drape(t,cheek,.047,base)
+                drape(t,[xy(a1,a),xy(a1-k*.057,a),xy(b1-k*.057,b),xy(b1,b)],.053,edge_mat)
+        mark(x-half-flare*.92,x+half+flare*.92,.216,.254,.059,edge_mat)
+
+    drains=[-516,-481.7,-444.28,-401] if sign>0 else [-520.2,-486.5,-434,-383.1,-339]
+    points={lower,upper}
+    points.update(x for x,y in edge if lower<x<upper)
+    for a,b in ramps:
+        points.update([a-.91,a,b,b+.91])
+    for d in drains:
+        points.update([d-.81,d+.81])
+    ordered=sorted(points)
+    assert min(ordered)==lower and max(ordered)==upper
+
+    def height(x):
+        f=min([max(a-x,x-b,0)/.91 for a,b in ramps]+[1])
+        if sign==1:
+            f=min(f,(upper-x)/1.01)
+        return .068+.083*f
+
+    for a,b in zip(ordered,ordered[1:]):
+        n=max(1,ceil((b-a)/3.38))
+        for i in range(n):
+            x=a+(b-a)*i/n
+            y=a+(b-a)*(i+1)/n
+            if y-x<.012:
+                continue
+            u=(x+y)*.5
+            normal=(0,sign)
+            one,two=height(x),height(y)
+            shade=rng.choice(SHADES)
+            curb(t,xy(x,0),xy(y,0),normal,normal,one,two,shade,detail=True)
+            counts['metres']+=y-x
+            # Scored cap, thin seal at the asphalt and a warmer soil line.
+            if y-x>.34:
+                mid=min(x+.033,y)
+                pts=[(*xy(v,d),ground(*xy(v,d))+height(v)+.003)
+                     for v,d in ((x,.043),(mid,.043),(mid,.216),(x,.216))]
+                t.at(*pts[0][:2]).face(pts if sign>0 else pts[::-1],'concrete:766655')
+                mark(x,mid,-.387,-.015,.045,'concrete:6e6355')
+            if min(one,two)<.14 or y-x<.93:
+                continue
+            mark(x,y,.219,.34,.01,'grass:636329')
+            # Dark-to-light contact and rain stains fluctuate between panels.
+            if rng.random()<.76:
+                start=rng.uniform(.06,.34)
+                depth=rng.uniform(.128,.255)
+                drape(t,[xy(x+start,-.066),xy(u,-depth),xy(y-.15,-.082),
+                         xy(y-.14,-.01),xy(x+start,-.01)],.044,'concrete:857862')
+            if any(abs(u-d)<.95 for d in drains):
+                continue
+            angle=atan2(xy(y,0)[1]-xy(x,0)[1],y-x)
+            for j in range(2):
+                pos=x+(y-x)*rng.uniform(.11,.86)
+                px,py=xy(pos,rng.uniform(.41,.93))
+                instance('Street meadow',px,py,ground(px,py)+.009,rng.uniform(.58,1.71),
+                         1,rng.uniform(.49,.85),angle)
+                counts['tufts']+=1
+            if rng.random()<.82:
+                px,py=xy(u,-rng.uniform(.185,.414))
+                instance('Street drift '+str(rng.randrange(2)),px,py,ground(px,py)+.053,
+                         rng.uniform(.68,1.37),1,1,angle)
+                counts['drifts']+=1
+    for d in drains:
+        assert height(d)>.148
+        inlet(t,Strip(xy(d-1,0),xy(d+1,0)),1,sign,detail=True)
+        counts['ChestnutInlets']+=1
+    # Match the detached walk's otherwise absent front/rear reveals north
+    # of this block, stopping exactly at the saved library street boundary.
+    if sign>0:
+        for depth in (near,back):
+            q=_shift(path,sign*(r['w']+depth))
+            trace=[xy(lower,depth),*(p for p in q if lower<p[0]<upper),xy(upper,depth)]
+            _side(t,trace,.056,0,'concrete:847f72')
+    # Stagger sidewalk slabs between opposite verges. Concentrate darker
+    # repair seams near crossings and break up the occasional older panel.
+    spacing=1.84 if sign>0 else 1.76
+    for i in range(1,round((upper-lower)/spacing)):
+        x=lower+spacing*i
+        joints='concrete:817761' if i%5==0 else 'concrete:97907e'
+        mark(x,x+.028,near+.01,back-.01,.062,joints)
+        if i%9==2:
+            points=[(x+.03,near+.41),(x+.22,near+.64),(x+.53,near+.74),
+                    (x+.46,near+.91),(x+.88,back-.34),(x+.94,back)]
+            for (a,b),(c,d) in zip(points,points[1:]):
+                drape(t,[xy(a,b),xy(c,d),xy(c+.017,d),xy(a+.017,b)],.061,'concrete:88836f')
 
 
 def corners(roads,t,paved):
@@ -307,12 +526,15 @@ def approaches(roads,paved):
         rng=Random('gutter '+key)
         urban=min(hypot(*p) for p in r['p'])<235
         for sign,walk in zip((-1,1),r['walk']):
+            if key==LIBRARY_SIDE[0]:
+                chestnut(t,r,sign)
+                continue
             if not eligible(r,sign):
                 continue
             edge=_shift(r['p'],sign*r['w'])
             limit=[caps.get((key,sign,k),8.7) for k in (0,1)]
             p=_trim(edge,*limit)
-            spacing=rng.uniform(10,31)
+            spacing=rng.uniform(6,21)
             for a,b in zip(p,p[1:]):
                 if dist(a,b)<.17:
                     continue
@@ -328,10 +550,26 @@ def approaches(roads,paved):
                     return any(paved.hit(*line.point(u,sign*v)) for v in
                                ((.12,.65) if walk else (.16,width+.27)))
                 valid=[not blocked((i+.5)*step) for i in range(n)]
+                spacing-=length*.48
                 i=0
                 while i<n:
                     if not valid[i]:
-                        i+=1
+                        start=i
+                        while i<n and not valid[i]:
+                            i+=1
+                        # Bridge narrow detached driveway and walk openings
+                        # at a lowered grade. Never cross wide custom paving.
+                        if walk>16 and start and i<n and (i-start)*step<=8.25:
+                            a0,b0=start*step,i*step
+                            height=.12 if urban else .073
+                            pieces=ceil((b0-a0)/3.2)
+                            for j in range(pieces):
+                                lo=a0+(b0-a0)*j/pieces
+                                hi=a0+(b0-a0)*(j+1)/pieces
+                                curb(t,line.point(lo),line.point(hi),normal,normal,
+                                     height,height,'concrete:aa9e89')
+                            counts['metres']+=b0-a0
+                            counts['lowered']+=1
                         continue
                     start=i
                     while i<n and valid[i]:
@@ -371,7 +609,7 @@ def approaches(roads,paved):
                                 instance('Street meadow',x,y,ground(x,y)+.014,rng.uniform(.85,1.7),
                                          1,rng.uniform(.59,1.02),angle)
                                 counts['tufts']+=1
-                    spacing-=right-left
+                    spacing-=(right-left)*.52
     t.finish()
 
 

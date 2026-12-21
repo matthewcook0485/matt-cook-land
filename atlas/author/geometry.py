@@ -19,7 +19,7 @@ FACE = np.dtype([("xyz", "<i4", (3, 3)), ("paint", "u1", (4,))])
 HEADER = struct.Struct("<4sIII")
 BATCH = struct.Struct("<II6f")
 # Widths divide a complete tile, including those west and south of the origin.
-LAYERS = (("far", 240), ("mid", 80), ("near", 30))
+LAYERS = (("far", 240), ("mid", 40), ("near", 15))
 QUAD = np.array([[0, 1, 2], [0, 2, 3]])
 CORNERS = np.array([1, 4, 16], dtype=np.int32)
 

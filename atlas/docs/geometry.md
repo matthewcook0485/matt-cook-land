@@ -42,7 +42,7 @@ For instancing, a mesh whose object property `model` is a name defines a shared 
 
 A 240 m tile has integral index `floor(coordinate / 240 + 0.5)` per horizontal axis. Tile bounds describe the nominal grid. Triangles belong to the cell of their centroid. Projecting parts and terrain seams can extend across the edge. Each batch has exact world-space bounds for culling. Millimetre rounding is shared by all cells. Zero-area triangles after rounding are counted and discarded.
 
-Tiers are **additive**. Far keeps terrain and water plus polygons of at least 8 m², or roofs of at least 2.5 m². Mid adds polygons of at least 0.155 m², including glazing down to 0.042 m². Near completes the mesh. Thresholds use the whole source polygon area to prevent diagonal cuts across long panels. Cells are grouped down to 80 m at middle range and 30 m up close. Cutouts get separate batches. Within a batch triangles descend by area. Coverage audits must sum far, mid and near, omit the canopy substitute and account separately for GLBs and placements.
+Tiers are **additive**. Far keeps terrain and water plus polygons of at least 8 m², or roofs of at least 2.5 m². Mid adds polygons of at least 0.155 m², including glazing down to 0.042 m². Near completes the mesh. Thresholds use the whole source polygon area to prevent diagonal cuts across long panels. Cells are grouped down to 40 m at middle range and 15 m up close. Cutouts get separate batches. Within a batch triangles descend by area. Coverage audits must sum far, mid and near, omit the canopy substitute and account separately for GLBs and placements.
 
 Files use a SHA-256 prefix as a name and a full digest and length in the manifest. A `.geo` file holds one gzip member. All numbers are little-endian.
 

@@ -90,6 +90,41 @@ study=$(mktemp -d)
 
 Preserve edited copies. After review, register the Blender file under `atlas/packs/canton/scenes/` and the associated report at `atlas/packs/canton/joinery.json`. Rendering uses the saved scene.
 
+## Foundation gardens and side elevations
+
+Start at **Chestnut utility lines** and look west. On the left, the brick bungalow on outline 2315 has a layered planting of roses, white flowers, yew and golden daisies. Farther along, the end wall of 6087 has dark shutters, a projecting belt course and warm eave blocks. The detached garage on 7884 gains wooden panel relief, iron fittings and a row of amber panes. The modeled ornament and flower palettes are original scenic choices. They do not verify a species, fence, wall finish or occupancy at a real address.
+
+The [dooryard scene](../packs/canton/scenes/dooryard.blend) uses five [planting studies](../author/dooryard_art.py). Each combines an opaque core with overlapping sprays, folded hosta leaves and, on flowering varieties, individually modeled heads. The ground pass clips mulch and low edging against the terrain. The [placement recipe](../author/dooryard.py) excludes saved driveway and walk surfaces, road envelopes, step footprints, shade trees and scene obstacles, with extra space for the six new driveway approaches on Chestnut. Uneven ground or a tight lot can rule out a bed.
+
+| Saved feature | Scope |
+| --- | ---: |
+| Yew, smoke bush, rose, snowball and daisy beds | 8,002 across 5,223 parent meshes |
+| Decorative stones below ankle height | 24,831 |
+| Post caps, iron straps and diagonal bracing | 674 existing fence runs |
+| Side window shutter pairs | 17,209 |
+| Side window weather hoods | 4,052 |
+| Garage enhancements | 2,166 |
+| Chestnut end walls with fitted trim | 82 |
+| Saw cuts on saved concrete approaches | 82,985 segments |
+
+Only the original screen runs carry fence collision. The new straps and finials remain on those screens. The soft foliage can be walked through. Decorative joint strips sit 4 mm above the saved concrete, follow its individual triangle slopes and add no raised slab. Their count refers to pieces after clipping. All 13 shared models occupy the near stream. Distance limits and graphics profiles affect which details are visible.
+
+The [record](../packs/canton/dooryard.json) lists 31,429 placements and 526,650 static triangles. The [asset check](../tests/check_dooryard.py) compares transformed garden bounds to the reservations, measures the wall anchors, checks duplicates and invokes the shipping geometry compiler. A separate line-of-sight check uses the west-facing 16:9 chase camera and intervening building outlines within 60 m. This estimates geometric visibility only. View clipping, foreground trees, lighting and other render details need review in the game.
+
+To rebuild a study from the saved exterior scenes and test both copies, run the following commands from the repository root.
+
+```sh
+study=$(mktemp -d)
+"$BLENDER" -b --factory-startup --disable-autoexec -t 1 --python-exit-code 1 \
+  -P atlas/author/dooryard.py -- --output "$study"
+"$BLENDER" -b --factory-startup --disable-autoexec -t 1 --python-exit-code 1 \
+  -P atlas/tests/check_dooryard.py -- "$study/dooryard.blend"
+"$BLENDER" -b --factory-startup --disable-autoexec -t 1 --python-exit-code 1 \
+  -P atlas/tests/check_dooryard.py
+```
+
+Before replacing a scene, compare manual edits in Blender. Register the reviewed scene under `atlas/packs/canton/scenes/` and save its JSON record under `atlas/packs/canton/`.
+
 ## Source limits
 
 The West Chestnut sidewalk reaches the current Parlin-Ingersoll Library, outline 3227. Its ledger lists a 6.9 m height and a location reference. The [landmark check](fidelity-results.md) found a median absolute roof-height error of 2.81 m over 38 positive laser samples. These street layers preserve that unresolved civic massing. They do not confirm the library facade or open the building. The historic library is a different outline.

@@ -7,6 +7,7 @@ const tuple = (v, n) => Array.isArray(v) && v.length === n && v.every(Number.isF
 export function descriptor(a) {
   requireThat(
     a &&
+      typeof a.file === 'string' &&
       /^[\w.-]+(?:\/[\w.-]+)*$/.test(a.file) &&
       !a.file.includes('..') &&
       /^[a-f0-9]{64}$/.test(a.sha256) &&
@@ -30,7 +31,8 @@ export function level(m, id) {
       m.extent[2] > 0 &&
       m.provenance?.length &&
       Number.isFinite(m.tile) &&
-      m.tile > 0 &&
+      m.tile === 240 &&
+      m.frame.axes === 'east,north,up' &&
       m.tiles &&
       m.tiles[cell(m, ...m.start)],
     'Invalid level or start',
@@ -55,6 +57,12 @@ export function level(m, id) {
       /^-?\d+_-?\d+$/.test(key) && tuple(t.bounds, 4) && (t.far || t.mid || t.near),
       'Bad cell ' + key,
     )
+    const [east, north] = key.split('_').map((n) => Number(n) * m.tile)
+    const bounds = [east - 120, north - 120, east + 120, north + 120]
+    requireThat(
+      t.bounds.every((v, j) => v === bounds[j]),
+      'Invalid cell registration ' + key,
+    )
     if (t.shadow) {
       descriptor(t.shadow)
       requireThat(
@@ -78,6 +86,21 @@ export function navigation(nav, heights, m) {
       nav.spawns?.every((s) => tuple(s.pose, 3)),
     'Invalid navigation or elevation grid',
   )
+  requireThat(
+    nav.start.every((v, i) => v === m.start[i]),
+    'Mismatched spawn',
+  )
+  for (const group of ['roads', 'buildings', 'spawns', 'sound']) {
+    requireThat(Array.isArray(nav[group]), 'Missing ' + group)
+    const ids = new Set()
+    for (const item of nav[group]) {
+      requireThat(
+        (typeof item?.id === 'string' || Number.isSafeInteger(item?.id)) && !ids.has(String(item.id)),
+        'Duplicate or unregistered ' + group,
+      )
+      ids.add(String(item.id))
+    }
+  }
   return nav
 }
 export function cell(m, x, y) {

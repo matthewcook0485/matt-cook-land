@@ -172,6 +172,7 @@ write('cdla.txt', read('docs/fidelity-cdla.txt'))
 write('BABYLON.txt', read(createRequire(import.meta.url).resolve('@babylonjs/core/license.md')))
 for (const name of ['game', 'worker']) {
   const bundle = await build({
+    absWorkingDir: process.cwd(),
     entryPoints: [name === 'game' ? 'main.js' : 'engine/worker.js'],
     target: 'es2022',
     format: 'esm',

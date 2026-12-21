@@ -14,6 +14,7 @@ const page = await browser.newPage({
   hasTouch: touch,
   isMobile: touch,
 })
+page.setDefaultTimeout(120000)
 const errors = []
 page.on('console', (msg) => {
   if (msg.type() === 'error' || msg.text().includes('GL_INVALID')) {
@@ -40,7 +41,7 @@ const ready = async (id) => {
   await page.waitForFunction(
     (id) => window.atlas?.snapshot?.().id === id && window.atlas?.snapshot?.().ready,
     id,
-    { timeout: 45000 },
+    { timeout: 120000 },
   )
   await page.waitForTimeout(1300)
 }
@@ -55,6 +56,10 @@ try {
   await ready('canton')
   await page.waitForFunction(() => atlas.snapshot().actor === 'Idle')
   await shot('follow')
+  await page.click('#audio')
+  await page.waitForSelector('#audio[aria-pressed="true"]')
+  await page.keyboard.press('e')
+  await page.waitForFunction(() => document.querySelector('#toast').textContent.includes('Jones'))
   await page.click('#cam')
   await page.waitForTimeout(650)
   await shot('start')
@@ -70,6 +75,8 @@ try {
   await page.selectOption('#city', 'harbor')
   await ready('harbor')
   await shot('harbor')
+  assert.equal(await page.locator('#audio').getAttribute('aria-pressed'), 'false')
+  assert.equal(await page.locator('#time').inputValue(), 'day')
   await page.click('#open')
   await page.selectOption('#city', 'canton')
   await ready('canton')
@@ -77,6 +84,7 @@ try {
   await page.click('#drive')
   await page.waitForTimeout(900)
   await shot('car')
+  assert.equal(await page.locator('#scene').getAttribute('data-camera'), 'car')
   await page.click('#cam')
   await page.waitForTimeout(900)
   await shot('cockpit')

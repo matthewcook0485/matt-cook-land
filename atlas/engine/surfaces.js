@@ -135,12 +135,9 @@ float shade(vec3 n){
   vec2 px=st/pitchSize-.5;
   vec2 a=(floor(px)+.5)*pitchSize,f=fract(px);
   float y=p.y+.045+.07*(1.-abs(n.y));
-  #ifdef FAST
-  return 1.-.88*sampleBlocker(st,y);
-  #else
   return 1.-.93*mix(mix(sampleBlocker(a,y),sampleBlocker(a+vec2(pitchSize,0.),y),f.x),
     mix(sampleBlocker(a+vec2(0.,pitchSize),y),sampleBlocker(a+pitchSize,y),f.x),f.y);
-  #endif
+
 }
 float mortar(float t,float w,float dw) {
   return (1.-smoothstep(w-dw,w+dw+.001,abs(fract(t+.5)-.5)))*(1.-smoothstep(.17,.53,dw));
@@ -163,7 +160,6 @@ void main(){
  vec3 spec=vec3(0.);
  float nl=max(dot(n,sun),0.);
  float light=shade(n);
- #ifndef FAST
  // Fine penumbra variation beneath cutout canopies.
  if(n.y>.61 && light<.84 && k>0 && k<=3){
   float canopy=step(.5,texture2D(depthField,(p.xz*vec2(1.,-1.)+p.y*vec2(.76,.32)/.59-offset)/480.).g);
@@ -172,7 +168,6 @@ void main(){
   float glint=smoothstep(.638,.778,brush.x*.57+brush.y*.23+branch*.35-.082);
   light+=canopy*glint*(1.-light)*.87;
  }
- #endif
  vec2 footprintUV=.5+(p.xz*vec2(1.,-1.)-fieldCenter)/128.;
  float distEdge=max(abs(footprintUV.x-.5),abs(footprintUV.y-.5));
  float occlusion=texture2D(contactMap,footprintUV).r*(1.-smoothstep(.4,.49,distEdge));
@@ -180,24 +175,6 @@ void main(){
  vec2 pavement=p.xz*vec2(.966,1.)+p.zx*vec2(.039,-.039);
  float grazing=pow(1.-nv,4.);
  float close=1.-smoothstep(23.,82.,d);
- #ifdef FAST
- if(k!=12 && k!=4) {
-   float variation=(weather.r-.5)*.18+(weather.g-.5)*.16-.13*weather.b;
-   if(k==1)base*=.53+texture2D(roadMap,pavement*.28).rgb*1.22;
-   if(k==2)base*=.49+texture2D(walkMap,pavement*.36).rgb*1.22;
-   if(k==3)base*=.14+texture2D(grassMap,pavement*.42).rgb*vec3(1.15,1.47,1.72);
-   if(k==5)base*=.62+texture2D(wallMap,station*.38).r*.91;
-   if(k==9)base*=.44+texture2D(barkMap,wall*.54).r*1.7;
-   vec3 fill=mix(vec3(.137,.104,.094),vec3(.31,.412,.563),.5+.5*n.y);
-   vec3 direct=mix(vec3(1.96,1.54,1.04),vec3(.79,.303,.159),dusk);
-   vec3 lit=base*sqrt(fill*(1.-dusk*.64)+direct*nl*light)*(1.+variation);
-   if(k==8)lit=mix(lit,vec3(.52,.68,.77),.26+.35*grazing);
-   if(k==11)lit+=vec3(.3,.19,.083);
-   float f=clamp(d/haze,0.,1.);
-   gl_FragColor=vec4(mix(lit*sqrt(ao),farBank(v,horizon(v)),f*(.35+.65*f)),1.);
-   return;
- }
- #endif
  if(k==12) {
    vec4 frond=texture2D(leaves,uv);
    #ifdef CUTOUT
@@ -215,12 +192,10 @@ void main(){
    vec4 chips=texture2D(grain,p.xz*.54);
    base*=.963+.21*texel.r+.23*texel.g+.15*speck+.25*(chips.g-.5)-.24*texel.b;
    base+=vec3(.026,.028,.031)*grazing;
-   #ifndef FAST
-   vec4 wash=texture2D(grain,p.xz*.037);
+     vec4 wash=texture2D(grain,p.xz*.037);
    base+=.052*(wash.r-.49)+.035*(wash.g-.5)-.028*wash.b;
    spec=mix(vec3(.014),vec3(.064),grazing)*pow(max(0.,dot(reflect(v,n),sun)),15.);
-   #endif
- }else if(k==2){
+   }else if(k==2){
    vec3 cement=texture2D(walkMap,pavement*.367).rgb;
    base*=.37+1.48*cement;
    base*=1.+texel.r*.135+texel.g*.15+speck*.11-.123*texel.b;
@@ -233,7 +208,7 @@ void main(){
    vec2 bladeN=texture2D(grassN,pavement*.45).rg-.5;
    nl=max(.0,dot(sun,normalize(n+vec3(bladeN.x,.06,bladeN.y)*.96)));
    base*=(.15+blades*vec3(1.17,1.44,1.87))*(.96+texel.r*.48+texel.g*.17+speck*.16);
-   base*=vec3(.93,.945,.86);
+   base*=vec3(.835,.822,.795);
    base+=vec3(.044,.024,-.028)*(texture2D(grain,p.xz*.022).r-.38);
  }else if(k==4){
    vec2 a=p.xz*vec2(.046,.175)+clock*vec2(.0063,-.019);
@@ -276,19 +251,16 @@ void main(){
      float seal=smoothstep(.005,.034,min(h.x,h.y));
      base*=.58+.42*seal;
      base+=vec3(.104,.113,.114)*smoothstep(.75,1.,uv.y);
-     #ifndef FAST
-     float shutters=.036*sin(uv.y*112.)*(1.-smoothstep(.015,.066,fwidth(uv.y)));
+         float shutters=.036*sin(uv.y*112.)*(1.-smoothstep(.015,.066,fwidth(uv.y)));
      base+=shutters;
-     #endif
-   }
+       }
    spec=vec3(.84,.8,.74)*pow(max(0.,dot(r,sun)),190.);
    if(dusk>.05)spec+=vec3(.69,.288,.056)*dusk*step(.65,hash(floor(wall/vec2(3.,3.))))*.34;
  }else if(k==11) {
    spec=vec3(1.,.675,.286)*(.32+dusk*.71);
  }else {
    base*=1.+.135*texel.r+.076*texel.g+.072*speck;
-   #ifndef FAST
-   if(k==5){
+     if(k==5){
      vec2 stone=station*.4;
      vec3 brick=texture2D(wallMap,stone).rgb;
      vec2 slope=texture2D(wallN,stone).rg-.5;
@@ -317,8 +289,7 @@ void main(){
      nl=max(.0,dot(sun,normalize(n+tangent*slope.x+vec3(0.,slope.y,0.))));
      base*=.28+timber*vec3(2.47,3.1,3.93);
    }
-   #endif
-   if(k==10)spec+=vec3(.24,.211,.175)*pow(max(.0,dot(reflect(v,n),sun)),65.);
+     if(k==10)spec+=vec3(.24,.211,.175)*pow(max(.0,dot(reflect(v,n),sun)),65.);
  }
  vec3 hemi=mix(vec3(.15,.114,.096),vec3(.325,.42,.606),.5+.5*n.y);
  vec3 key=mix(vec3(1.96,1.54,1.04),vec3(.79,.303,.159),dusk);

@@ -68,7 +68,10 @@ export class Stream {
       const tries = (this.fail.get(job.key)?.tries ?? 0) + 1
       this.fail.set(job.key, { tries, until: performance.now() + Math.min(10000, tries * 850) })
       if (tries >= 3) this.report('Cannot load ' + job.key + '. ' + error, this.tile === job.tile)
-    } else this.pending.push({ ...job, data })
+    } else {
+      this.fail.delete(job.key)
+      this.pending.push({ ...job, data })
+    }
     this.pump()
   }
   pump() {
@@ -98,6 +101,7 @@ export class Stream {
       this.stamp = stamp
       this.order = plan(this.pack, p, reach, shell)
       this.keep = new Set(this.order.map((j) => j.key))
+      for (const key of this.fail.keys()) if (!this.keep.has(key)) this.fail.delete(key)
       for (const [seq, j] of this.jobs)
         if (!this.keep.has(j.key)) {
           this.jobs.delete(seq)

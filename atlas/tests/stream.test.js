@@ -101,3 +101,28 @@ test('Skyline cache keys include the level and view distance', () => {
   assert(view.update(world, point, 415))
   assert.throws(() => view.prepare({ data: { ...world.data, horizon: 'bad' } }))
 })
+
+test('A failed request backs off, reports after three attempts and clears on success', () => {
+  const reports = []
+  const stream = Object.create(Stream.prototype)
+  const job = { tile: '0_0', part: 'far', key: '0_0/far' }
+  Object.assign(stream, {
+    tile: '0_0',
+    jobs: new Map(),
+    fail: new Map(),
+    pending: [],
+    order: [],
+    report: (...args) => reports.push(args),
+  })
+  for (let seq = 1; seq <= 3; seq++) {
+    stream.jobs.set(seq, job)
+    stream.receive({ seq, error: 'Length mismatch' })
+    assert(stream.fail.get(job.key).until > performance.now())
+  }
+  assert.equal(reports.length, 1)
+  assert.equal(reports[0][1], true)
+  stream.jobs.set(4, job)
+  stream.receive({ seq: 4, data: {} })
+  assert(!stream.fail.has(job.key))
+  assert.equal(stream.pending.length, 1)
+})

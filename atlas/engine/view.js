@@ -12,6 +12,7 @@ import { Color3 } from '@babylonjs/core/Maths/math.color.js'
 import { HemisphericLight } from '@babylonjs/core/Lights/hemisphericLight.js'
 import { DirectionalLight } from '@babylonjs/core/Lights/directionalLight.js'
 import { vertex, fragment, skyVertex, skyFragment, domeFragment } from './surfaces.js'
+import { motion } from './motion.js'
 import { surfaceData } from '../../src/surface.js'
 import { Horizon } from './horizon.js'
 import { ContactField } from './contact.js'
@@ -44,7 +45,7 @@ const makeMaterial = (scene, name, fast = false, sky = false, cutout = false) =>
     scene,
     {
       vertexSource: sky ? skyVertex : vertex,
-      fragmentSource: sky ? skyFragment : fragment,
+      fragmentSource: sky ? skyFragment : fast ? motion : fragment,
     },
     {
       attributes: sky ? ['position'] : ['position', 'paint'],
@@ -64,7 +65,9 @@ const makeMaterial = (scene, name, fast = false, sky = false, cutout = false) =>
       ],
       samplers: sky
         ? ['grain', 'clouds', 'shoreMap']
-        : ['grain', 'leaves', 'depthField', 'contactMap', 'shoreMap', ...maps],
+        : fast
+          ? ['grain', 'leaves', 'depthField']
+          : ['grain', 'leaves', 'depthField', 'contactMap', 'shoreMap', ...maps],
       defines: [...(fast ? ['FAST'] : []), ...(cutout ? ['CUTOUT'] : [])],
     },
   )
@@ -170,8 +173,8 @@ export class View {
     this.habitat.setTexture('shoreMap', shore)
     shore.wrapU = Texture.WRAP_ADDRESSMODE
     shore.wrapV = Texture.CLAMP_ADDRESSMODE
-    for (const m of [this.full, this.quick, this.air, this.foliage]) m.setTexture('shoreMap', shore)
-    for (const m of [this.full, this.quick, this.foliage]) m.setTexture('contactMap', this.contact.texture)
+    for (const m of [this.full, this.air]) m.setTexture('shoreMap', shore)
+    this.full.setTexture('contactMap', this.contact.texture)
     for (const key of maps) {
       const t = new Texture(
         pack.surfaces[key].file,
@@ -184,7 +187,7 @@ export class View {
       )
       t.wrapU = t.wrapV = Texture.WRAP_ADDRESSMODE
       t.anisotropicFilteringLevel = this.software ? 1 : 4
-      for (const m of [this.full, this.quick, this.foliage]) m.setTexture(key, t)
+      this.full.setTexture(key, t)
       if (key === 'clouds') for (const m of [this.air, this.habitat]) m.setTexture(key, t)
     }
     this.uploads = 0
@@ -325,13 +328,25 @@ export class View {
     this.pose = pose
     const moving = now - this.moved < 420
     if (moving) this.load = Math.max(0, Math.min(20, this.load + (dt > 0.041 ? 2 : -0.7)))
-    const fast = moving && (this.software || profile === 'eco' || (profile === 'auto' && this.load > 11))
+    const fast =
+      (!this.opened || moving) &&
+      (this.software || profile === 'eco' || (profile === 'auto' && this.load > 11))
     if (fast !== this.fast) {
       this.fast = fast
       this.dirty = true
     }
     if (this.software && !this.dirty && !this.warming) return this.opened
-    if (this.software && !moving && this.stream.jobs.size && now - this.last < 800) return this.opened
+    // When the view is stationary, let the queue drain instead of drawing
+    // another expensive partial frame per arriving prototype. A slow network
+    // still gets progress frames and movement is never held for this debounce.
+    if (
+      this.software &&
+      !moving &&
+      (this.stream.jobs.size || this.stream.pending.length) &&
+      now - this.last < 3500 &&
+      !this.warming
+    )
+      return this.opened
     this.last = now
     this.dirty = false
     this.resize(profile, fast, chase)
@@ -405,22 +420,20 @@ export class View {
       m.metadata ??= {}
       m.metadata.range = dist + (g.cutout ? 525 : 0)
       const dd = dist
-      if (lite && dist > 137) {
+      if (lite && dist > 140) {
         m.isVisible = false
         continue
       }
       const idx = lite
-        ? dd < 4
-          ? 1
-          : dd < 10
-            ? 2
-            : dd < 18
-              ? 3
-              : dd < 32
-                ? 4
-                : dd < 67
-                  ? 5
-                  : 6
+        ? dd < 5
+          ? 2
+          : dd < 15
+            ? 3
+            : dd < 27
+              ? 4
+              : dd < 58
+                ? 5
+                : 6
         : dd < 13
           ? -1
           : dd < 22
@@ -454,7 +467,7 @@ export class View {
         s = Math.sin(a),
         c = Math.cos(a)
       const max = part === 'near' ? (lite ? 38 : 86) : lite ? 105 : reach.mid + 20
-      const detail = lite ? 16 : this.software && reach !== high ? 65 : 100
+      const detail = lite ? 13 : this.software && reach !== high ? 65 : 100
       const counts = [0, 0]
       const pad = model.startsWith('Tree ') ? 14 : chaseMargin(p)
       for (let j = 0; j < matrices.length; j += 16) {

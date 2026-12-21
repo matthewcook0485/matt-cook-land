@@ -92,6 +92,8 @@ assert report['runtime']['embedded_images']==6
 rig=out/'baseline'/'matt.blend'
 if old:
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    # Original GLB uses 1/30-second samples. Preserve integer key boundaries.
+    bpy.context.scene.render.fps=30
     bpy.ops.import_scene.gltf(filepath=str(avatar),import_pack_images=True)
     scene=bpy.context.scene
     scene.unit_settings.system='METRIC'
@@ -108,6 +110,8 @@ else:
     bpy.ops.wm.save_as_mainfile(filepath=str(copy),compress=True,relative_remap=False)
     scene=open_scene(copy)
 report['character']=snap(scene)
+report['character']['fps']=scene.render.fps
+assert scene.render.fps==30
 armature=scene.objects['Matt']
 report['character']['tracks']=sorted(t.name for t in armature.animation_data.nla_tracks)
 report['character']['joints']=len(armature.data.bones)

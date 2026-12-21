@@ -37,7 +37,15 @@ The [migration check](../author/blender-migration.py) pins the v22 Redcrest and 
 | [Editable Matt](../author/character/matt.blend) | 11 meshes and armature modifiers, 23 joints, seven packed images and 32,356 triangles. Every origin, slot assignment, action range and modifier digest matched. Five samples per Idle, Run and Walk action gave a maximum joint matrix difference of zero. This is a sampled comparison. |
 | Runtime Matt | The production pack keeps the approved [animated GLB](../../src/matt.glb) byte-for-byte. The editable scene derives from that public export. It contains a rig helper excluded from rendering. No private photographs or new likeness sources entered the pipeline. |
 
-For future character edits, branch the **asset revision** by saving a different working file. Preserve the named actions and root transform. Export a new self-contained GLB with the skin, UVs, materials, animations and embedded images, excluding the helper. Verify it in Babylon, review animation and materials, then change the pinned input and the comparison evidence together. Regenerating the source scene is unnecessary for a release build.
+The editable scene uses the original **30 fps** timeline. At Blender’s 24 fps default, a test export rounded the Walk ending to 1.0833 seconds. The [staging exporter](../author/blender-actor.py) now matches the approved clip boundaries exactly. Every track begins at frame 1. Idle ends at 91, Run at 21 and Walk at 33. The stage check compares joint names, timing, skinning, material triangle counts and image count. It does not assert identical sampled motion after GLB re-export. The production build retains the approved animation data.
+
+```sh
+stage=$(mktemp -d)
+"$BLENDER" -b --factory-startup --disable-autoexec -t 2 --python-exit-code 1 \
+  -P atlas/author/blender-actor.py -- atlas/author/character/matt.blend "$stage/matt-preview.glb"
+```
+
+For future character edits, save a separate working file and increment its asset revision. Preserve the named actions and root transform. Run the exporter against the working file and a new staging target. Verify it in Babylon, review animation and materials, then change the pinned input and comparison evidence together. Regenerating the source scene is unnecessary for a release build.
 
 ## Parks, walkways and collision
 

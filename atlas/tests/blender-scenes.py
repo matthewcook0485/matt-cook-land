@@ -25,6 +25,7 @@ def open_scene(path):
     return bpy.context.scene
 
 rig=open_scene(ATLAS/'author/character/matt.blend')
+assert rig.render.fps==30 and rig.render.fps_base==1
 assert sorted(t.name for t in rig.objects['Matt'].animation_data.nla_tracks)==['Idle','Run','Walk']
 assert len(rig.objects['Matt'].data.bones)==23
 assert sum(len(o.data.loop_triangles) for o in rig.objects if o.type=='MESH' and not o.hide_render)==32356

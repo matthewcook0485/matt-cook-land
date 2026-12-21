@@ -43,16 +43,16 @@
     "character": {
       "actions": {
         "Idle_Matt": [
-          0.8,
-          72.8
+          1.0,
+          91.0
         ],
         "Run_Matt": [
-          0.8,
-          16.8
+          1.0,
+          21.0
         ],
         "Walk_Matt": [
-          0.8,
-          26.4
+          1.0,
+          33.0
         ]
       },
       "assignments": "2ff0db69d067158a11e6b961ba8a270ea2f83af39f5b87fb44f04f54d9b18adf",
@@ -68,6 +68,7 @@
           1.70954
         ]
       ],
+      "fps": 30,
       "joints": 23,
       "mesh_count": 11,
       "modifier_count": 11,
@@ -202,16 +203,16 @@
     "character": {
       "actions": {
         "Idle_Matt": [
-          0.8,
-          72.8
+          1.0,
+          91.0
         ],
         "Run_Matt": [
-          0.8,
-          16.8
+          1.0,
+          21.0
         ],
         "Walk_Matt": [
-          0.8,
-          26.4
+          1.0,
+          33.0
         ]
       },
       "assignments": "2ff0db69d067158a11e6b961ba8a270ea2f83af39f5b87fb44f04f54d9b18adf",
@@ -227,6 +228,7 @@
           1.70954
         ]
       ],
+      "fps": 30,
       "joints": 23,
       "mesh_count": 11,
       "modifier_count": 11,

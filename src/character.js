@@ -54,7 +54,7 @@ void main() {
   vec4 sampleColor = texture2D(albedo, coord);
   vec3 base = tint * sampleColor.rgb;
   vec3 n = normalize(worldNormal) * (gl_FrontFacing ? 1. : -1.);
-  vec3 sun = normalize(vec3(-.52, .71, -.535));
+  vec3 sun = normalize(vec3(-.69, .59, -.42));
   vec3 v = normalize(eye - worldPos);
   vec3 h = normalize(v + sun);
   float nl = max(0., dot(n, sun));

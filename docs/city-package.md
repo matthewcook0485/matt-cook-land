@@ -60,3 +60,7 @@ The reservation list records the remaining hospital and YMCA assignments and 50 
 - Check NE-02-01 and NE-03-01 against the [exclusion review](../cities/canton/adjudication.md). The proposed IDs 2275 and 1220 were classified as open ground. Neither has been restored.
 - NE-02-05 suggests 1139 at 127 West Locust. The street-facing study is attached to 7191. A second outline sits farther back. Preserve both structures and the existing photo link pending clarification.
 - NE-02-07 and NE-02-08 share 6992. NE-04-01 through NE-04-03 share 4251. Inspect divisions before accepting new entrances.
+
+## Optional registered exterior pass
+
+The Canton [frontage recipe](../cities/canton/frontages.json) retains the approved exterior loops and detail profiles. The [review](../cities/canton/frontage-review.json) selects primary map edges. A record with several frontages still has one visible mesh. A revised scene can coexist with an open whole-property reservation. The district author reads the recipe to omit those outlines. The chunk index records a tile, byte offset, triangle count and digest for each revised object. [Approach collision](../cities/canton/frontage-collision.json) is independent of art streaming. The same [alley widths](../cities/canton/frontage-ground.json) are read by Blender and the navigation compiler. These files are optional for other cities.

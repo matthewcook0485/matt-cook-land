@@ -60,7 +60,7 @@ def write(layer):
 
 if mode in ('author','proof'):
     import importlib
-    layers=['square','rooms','habitat','land','buildings','landmarks','life','access','yards','additions','redcrest','school','schoolyard','library_street']
+    layers=['square','rooms','habitat','land','buildings','landmarks','life','access','yards','additions','redcrest','school','schoolyard','library_street','frontages','frontage_ground']
     if proof: layers=['square','land']
     elif len(args)>2: layers=args[2:]
     for layer in layers:
@@ -69,6 +69,8 @@ if mode in ('author','proof'):
         if proof and layer=='land': mod.proof()
         elif proof: mod.cup()
         else: mod.build()
+        if layer=='frontages':
+            (city/'frontage-collision.json').write_text(json.dumps(mod.RINGS,indent=2)+'\n')
         if layer=='life':kit.plant()
         if layer=='square':
             import sign

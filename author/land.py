@@ -7,6 +7,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent / 'cities' / 'canton'
 data = json.loads((ROOT / 'land.json').read_text(encoding='utf8'))
+# Keep the input network immutable. The same overrides feed the runtime roads.
+ALLEY = json.loads((ROOT / 'frontage-ground.json').read_text())['alleyHalfWidth']
 height = array.array('h', (ROOT / 'land.bin').read_bytes())
 if sys.byteorder != 'little':
     height.byteswap()
@@ -357,7 +359,8 @@ def _trim(p,start,end):
 
 
 def _street(t,e):
-    id,p,w = e['id'], e['p'], e['w']
+    id,p = e['id'], e['p']
+    w = ALLEY.get(id,e['w'])
     if id in _PARK_IDS:
         if id in ('15554345-0-0','15573921-0-0','15573922-0-1'):
             for x,y,dx,dy in _stations(p,7,8.6,7):
@@ -380,6 +383,10 @@ def _street(t,e):
         axis.reverse()
     tone = e['tone']//5
     color = ['asphalt:#4c5055','asphalt:#54585d',ASPHALT,'asphalt:#656668'][max(0,min(3,tone+2))]
+    if id in ALLEY:
+        # Light, narrow shared lanes without the generic parallel sidewalks.
+        _band(t,axis,-w,w,.025,'concrete:#aba698')
+        return
     _band(t,axis,-w,w,.025,color)
     if e['class']=='secondary' or (urban and e['name'] in ('N Main St','S Main St','E Elm St','W Elm St')):
         q=_trim(p,0 if start else 6,0 if end else 6)

@@ -69,6 +69,13 @@ const rooms = approvedRooms(
   existsSync(sources) ? readdirSync(sources) : [],
   readdirSync(dest + 'chunks'),
 )
+const alleyWidths = read('frontage-ground', {}).alleyHalfWidth || {}
+const approaches = read('frontage-collision', [])
+const review = read('frontage-review', [])
+const revisedFronts = new Map(
+  review.filter(r => r.primary === r.id && ['replace', 'combine'].includes(r.decision))
+    .map(r => [r.outline, r.edge]),
+)
 const stops = read('stops', [])
 if (
   new Set(stops.map((s) => s.id)).size !== stops.length ||
@@ -106,7 +113,7 @@ const world = {
   ],
   hull: shell.hull,
   grid: land.terrain,
-  roads: land.roads.map(({ id, p, name, w, a, b }) => ({ id, p, name, w, a, b })),
+  roads: land.roads.map(({ id, p, name, w, a, b }) => ({ id, p, name, w: alleyWidths[id] ?? w, a, b })),
   water: land.water,
   city: land.city,
   buildings: houses.map(({ id, p, parts, h, status, name, front }) => ({
@@ -116,7 +123,7 @@ const world = {
     h,
     status,
     name,
-    front,
+    front: revisedFronts.get(id) ?? front,
   })),
   obstacles: [
     square,
@@ -124,6 +131,7 @@ const world = {
     landmarks,
     read('yards', {}),
     read('access', {}),
+    { obstacles: approaches.map(({ p }) => p) },
     ...(read('replacements', {}).active || []),
   ].flatMap((s) => s.obstacles || []),
   decks: square.decks || [],
@@ -151,6 +159,35 @@ if (!proof) {
         !pilot.reviewed_manifest_sha256))
   )
     throw Error('Property assignment, street tiles or acceptance mismatch')
+  // A complete whole-property reservation can outlast several exterior passes.
+  // Validate both identities and emitted triangle ranges against the recipe.
+  const revision = read('frontages', { records: [] }).records
+  const assigned = new Map(replacements.reserved?.filter(r => r.frontage).map(r => [r.frontage, r.outline]))
+  const fronts = new Map(revision.map(r => [r.id, r.outline]))
+  const emitted = index.revised || {}
+  if (
+    fronts.size !== revision.length ||
+    revisedFronts.size !== Object.keys(emitted).length ||
+    review.some(row => {
+      const included = ['replace', 'combine'].includes(row.decision)
+      return included !== fronts.has(row.id) || (included && (
+        fronts.get(row.id) !== row.outline || fronts.get(row.primary) !== row.outline ||
+        !Number.isInteger(row.edge) || row.edge < 0 || row.edge >= houses.find(b => b.id === row.outline)?.p.length
+      ))
+    }) ||
+    new Set(fronts.values()).size !== Object.keys(emitted).length ||
+    revision.some(({ id, outline }) => {
+      const mesh = emitted[outline]
+      const tile = index.outlines[outline]
+      return !outline || assigned.get(id) !== outline || mesh?.tile !== tile ||
+        !(mesh.triangles > 0) || !index.chunks[tile].scenes.includes('frontages') ||
+        mesh.offset % 40 !== 0 || mesh.offset/40 + mesh.triangles > index.chunks[tile].triangles
+    }) ||
+    approaches.some(({id, outline, p}) => !fronts.has(id) || fronts.get(id) !== outline ||
+      p.length < 3 || !p.every(xy => xy.length === 2 && xy.every(Number.isFinite))) ||
+    Object.entries(alleyWidths).some(([id, w]) =>
+      !land.roads.some(r => r.id === id && w > 0 && w <= r.w))
+  ) throw Error('Exterior revision does not match the frozen reservations, collision or street network')
   const detailIDs = new Set((index.details || []).map((d) => d.id))
   const activeIDs = new Set(replacements.active.map((a) => String(a.outline)))
   const assetPresent = (a) => {

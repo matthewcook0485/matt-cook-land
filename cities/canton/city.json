@@ -39,6 +39,41 @@
       "description": "Across Elm, look for the tilted drink above the tea shop. The three unlettered fronts are estimates."
     },
     {
+      "name": "West Chestnut porches",
+      "pose": [-198, 79, -2.43],
+      "description": "Look across the street at the trim and contrasting porches. Walk west to Avenue B and the library."
+    },
+    {
+      "name": "Avenue B",
+      "pose": [-298, -22, 1.1],
+      "description": "The raised porch and dark green shutters are based on an exterior photo."
+    },
+    {
+      "name": "West Locust dormers",
+      "pose": [-194, 210, -0.72],
+      "description": "Look for the four sash windows above the red door. The houses farther west share a mapped outline."
+    },
+    {
+      "name": "North Main storefronts",
+      "pose": [-22, 397, -0.82],
+      "description": "The red roof marks the office on the west side. The storefront openings are estimates."
+    },
+    {
+      "name": "East Chestnut roofline",
+      "pose": [167, 81, -2.25],
+      "description": "Three frontage studies share a stepped roofline. The heights come from elevation samples. Shop divisions are approximate."
+    },
+    {
+      "name": "North Fourth Avenue",
+      "pose": [522, 303, 1.2],
+      "description": "Look east for the brick house with a pale garage and tall chimney."
+    },
+    {
+      "name": "East Ash Street",
+      "pose": [164, 468, 0.65],
+      "description": "The houses follow mapped footprints and sampled roof heights. Finishes and openings are estimates."
+    },
+    {
       "name": "North Main Street",
       "pose": [
         -23,

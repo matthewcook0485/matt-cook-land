@@ -29,7 +29,7 @@ export class View {
     this.uniforms = {
       time: 0,
       inside: 0,
-      sun: node(-0.52, 0.71, -0.535).normalize(),
+      sun: node(-0.69, 0.59, -0.42).normalize(),
       shadowVP: new T.Matrix4(),
       foot: node(0, 0, 0),
       driveForward: new T.Vector2(),
@@ -52,14 +52,14 @@ export class View {
     this.scheduleKey = ''
     this.lastFocus = null
     this.dirty = true
-    this.maxScale = this.software ? 1.0 : compact ? 1.05 : 1.35
+    this.maxScale = this.software ? 1.45 : compact ? 1.05 : 1.35
     this.mobile = compact
     this.fullScale = this.maxScale
     this.interactive = false
     this.resize = () => {
       this.resized = true
       this.dirty = true
-      const scale = Math.min(devicePixelRatio, this.maxScale, Math.sqrt(2100000 / (innerWidth * innerHeight)))
+      const scale = Math.min(this.software ? this.fullScale : devicePixelRatio, this.maxScale, Math.sqrt(2100000 / (innerWidth * innerHeight)))
       this.gpu.engine.setSize(Math.floor(innerWidth * scale), Math.floor(innerHeight * scale))
       cam.aspect = innerWidth / innerHeight
       cam.fov = cam.aspect < 1 ? 76 : 60

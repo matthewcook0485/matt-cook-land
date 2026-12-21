@@ -26,3 +26,9 @@ The Sites source remote accepted the initial transition in two fast-forward push
 
 
 Version 19 used GitHub ffb56ebd83c91cfd08e27202541fd86907e8b210 and Sites source 6362474f285d3dad5cab811d1f59e2c89fe7349d. Preserve its history. It predates the restriction on inferred rooms. A recovery deployment must also pass the current eligibility gate. Rebuild any earlier code with the current closed-room policy before serving it again.
+
+## Current rollback for the neighborhood pass
+
+Keep [v20 source](https://github.com/matthewcook0485/matt-cook-land/tree/4ae10d5adfcda23602b419f33102c1150da6174d) with the public Sites version 20 at source `df36b5a0368fc3656ffc49a0270cfb3fa80e7151`. The release manifest SHA-256 is `b9a513d480b38fbca5179667e99549021cc03eeee1ae4699ea7c6910d61a7f08`. The 1,623-member archive SHA-256 is `9851d66f86de43829147475e8e29c257ba83f7659c9b6ab063ab315c0af62c08`. The six former rooms must stay closed.
+
+Run the [corridor and clearance checks](frontages.md) before advancing. The saved viewing positions make it possible to compare the same camera on each release.

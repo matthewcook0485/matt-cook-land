@@ -6,7 +6,11 @@ Walk out from Jones Park in Canton, Illinois. Navigate at metre scale using a re
 
 Visit [Redcrest](cities/canton/redcrest.md) on West Elm for a detailed exterior based on measured drawings. Visit the south entrance of [Canton High School](cities/canton/school.md) to see the wing reconstruction. The map also includes the separate Lake Breeze Drive area. You can search roads, selected addresses or outline IDs such as `#2678`, choose a destination or touch the map. Visit Cup of Canton, the Majestic Theatre, the Historic Depot, the Historic Parlin Library, Wesley or the Canton Harvester Inn. The in-game help panel can save a viewpoint in your browser. All seven place visits are outdoor information points. At the current Parlin-Ingersoll Public Library, 205 W Chestnut, the south sidewalk belongs to the new street layer. The building is still an estimate. The historic library on East Chestnut is a different stop.
 
-## Canton release 20
+## Canton release 21
+
+In **Map**, choose **West Chestnut porches** for the first revised block. Street-level views also cover Avenue B, West Locust, North Main storefronts, East Chestnut, North Fourth and East Ash. The [50-entry review](docs/frontages.md) accounts for 41 adapted frontages on 38 outlines and nine held submissions. The [registration study](docs/v21/registration.md) records roof measurements and uncertainty. New ground includes 10 driveway traces, 4 walks, 13 paved areas and 11 lawn areas. The authoring sources are [frontages.blend](cities/canton/scenes/frontages.blend) and [frontage_ground.blend](cities/canton/scenes/frontage_ground.blend).
+
+The older city inventory below is the frozen baseline for whole-property acceptance. Exterior revisions leave those reservations open.
 
 The [coverage inventory](docs/registry.md) separates 6,801 municipal outlines, 1,114 buffer outlines and 7,938 frontage records. There are 1,365 mapped road segments touching the two municipal components by vertex, including four in the detached lake area, plus 233 buffer segments. These are game inventories. The [field evidence](cities/canton/buildings-coverage.json) and [six-visit review](cities/canton/interior-audit.md) identify limits on recognition and public access. Redcrest and Canton High School keep their accepted exterior exceptions. No whole property has completed the new review.
 
@@ -35,7 +39,7 @@ blender -b --factory-startup --python-exit-code 1 -P author/assemble.py -- canto
 blender -b .cache/canton-all.blend --python-exit-code 1 -P tests/assembly.py
 ```
 
-Regeneration is optional. `npm run author` replaces the generated source layers from the committed normalized Canton input and the Python modeling modules. Choose a particular layer with `blender -b --factory-startup --python-exit-code 1 -P author/main.py -- author cities/canton square`. The other layer names are land, buildings, additions, life, access, yards, rooms (vehicles only), library_street, redcrest, school, schoolyard, landmarks and habitat. [Update one building or block](cities/canton/buildings.md) to preserve unrelated art. Blender file headers and editor state may differ on regeneration. The runtime build reads the committed scenes, with stable ordering and deterministic gzip header times.
+Regeneration is optional. `npm run author` replaces the generated source layers from the committed normalized Canton input and the Python modeling modules. Choose a particular layer with `blender -b --factory-startup --python-exit-code 1 -P author/main.py -- author cities/canton square`. The other layer names are land, buildings, additions, life, access, yards, rooms (vehicles only), library_street, redcrest, school, schoolyard, landmarks, habitat, frontages and frontage_ground. [Update one building or block](cities/canton/buildings.md) to preserve unrelated art. Blender file headers and editor state may differ on regeneration. The runtime build reads the committed scenes, with stable ordering and deterministic gzip header times.
 
 ## Verify
 
@@ -62,4 +66,4 @@ To reproduce the narrow edit proof, run `blender -b --factory-startup --python-e
 
 GitHub main is the source of truth. Tracked content includes source scenes, normalized data, authoring scripts, rigged avatar export, tests and evidence. Generated dist, editor backups, node_modules and working assemblies stay out of GitHub. Check remote revisions before releasing. From a clean commit run the full build, verify `dist/release.json`, test, then transfer that source and its matching dist to the existing Sites project. Keep the current audience. See [release checks](docs/release.md).
 
-The [previous GitHub source](https://github.com/matthewcook0485/matt-cook-land/tree/d2145707429c3a996506f121613af8501ac2f875) and Sites version 16 remain rollback points. Prior engine files and generated blocks are in that history. The renderer loads the Blender stream, detailed models exported from their saved Blender scenes and the existing rigged avatar.
+The [previous GitHub source](https://github.com/matthewcook0485/matt-cook-land/tree/4ae10d5adfcda23602b419f33102c1150da6174d) and Sites version 20 remain the rollback pair. Prior engine files and generated blocks are in that history. The renderer loads the Blender stream, detailed models exported from their saved Blender scenes and the existing rigged avatar.

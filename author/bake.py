@@ -53,6 +53,7 @@ def run(folder,dest):
     inst=defaultdict(lambda:defaultdict(list))
     sources=defaultdict(set)
     outlines={}
+    revised={}
     proof=[]
     details=[]
     for f in sorted(folder.glob('*.blend')):
@@ -88,6 +89,9 @@ def run(folder,dest):
                 idx=o.name.split()[1].split('.')[0]
                 if idx in outlines:raise ValueError('Duplicated outline '+idx)
                 outlines[idx]=key
+                if f.stem=='frontages':
+                    revised[idx]=dict(tile=key,offset=sum(map(len,pieces[key])),
+                                      triangles=len(b)//40,digest=sha256(b).hexdigest())
             if 'station_m' in o:
                 proof.append(dict(name=o.name,center=[float(x),float(y),float(z)],bounds=[vs.min(0).tolist(),vs.max(0).tolist()],tile=key,source=f.stem,offset=sum(map(len,pieces[key])),triangles=len(b)//40,digest=sha256(b).hexdigest()))
             pieces[key].append(b);sources[key].add(f.stem)
@@ -101,5 +105,5 @@ def run(folder,dest):
         filename=key+'-'+sha256(data).hexdigest()[:12]+'.mcl'
         (dest/filename).write_bytes(data)
         index[key]=dict(file=filename,triangles=n,instances=table,bytes=len(data),scenes=sorted(sources[key]))
-    (dest/'index.json').write_text(json.dumps(dict(tile=TILE,chunks=index,outlines=outlines,edits=proof,details=details),separators=(',',':')))
+    (dest/'index.json').write_text(json.dumps(dict(tile=TILE,chunks=index,outlines=outlines,edits=proof,details=details,**({'revised':revised} if revised else {})),separators=(',',':')))
     print('Blender export:',len(index),'chunks,',len(outlines),'outlines,',sum(v['triangles'] for v in index.values()),'triangles,',sum(v['bytes'] for v in index.values()),'bytes')

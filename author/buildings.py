@@ -17,7 +17,11 @@ RECORDS = {b['id']: b for b in json.loads((ROOT / 'buildings.json').read_text())
 # Active replacements such as Redcrest and Canton High School have separate
 # editable scenes. Their original ledger records still drive collision.
 REPLACEMENTS = json.loads((ROOT / 'replacements.json').read_text())['active']
-EXTERNAL = set(SQUARE) | {791} | {item['outline'] for item in REPLACEMENTS}
+# The reservations stay intact for whole-property review. Exterior revisions
+# only replace the ordinary visible mesh, not an entire parcel or its rights.
+FRONTAGES = ROOT / 'frontages.json'
+REVISED = {r['outline'] for r in json.loads(FRONTAGES.read_text())['records']} if FRONTAGES.exists() else set()
+EXTERNAL = set(SQUARE) | {791} | {item['outline'] for item in REPLACEMENTS} | REVISED
 IVORY, STONE = '#f7edd9', 'concrete:#c8b7a0'
 SLATE, IRON, BRASS = 'roof:#505058', 'metal:#303738', 'metal:#bd9253'
 CLAY, OAK = 'brick:#984536', 'wood:#724025'

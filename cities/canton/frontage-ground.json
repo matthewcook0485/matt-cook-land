@@ -1,0 +1,1368 @@
+{
+  "revision": "Canton v21",
+  "source": "USDA NAIP, Illinois 2025. Canton 0.75 m mosaic, acquisition dates, tile records and local WGS84 projection in docs/v16/NAIP.md. Ground from the existing USGS 3DEP layer.",
+  "rights": "US federal imagery and terrain, public domain. Alignment includes Microsoft and OpenStreetMap contributors, ODbL 1.0. No parcel data or imagery shipped.",
+  "scope": "Visible exterior surfaces. Outline numbers are spatial references only. These traces do not establish ownership, site boundaries, materials, accessible entrances or parking capacity.",
+  "method": "Read neutral and green runs, visible paving edges and paint from the orthoimage at matched roof and street controls. Conservative centre and width estimates with metre-scale uncertainty, cropped for existing geometry. Finishes, joints, flares, slopes and edge wear are illustrative. Missing or obscured features stay as they were.",
+  "controls": "Metres east, north from Jones Park. Corners follow the perimeter. A strip starts at the curb or back of the street walk and follows heading. Its at and width give the transverse centre and span. Stations give the next absolute axial coordinate, transverse centre and span. The sidewalk itself is preserved. A street tongue bridges any detached walk unless disabled. Lines use start, vector per bay, repetition count and length vector.",
+  "alleyHalfWidth": {
+    "15574472-0-0": 1.5,
+    "15574474-0-0": 1.5,
+    "15574473-0-0": 2.45
+  },
+  "alleyEvidence": {
+    "15574473-0-0": "Van Buren between 4251 and 5748. Pale access lane in a 6.1 m minimum opening between roofs. A 4.9 m lane preserves the centreline with small building margins. Sidewalks not resolved.",
+    "15574472-0-0": "East of Ave B by outlines 26 and 2242. Neutral strip 3 to 5 pixels across near eastings −272 and −244. No continuous parallel sidewalks discernible. Preserve the game centreline.",
+    "15574474-0-0": "Between 5879 and 23. Neutral strip 3 to 5 pixels across at northings 7, 22, 45 and 67. No continuous parallel sidewalks discernible. Preserve the game centreline."
+  },
+  "features": [
+    {
+      "id": "AveB.garage",
+      "outlines": [
+        3574
+      ],
+      "kind": "drive",
+      "road": "15573924-0-0",
+      "heading": "W",
+      "at": 37.33,
+      "width": 5.72,
+      "stations": [
+        [
+          -309.3,
+          37.33,
+          5.72
+        ],
+        [
+          -317.55,
+          37.72,
+          5.39
+        ]
+      ],
+      "evidence": "Light strip from Avenue B west to the recessed garage side. The documented garage is on edge 0. Width tapers to clear parking cover 82."
+    },
+    {
+      "id": "Chestnut.pickets",
+      "outlines": [
+        5421
+      ],
+      "kind": "walk",
+      "road": "15573918-0-0",
+      "heading": "S",
+      "at": -273.14,
+      "width": 1.21,
+      "stations": [
+        [
+          65.95,
+          -273.19,
+          1.21
+        ]
+      ],
+      "evidence": "Short pale band north of the central porch, darkened at the pavement. Aligned to the existing white picket opening, with the hidden end estimated."
+    },
+    {
+      "id": "Chestnut.side",
+      "outlines": [
+        5421,
+        5879
+      ],
+      "kind": "drive",
+      "road": "15573918-0-0",
+      "heading": "S",
+      "at": -254.27,
+      "width": 3.49,
+      "stations": [
+        [
+          53.06,
+          -254.36,
+          3.58
+        ],
+        [
+          50.65,
+          -254.6,
+          4.1
+        ],
+        [
+          45.85,
+          -254.7,
+          3.9
+        ]
+      ],
+      "evidence": "Bright continuous north–south run between roofs. Upper few metres under tree canopy extrapolated to the walk."
+    },
+    {
+      "id": "Chestnut.return",
+      "outlines": [
+        5421
+      ],
+      "kind": "concrete",
+      "corners": [
+        [
+          -262.08,
+          45.85
+        ],
+        [
+          -256.65,
+          45.85
+        ],
+        [
+          -256.65,
+          50.65
+        ],
+        [
+          -262.08,
+          50.95
+        ]
+      ],
+      "evidence": "Light apron turns west to the gabled return. Cropped short of the building."
+    },
+    {
+      "id": "Chestnut.east",
+      "outlines": [
+        2869
+      ],
+      "kind": "concrete",
+      "corners": [
+        [
+          -203.04,
+          48.15
+        ],
+        [
+          -200.25,
+          48.15
+        ],
+        [
+          -200.01,
+          68.64
+        ],
+        [
+          -203.04,
+          68.64
+        ]
+      ],
+      "evidence": "Light north–south strip with vehicles just west of mapped lot 72. Retain the existing lot and the planted strip at the wall."
+    },
+    {
+      "id": "Chestnut.lawn",
+      "outlines": [
+        23,
+        2869
+      ],
+      "kind": "grass",
+      "corners": [
+        [
+          -230.78,
+          64.55
+        ],
+        [
+          -220.14,
+          64.55
+        ],
+        [
+          -220.14,
+          52.65
+        ],
+        [
+          -214.53,
+          52.65
+        ],
+        [
+          -214.53,
+          65.23
+        ],
+        [
+          -203.25,
+          65.23
+        ],
+        [
+          -203.25,
+          68.9
+        ],
+        [
+          -225.55,
+          68.8
+        ],
+        [
+          -230.78,
+          68.3
+        ]
+      ],
+      "evidence": "Green band between and north of the two roofs beneath the canopy. Model grass around the retained clipped shrubs. No paved access inferred through obscured ground."
+    },
+    {
+      "id": "Chestnut.lawnWest",
+      "outlines": [
+        5421
+      ],
+      "kind": "grass",
+      "corners": [
+        [
+          -285.85,
+          65.5
+        ],
+        [
+          -274,
+          65.5
+        ],
+        [
+          -274,
+          72.6
+        ],
+        [
+          -283.72,
+          72.75
+        ],
+        [
+          -286.36,
+          70.23
+        ]
+      ],
+      "evidence": "Green south verge wraps the west end of the white fence, with part of the frontage in tree shadow."
+    },
+    {
+      "id": "Chestnut.lawnEast",
+      "outlines": [
+        5421
+      ],
+      "kind": "grass",
+      "corners": [
+        [
+          -272.45,
+          65.5
+        ],
+        [
+          -261.89,
+          65.5
+        ],
+        [
+          -261.89,
+          72.25
+        ],
+        [
+          -272.45,
+          72.6
+        ]
+      ],
+      "evidence": "Green verge between porch and mapped sidewalk, allowing for the walk through the white fence."
+    },
+    {
+      "id": "Chestnut.north",
+      "outlines": [
+        4146
+      ],
+      "kind": "concrete",
+      "corners": [
+        [
+          -235.1,
+          82.47
+        ],
+        [
+          -230.34,
+          82.33
+        ],
+        [
+          -230.34,
+          115.1
+        ],
+        [
+          -240.66,
+          115.1
+        ],
+        [
+          -240.66,
+          92.76
+        ],
+        [
+          -236.1,
+          92.76
+        ],
+        [
+          -235.1,
+          91.24
+        ]
+      ],
+      "evidence": "Pale north apron and vehicle row east of the roof. The mouth is at a sidewalk break. Width narrows south of the parked row."
+    },
+    {
+      "id": "AveB.walk",
+      "outlines": [
+        4753
+      ],
+      "kind": "walk",
+      "road": "15573924-0-0",
+      "heading": "E",
+      "at": 16.5,
+      "width": 1.08,
+      "stations": [
+        [
+          -289.1,
+          16.6,
+          1.08
+        ]
+      ],
+      "evidence": "Horizontal pale segment at the street side of the roof, between two dark grass strips."
+    },
+    {
+      "id": "AveB.green",
+      "outlines": [
+        4753,
+        2242
+      ],
+      "kind": "grass",
+      "corners": [
+        [
+          -291.59,
+          1
+        ],
+        [
+          -288.73,
+          1
+        ],
+        [
+          -288.68,
+          3.7
+        ],
+        [
+          -287.54,
+          3.8
+        ],
+        [
+          -287.48,
+          7
+        ],
+        [
+          -268.83,
+          7.56
+        ],
+        [
+          -268.83,
+          11.95
+        ],
+        [
+          -286.95,
+          11.95
+        ],
+        [
+          -286.86,
+          14.73
+        ],
+        [
+          -289.31,
+          14.73
+        ],
+        [
+          -289.31,
+          15.64
+        ],
+        [
+          -291,
+          15.64
+        ]
+      ],
+      "evidence": "Green strip between two pale roofs on the east side of Avenue B, clipped before the walkway."
+    },
+    {
+      "id": "AveB.greenNorth",
+      "outlines": [
+        4753
+      ],
+      "kind": "grass",
+      "corners": [
+        [
+          -290.99,
+          17.28
+        ],
+        [
+          -289.34,
+          17.28
+        ],
+        [
+          -289.34,
+          18.5
+        ],
+        [
+          -286.97,
+          18.5
+        ],
+        [
+          -286.85,
+          25.12
+        ],
+        [
+          -270.54,
+          25.11
+        ],
+        [
+          -270.5,
+          30.4
+        ],
+        [
+          -290.9,
+          30.3
+        ]
+      ],
+      "evidence": "Green area and canopy at the north edge of the street-facing volume."
+    },
+    {
+      "id": "Locust.tudor",
+      "outlines": [
+        6319
+      ],
+      "kind": "walk",
+      "road": "15554244-0-0",
+      "heading": "N",
+      "at": -183.37,
+      "width": 1.02,
+      "stations": [
+        [
+          226.6,
+          -183.44,
+          1.02
+        ],
+        [
+          228.49,
+          -184.16,
+          1.02
+        ]
+      ],
+      "evidence": "Thin light band extending north from the sidewalk. The final short bend aligns with the photographed entry.",
+      "path": 62
+    },
+    {
+      "id": "Locust.west",
+      "outlines": [
+        6427
+      ],
+      "kind": "drive",
+      "road": "15554244-0-0",
+      "heading": "N",
+      "at": -206.66,
+      "width": 4.81,
+      "stations": [
+        [
+          227.4,
+          -206.68,
+          4.69
+        ],
+        [
+          230.78,
+          -208.66,
+          3.12
+        ],
+        [
+          243.1,
+          -208.57,
+          3.31
+        ]
+      ],
+      "evidence": "Light strip immediately west of the blue bungalow. The northern extent is partly under a vehicle. No assignment to the rear building.",
+      "path": 62
+    },
+    {
+      "id": "Locust.bungalow",
+      "outlines": [
+        351,
+        6992
+      ],
+      "kind": "drive",
+      "road": "15554244-0-0",
+      "heading": "N",
+      "at": -237.49,
+      "width": 5.03,
+      "stations": [
+        [
+          225.35,
+          -237.43,
+          4.96
+        ],
+        [
+          227.85,
+          -238.14,
+          3.48
+        ],
+        [
+          242.08,
+          -238.13,
+          2.93
+        ]
+      ],
+      "evidence": "Pale driveway east of the dark roof and west of the white bungalow. Narrowed to respect the gap between structures.",
+      "path": 62
+    },
+    {
+      "id": "Locust.shared",
+      "outlines": [
+        6992
+      ],
+      "kind": "drive",
+      "road": "15554244-0-0",
+      "heading": "N",
+      "at": -265.12,
+      "width": 2.98,
+      "stations": [
+        [
+          229.42,
+          -265.15,
+          2.94
+        ]
+      ],
+      "evidence": "Neutral strip toward the western roof under light shade. Stop short of the inferred entrance.",
+      "path": 62
+    },
+    {
+      "id": "Locust.lawn",
+      "outlines": [
+        6427,
+        6319
+      ],
+      "kind": "grass",
+      "corners": [
+        [
+          -204.08,
+          223.1
+        ],
+        [
+          -184.2,
+          222.86
+        ],
+        [
+          -184.2,
+          226.1
+        ],
+        [
+          -185.64,
+          228.9
+        ],
+        [
+          -194.37,
+          228.9
+        ],
+        [
+          -194.37,
+          229.13
+        ],
+        [
+          -200.57,
+          229.13
+        ],
+        [
+          -200.57,
+          228.05
+        ],
+        [
+          -203.09,
+          228.05
+        ],
+        [
+          -203.09,
+          229.05
+        ],
+        [
+          -205.3,
+          229.05
+        ],
+        [
+          -204.15,
+          227.09
+        ]
+      ],
+      "evidence": "Green verge between the two observed approach strips. Preserve the planted clusters and avoid both stoops."
+    },
+    {
+      "id": "Locust.verge",
+      "outlines": [
+        351
+      ],
+      "kind": "grass",
+      "corners": [
+        [
+          -234.31,
+          223.45
+        ],
+        [
+          -210.17,
+          223.14
+        ],
+        [
+          -210.58,
+          226.95
+        ],
+        [
+          -228.14,
+          227.13
+        ],
+        [
+          -234.37,
+          226.94
+        ]
+      ],
+      "evidence": "Muted green pixels across the front of the cream and tan cottages. Keep the planted band, stop before the steps."
+    },
+    {
+      "id": "Locust.westGreen",
+      "outlines": [
+        6992
+      ],
+      "kind": "grass",
+      "corners": [
+        [
+          -263.29,
+          223.95
+        ],
+        [
+          -240.23,
+          223.65
+        ],
+        [
+          -240.39,
+          230.24
+        ],
+        [
+          -252,
+          230.23
+        ],
+        [
+          -252.03,
+          228.93
+        ],
+        [
+          -263.29,
+          229.43
+        ]
+      ],
+      "evidence": "Green frontage between pale approach bands with a small tree shadow."
+    },
+    {
+      "id": "Main.north",
+      "outlines": [
+        3995
+      ],
+      "kind": "concrete",
+      "corners": [
+        [
+          -81.64,
+          296.73
+        ],
+        [
+          -36.37,
+          296.45
+        ],
+        [
+          -34.93,
+          297.37
+        ],
+        [
+          -34.72,
+          302.8
+        ],
+        [
+          -42.23,
+          302.21
+        ],
+        [
+          -81.68,
+          302.61
+        ]
+      ],
+      "evidence": "Pale service strip behind the long dark roof between parking areas. Stop before adjoining circulation."
+    },
+    {
+      "id": "Main.link",
+      "outlines": [
+        3076
+      ],
+      "kind": "concrete",
+      "corners": [
+        [
+          -9.11,
+          314.9
+        ],
+        [
+          -6.98,
+          318.95
+        ],
+        [
+          -1.17,
+          319.09
+        ],
+        [
+          -1.17,
+          309.17
+        ],
+        [
+          -7.61,
+          309.35
+        ],
+        [
+          -9.04,
+          310.1
+        ]
+      ],
+      "evidence": "Light fan of paving extending west from the narrower roof. Exterior cropped at the street sidewalk."
+    },
+    {
+      "id": "Spruce.lot",
+      "outlines": [
+        2937
+      ],
+      "kind": "asphalt",
+      "corners": [
+        [
+          -8.15,
+          350.14
+        ],
+        [
+          13.67,
+          349.64
+        ],
+        [
+          13.32,
+          354.31
+        ],
+        [
+          0.14,
+          354.41
+        ],
+        [
+          -1.27,
+          356.16
+        ],
+        [
+          -1.29,
+          383.55
+        ],
+        [
+          -8.39,
+          383.44
+        ]
+      ],
+      "evidence": "Dark pavement on the south and west faces of the rectangular white roof. Keep existing neighboring building clear.",
+      "lines": [
+        [
+          -7.96,
+          367.6,
+          0,
+          2.72,
+          5,
+          5.41,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "Spruce.forecourt",
+      "outlines": [
+        1773,
+        2937
+      ],
+      "kind": "concrete",
+      "corners": [
+        [
+          -8.26,
+          383.84
+        ],
+        [
+          -1.39,
+          383.93
+        ],
+        [
+          -1.22,
+          385.52
+        ],
+        [
+          11.44,
+          385.52
+        ],
+        [
+          11.21,
+          390.66
+        ],
+        [
+          -1.76,
+          390.66
+        ],
+        [
+          -1.76,
+          401.97
+        ],
+        [
+          -7.41,
+          401.83
+        ],
+        [
+          -8.2,
+          398.3
+        ],
+        [
+          -8.23,
+          395.5
+        ]
+      ],
+      "evidence": "Broad light surface between two white and dark roofs, turning north under partly parked vehicles."
+    },
+    {
+      "id": "Spruce.south",
+      "outlines": [
+        668
+      ],
+      "kind": "concrete",
+      "corners": [
+        [
+          -78.03,
+          371.79
+        ],
+        [
+          -59.55,
+          371.47
+        ],
+        [
+          -59.56,
+          372.79
+        ],
+        [
+          -78.04,
+          373.02
+        ]
+      ],
+      "evidence": "Pale apron between the existing lot and white roof edge. Keep the existing stalls and lot 39."
+    },
+    {
+      "id": "Main.angled",
+      "outlines": [
+        4708,
+        5300
+      ],
+      "kind": "asphalt",
+      "corners": [
+        [
+          -89.41,
+          419.36
+        ],
+        [
+          -33.32,
+          418.56
+        ],
+        [
+          -30.03,
+          420.38
+        ],
+        [
+          -29.88,
+          441.12
+        ],
+        [
+          -33.34,
+          442.43
+        ],
+        [
+          -48.03,
+          442.42
+        ],
+        [
+          -48.12,
+          445.27
+        ],
+        [
+          -73.98,
+          445.24
+        ],
+        [
+          -74.15,
+          459.31
+        ],
+        [
+          -88.75,
+          459.22
+        ]
+      ],
+      "evidence": "Dark parking surface between red-edged roofs. Repeated pale diagonal markings in three rows. Line spacing and clipped row lengths estimated. No vehicles or curbs added.",
+      "lines": [
+        [
+          -81.6,
+          420.19,
+          2.87,
+          -0.022,
+          16,
+          2.91,
+          4.9
+        ],
+        [
+          -78,
+          427.1,
+          2.88,
+          -0.021,
+          15,
+          2.94,
+          4.87
+        ],
+        [
+          -71.95,
+          444.91,
+          2.93,
+          -0.025,
+          7,
+          -2.95,
+          -4.86
+        ]
+      ]
+    },
+    {
+      "id": "Chestnut.shared",
+      "outlines": [
+        4251
+      ],
+      "kind": "concrete",
+      "corners": [
+        [
+          115.18,
+          26.65
+        ],
+        [
+          138.67,
+          26.69
+        ],
+        [
+          138.67,
+          40.17
+        ],
+        [
+          126.6,
+          40.17
+        ],
+        [
+          126.6,
+          37.3
+        ],
+        [
+          115.19,
+          37.3
+        ]
+      ],
+      "evidence": "Exposed pale pavement along the western return north of the existing lot 54. Draw once for the entire roof."
+    },
+    {
+      "id": "Chestnut.retail",
+      "outlines": [
+        4905
+      ],
+      "kind": "concrete",
+      "corners": [
+        [
+          156.35,
+          109.98
+        ],
+        [
+          173.61,
+          109.85
+        ],
+        [
+          173.78,
+          148.35
+        ],
+        [
+          155.63,
+          148.07
+        ],
+        [
+          155.37,
+          141.81
+        ],
+        [
+          156.37,
+          138.94
+        ]
+      ],
+      "evidence": "Light vehicle court west of the large flat roof, distinct from the existing dark parking lot 58."
+    },
+    {
+      "id": "Chestnut.corner",
+      "outlines": [
+        4905
+      ],
+      "kind": "asphalt",
+      "corners": [
+        [
+          153.13,
+          83.94
+        ],
+        [
+          172.39,
+          83.94
+        ],
+        [
+          172.49,
+          108.26
+        ],
+        [
+          153.24,
+          108.5
+        ]
+      ],
+      "evidence": "The dark paving continues west of lot 58 to the neighboring roof. Width clipped to leave the existing spaces unchanged."
+    },
+    {
+      "id": "Fourth.bend",
+      "outlines": [
+        2143
+      ],
+      "kind": "drive",
+      "road": "15574859-0-0",
+      "heading": "E",
+      "at": 263.56,
+      "width": 5.08,
+      "stations": [
+        [
+          530.36,
+          263.98,
+          4.24
+        ],
+        [
+          535.64,
+          265.53,
+          3.52
+        ],
+        [
+          543.2,
+          269.79,
+          3.13
+        ],
+        [
+          548.74,
+          272.08,
+          3.25
+        ],
+        [
+          554.28,
+          272.53,
+          3.5
+        ],
+        [
+          560.7,
+          272.63,
+          4.14
+        ]
+      ],
+      "evidence": "Distinct pale curving path through a green yard. The junction at the avenue is shaded and its flare estimated."
+    },
+    {
+      "id": "Fourth.verge",
+      "outlines": [
+        5838,
+        5292
+      ],
+      "kind": "grass",
+      "corners": [
+        [
+          524.56,
+          322.24
+        ],
+        [
+          539.62,
+          322.21
+        ],
+        [
+          539.81,
+          327.93
+        ],
+        [
+          540.12,
+          345.8
+        ],
+        [
+          527.51,
+          345.63
+        ],
+        [
+          524.58,
+          344.87
+        ]
+      ],
+      "evidence": "Green frontage north of the existing walk and south of the mapped side approach. Trunks remain in place."
+    },
+    {
+      "id": "Fourth.green",
+      "outlines": [
+        5838,
+        826
+      ],
+      "kind": "grass",
+      "corners": [
+        [
+          524.54,
+          293.12
+        ],
+        [
+          540.1,
+          293.12
+        ],
+        [
+          539.6,
+          317.24
+        ],
+        [
+          524.64,
+          317.24
+        ]
+      ],
+      "evidence": "Green strip beneath large tree crowns. Avoid the existing walk. Canopy prevents a reliable trace to the documented garage at 826."
+    },
+    {
+      "id": "Ash.court",
+      "outlines": [
+        5114
+      ],
+      "kind": "concrete",
+      "corners": [
+        [
+          42.03,
+          460.87
+        ],
+        [
+          42.21,
+          436.8
+        ],
+        [
+          45.22,
+          433.03
+        ],
+        [
+          52.34,
+          432.97
+        ],
+        [
+          52.4,
+          439.28
+        ],
+        [
+          60.89,
+          439.1
+        ],
+        [
+          61.04,
+          452.8
+        ],
+        [
+          72.79,
+          452.69
+        ],
+        [
+          72.68,
+          460.87
+        ]
+      ],
+      "evidence": "Pale paved area around the north and west sides of the L-shaped roof. No stall markings resolved."
+    },
+    {
+      "id": "Ash.corner",
+      "outlines": [
+        5956
+      ],
+      "kind": "drive",
+      "road": "15569485-0-0",
+      "heading": "S",
+      "at": 83.56,
+      "width": 5.93,
+      "stations": [
+        [
+          449.06,
+          83.45,
+          5.79
+        ]
+      ],
+      "evidence": "Broad pale run immediately west of the light roof. Extent narrowed at the rear turn."
+    },
+    {
+      "id": "Ash.north",
+      "outlines": [
+        4477
+      ],
+      "kind": "drive",
+      "road": "15554172-0-0",
+      "heading": "N",
+      "at": 156.71,
+      "width": 3.06,
+      "stations": [
+        [
+          483.16,
+          156.61,
+          3.04
+        ],
+        [
+          485.87,
+          156.03,
+          3.06
+        ],
+        [
+          497.4,
+          156.02,
+          3.16
+        ]
+      ],
+      "evidence": "Light run west of the roof, partially in shade near a tree. Tapers away from the wall."
+    },
+    {
+      "id": "Ash.walk",
+      "outlines": [
+        4477
+      ],
+      "kind": "walk",
+      "road": "15554172-0-0",
+      "heading": "N",
+      "at": 166.89,
+      "width": 1.02,
+      "stations": [
+        [
+          483.83,
+          166.98,
+          1.02
+        ]
+      ],
+      "evidence": "Straight narrow light path seen between the house and sidewalk, with no visible curb extension.",
+      "tongue": false
+    },
+    {
+      "id": "Ash.east",
+      "outlines": [
+        4552,
+        3953
+      ],
+      "kind": "drive",
+      "road": "15554172-0-0",
+      "heading": "S",
+      "at": 218.35,
+      "width": 3.12,
+      "stations": [
+        [
+          459.25,
+          218.42,
+          2.92
+        ],
+        [
+          445.9,
+          218.36,
+          2.76
+        ]
+      ],
+      "evidence": "Pale continuous run between adjacent roofs. Width reduced where outlines crowd the gap. Shared ground is drawn once."
+    },
+    {
+      "id": "Ash.west",
+      "outlines": [
+        4552
+      ],
+      "kind": "drive",
+      "road": "15554172-0-0",
+      "heading": "S",
+      "at": 204.23,
+      "width": 3.51,
+      "stations": [
+        [
+          453.54,
+          204.18,
+          3.38
+        ],
+        [
+          447.84,
+          203.89,
+          3.14
+        ]
+      ],
+      "evidence": "Pale run west of the same roof, partly hidden toward its south end. Stop short of canopy."
+    },
+    {
+      "id": "AveB.pediment",
+      "outlines": [
+        26
+      ],
+      "kind": "grass",
+      "corners": [
+        [
+          -288.95,
+          -13.41
+        ],
+        [
+          -284.91,
+          -13.39
+        ],
+        [
+          -284.91,
+          -14.22
+        ],
+        [
+          -286.51,
+          -14.26
+        ],
+        [
+          -286.54,
+          -15.34
+        ],
+        [
+          -287.01,
+          -15.35
+        ],
+        [
+          -287.01,
+          -16.88
+        ],
+        [
+          -286.49,
+          -16.88
+        ],
+        [
+          -286.5,
+          -17.99
+        ],
+        [
+          -284.93,
+          -18.03
+        ],
+        [
+          -284.88,
+          -20.18
+        ],
+        [
+          -288.99,
+          -20.35
+        ]
+      ],
+      "evidence": "Retain the observed foundation shrubs and supply a narrow shaded verge. Ground below the canopy is inferred from the vegetation in the exterior photo and the aerial green edge."
+    }
+  ],
+  "unchanged": {
+    "5576": "Roof assignment withheld. Keep parking edge as mapped.",
+    "2275": "Suppressed footprint within existing circulation. No new assignment.",
+    "1083": "Unresolved pale patch. No supported approach to this outline.",
+    "1139": "Rear roof separate from the street home 7191. No connection assigned.",
+    "5455": "Pale strip to the west conflicts with path 72 and the building margin. Keep existing path and street.",
+    "5966": "Tree cover obscures the front. Keep the existing path and street.",
+    "1220": "Suppressed outline on bare ground. No assignment.",
+    "3918": "Ground crosses a dated roof outline. No assignment.",
+    "665": "Parking and grass overlap an unverified roof. No assignment.",
+    "5748": "Lot 93 already covers the western court. Only the adjacent Van Buren street width changes.",
+    "3884": "Paving already mapped south of the house. No additional strip verified at the porch.",
+    "5011": "No clear paved approach on the north facade. The larger court lies east of the house.",
+    "6950": "Small gap between the street and roof. Aerial evidence does not resolve a distinct opening.",
+    "2234": "Rear structure. Do not infer access from the separate street building.",
+    "5198": "Keep existing access walk to the south. No evidence for a second opening.",
+    "415": "Rear structure obscured by vegetation. Do not infer access from the separate street building."
+  },
+  "streetEdges": {
+    "15573918-0-0": [
+      1
+    ],
+    "15554244-0-0": [
+      -1,
+      1
+    ],
+    "15554214-0-0": [
+      1,
+      -1
+    ],
+    "15574859-0-0": [
+      -1
+    ],
+    "15569485-0-0": [
+      -1
+    ]
+  },
+  "edgeEvidence": "Finish the existing curb and walk geometry on the approach blocks of W Chestnut, W Locust, N Main, N 4th and E Ash. Roadway widths and alignments from land.json. Minor joint spacings, rolled lip and gutter profiles are interpretations."
+}

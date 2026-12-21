@@ -1,5 +1,6 @@
 // Babylon owns all GPU geometry, programs, draw calls and instancing. Keep one
 // VAO per effect and tile. City buffers never need to change with the camera.
+import { ContactField } from './occlusion.js'
 import { ThinEngine } from '@babylonjs/core/Engines/thinEngine.js'
 import '@babylonjs/core/Engines/Extensions/engine.alpha.js'
 import { VertexBuffer, Buffer } from '@babylonjs/core/Buffers/buffer.js'
@@ -21,6 +22,8 @@ const shared = [
   'shell',
   'leaf',
   'depths',
+  'contactField',
+  'fieldOrigin',
   'unproject',
 ]
 const header = `
@@ -99,6 +102,11 @@ export class GPU {
     if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
       throw Error('Sunlight buffer unavailable')
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+    this.field = new ContactField()
+    this.contactMap = gl.createTexture()
+    gl.bindTexture(gl.TEXTURE_2D, this.contactMap)
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RG8, this.field.size, this.field.size)
+    this.sampler(gl.LINEAR)
     this.leaf = gl.createTexture()
     gl.bindTexture(gl.TEXTURE_2D, this.leaf)
     gl.texImage2D(
@@ -182,6 +190,8 @@ export class GPU {
     gl.uniform1f(at('shell'), shell)
     gl.uniform1i(at('leaf'), 0)
     gl.uniform1i(at('depths'), 1)
+    gl.uniform1i(at('contactField'), 3)
+    gl.uniform3fv(at('fieldOrigin'), this.field.origin)
   }
   // The same Blender prototypes cover every district. Compact only the
   // visible placements, then draw each prototype at most once per LOD.
@@ -243,6 +253,14 @@ export class GPU {
     gl.viewport(0, 0, shadow ? this.size : gl.drawingBufferWidth, shadow ? this.size : gl.drawingBufferHeight)
     gl.clearColor(0.815, 0.859, 0.874, 1)
     gl.clear(gl.DEPTH_BUFFER_BIT | (shadow ? 0 : gl.COLOR_BUFFER_BIT))
+    if (!shadow && !fast && !u.inside) {
+      gl.activeTexture(gl.TEXTURE3)
+      gl.bindTexture(gl.TEXTURE_2D, this.contactMap)
+      const field = this.field
+      if (field.rebuild(view.world, view.loaded, u.foot.x, -u.foot.z)) {
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, field.size, field.size, gl.RG, gl.UNSIGNED_BYTE, field.bytes)
+      }
+    }
     gl.activeTexture(gl.TEXTURE1)
     gl.bindTexture(gl.TEXTURE_2D, shadow ? null : this.depth)
     gl.activeTexture(gl.TEXTURE0)

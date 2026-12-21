@@ -1,0 +1,37 @@
+{
+  "version": "8e856f63a1de796f5aff3a34e6b0c2250c9b3d59",
+  "content": "5e55f8ed1f2572705e8c36c0893a6751f480013928da35e547a60b70e56b542b",
+  "origin": "https://mcl.test/",
+  "browser": "156.0.8078.79",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "touchEmulation": true,
+  "views": [
+    {
+      "name": "wallace",
+      "pose": [
+        -949,
+        -345,
+        -2.74
+      ],
+      "ids": [],
+      "tiles": [
+        [
+          "-4_-1",
+          14416
+        ]
+      ],
+      "sha256": "530b1b3060ed85c5016ab1ed245d26abbc3120d5e5b02d01ba57ed1ee19fe5ea",
+      "delta": {
+        "meanAbsRGB": 42.913940535504516,
+        "fractionOver10": 0.9343966460080204
+      }
+    }
+  ],
+  "movement": [],
+  "errors": [],
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "comparedWith": "f58abf4d879c3e27a3c39c6ad17818a0cb34b30d"
+}

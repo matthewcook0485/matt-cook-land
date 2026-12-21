@@ -56,6 +56,11 @@ try {
     window.crossings = []
     window.decodes = []
     window.Worker = class extends Worker {
+      postMessage(...args) {
+        // Tile fetches run inside the worker. Record when the renderer first asks for this tile.
+        if (args[0].key === '-2_0') window.firstRequest ??= Math.round(performance.now())
+        return super.postMessage(...args)
+      }
       constructor(...args) {
         super(...args)
         this.addEventListener('message', ({ data }) => {
@@ -93,7 +98,8 @@ try {
   }, report.pose)
   await page.click('#help')
   await page.click('#restore')
-  await page.waitForFunction(() => window.pose?.[1] === -13.5 && window.sample().detail === 'full')
+  await page.waitForFunction(([x, y]) => window.pose?.[0] === x &&
+    window.pose[1] === y && window.sample().detail === 'full', report.pose)
   const snapshot = () => page.evaluate(() => window.sample())
   const pass = (axis, threshold) => page.waitForFunction(([a, t]) => window.pose[a] < t, [axis, threshold])
   async function capture(name) {
@@ -130,8 +136,7 @@ try {
   report.finish = await snapshot()
   Object.assign(report, await page.evaluate(() => ({
     crossings: window.crossings, decodes: window.decodes,
-    firstRequest: performance.getEntriesByType('resource')
-      .filter((e) => e.name.includes('/chunks/-2_0-')).map((e) => Math.round(e.startTime))[0],
+    firstRequest: window.firstRequest,
   })))
   assert.equal(report.finish.camera, 'car')
   assert.equal(report.finish.current, '-2_0')
@@ -139,7 +144,9 @@ try {
   const arrival = report.crossings.find((s) => s.current === '-2_0')
   const decode = report.decodes.find((s) => s.tile === '-2_0')
   assert.ok(report.firstRequest > report.start.ms && report.firstRequest < arrival.ms)
-  assert.ok(decode && decode.ms < arrival.ms)
+  assert.ok(decode && decode.ms >= report.firstRequest && decode.ms < arrival.ms)
+  assert.equal(decode.detail, 'moving')
+  assert.equal(arrival.state, 'ready')
   assert.deepEqual(report.errors, [])
 } catch (error) {
   console.error(await page.evaluate(() => window.sample()).catch(() => null))

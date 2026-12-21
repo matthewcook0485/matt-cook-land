@@ -182,6 +182,16 @@ try {
       await page.waitForLoadState('networkidle')
     }
     await page.waitForTimeout(550)
+    // The DOM can already say "full" while the compositor still displays the
+    // previous low-resolution movement frame, especially at the first restore.
+    if (citywide) {
+      await full()
+      const settled = await page.locator('#scene').evaluate(async (canvas) => {
+        for (let i = 0; i < 3; i++) await new Promise((next) => requestAnimationFrame(next))
+        return canvas.dataset.detail === 'full' && canvas.width >= innerWidth && canvas.height >= innerHeight
+      })
+      assert.ok(settled, 'Unsettled display resolution at ' + name)
+    }
     const file = resolve(out, name + suffix)
     await page.screenshot({ path: file, scale: 'css', ...(citywide ? { quality: 94 } : {}) })
     await page.keyboard.press('h')

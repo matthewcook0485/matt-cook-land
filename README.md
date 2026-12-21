@@ -64,6 +64,7 @@ blender -b -Y --factory-startup --python-exit-code 1 -P tests/architecture_scene
 blender -b -Y --factory-startup --python-exit-code 1 -P tests/life_scene.py
 blender -b -Y --factory-startup --python-exit-code 1 -P tests/yards_scene.py -- --chunks
 blender -b -Y --factory-startup --python-exit-code 1 -P tests/trade_scene.py -- dist/chunks
+blender -b -Y --factory-startup --python-exit-code 1 -P tests/parks_scene.py -- dist/chunks
 node tests/continuous.mjs
 ```
 

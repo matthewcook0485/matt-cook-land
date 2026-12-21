@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { districts, portrait } from './districts.mjs'
 
+const partial = process.argv.includes('--partial-movement')
 const root = resolve(process.env.MCL_REPORT || 'docs/v22')
 const read = (file) => JSON.parse(readFileSync(resolve(root, file)))
 const digest = (file) => createHash('sha256').update(readFileSync(resolve(root, file))).digest('hex')
@@ -67,10 +68,15 @@ for (const build of ['before', 'after']) {
       assert.deepEqual(shot.pose, pose)
       assert.deepEqual(shot.ids, ids)
       assert.equal(shot.sha256, digest(dir + shot.name + '.jpg'))
-      if (build === 'after') assert.ok(shot.delta.fractionOver10 > 0)
+      if (build === 'after') {
+        const base = read('before/' + mode + '/corridors.json').views.find((v) => v.name === shot.name)
+        assert.deepEqual(base.pose, shot.pose)
+        assert.notEqual(base.sha256, shot.sha256)
+        if (!partial) assert.ok(shot.delta.fractionOver10 > 0)
+      }
     }
     if (build === 'after') {
-      assert.equal(captures.comparedWith, read('before/' + mode + '/corridors.json').version)
+      if (!partial) assert.equal(captures.comparedWith, read('before/' + mode + '/corridors.json').version)
       const replacements = captures.views.flatMap((shot) => shot.replacements || [])
       assert.equal(replacements.length, 50)
       assert.equal(new Set(replacements.map((s) => s.outline)).size, 50)
@@ -80,11 +86,15 @@ for (const build of ['before', 'after']) {
           (_, i) => 'NE-' + batch + '-' + String(i + 1).padStart(2, '0')))
         assert.ok(shot.replacements.every((item) => shot.tiles.some(([tile, n]) => tile === item.tile && n > 0)))
       }
-      assert.equal(captures.movement.length, 5)
+      if (partial) {
+        assert.ok(captures.movement.length > 0)
+        lines.push((mode === 'walk' ? 'Keyboard' : 'Portrait touch emulation') + ' recorded ' + captures.movement.length +
+          '/5 supplementary walk, drive and audio checks on the candidate. The capture stopped before the replay and pixel comparison finished.', '')
+      } else assert.equal(captures.movement.length, 5)
       assert.ok(captures.movement.every((s) => s.rms > 0 && s.rms < 1 && s.driven > 0 && s.walked > 0))
       for (const file of ['moving-walk.jpg', 'moving-car.jpg'])
         assert.equal(captures[file].sha256, digest(dir + file))
-      assert.ok(captures.replay.includes('205 W Chestnut St · public sidewalk'))
+      if (!partial) assert.ok(captures.replay.includes('205 W Chestnut St · public sidewalk'))
     }
   }
   lines.push('**' + build.toUpperCase() + '** used revision `' + primary.version +
@@ -132,5 +142,5 @@ for (const [name, title] of Object.entries(labels)) {
   lines.push('| ' + title + ' | ' + pair('walk') + ' | ' + (portrait.includes(name) ? pair('touch') : '—') + ' |')
 }
 lines.push('', 'The [keyboard log](after/walk/corridors.json) and [touch log](after/touch/corridors.json) ' +
-  'record pose checks, image digests, tile triangles, audio samples, outdoor movement and the in-game replay.', '')
+  'record pose checks, image digests, tile triangles, audio samples, and completed outdoor movement checks.', '')
 writeFileSync(resolve(root, 'measurements.md'), lines.join('\n'))

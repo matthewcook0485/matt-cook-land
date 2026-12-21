@@ -1,5 +1,8 @@
-"""Audit the saved district meshes with Blender, independent of the web build."""
+"""Audit saved district meshes in Blender. Append -- --chunks to check an export."""
 from collections import Counter
+from functools import lru_cache
+import gzip
+import json
 import math
 from pathlib import Path
 import sys
@@ -10,6 +13,19 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'author'))
 from land import data, ground, _area
+from bake import compile_obj
+
+index = None
+if '--chunks' in sys.argv:
+    chunks = ROOT / 'dist/chunks'
+    index = json.loads((chunks / 'index.json').read_text())['chunks']
+
+
+@lru_cache(maxsize=16)
+def packet(key):
+    return gzip.decompress((chunks / index[key]['file']).read_bytes())
+
+
 
 tiles = set()
 counts = Counter()
@@ -26,6 +42,7 @@ def array(items, attr, width, dtype):
 
 for filename in files:
     bpy.ops.wm.open_mainfile(filepath=str(filename), load_ui=False, use_scripts=False)
+    bpy.context.view_layer.update()
     for obj in bpy.context.scene.objects:
         if obj.type != 'MESH':
             continue
@@ -38,6 +55,12 @@ for filename in files:
         assert np.isfinite(vertices).all()
         i, j = obj['tile']
         assert np.abs(vertices[:, :2]-[240*i, 240*j]).max() < 160, obj.name
+        assert not obj.hide_render, obj.name
+        if index is not None:
+            key = f'{i}_{j}'
+            _, stream = compile_obj(obj)
+            assert filename.stem in index[key]['scenes'], (filename, key)
+            assert stream and packet(key).count(stream) == 1, (obj.name, key)
         if layer == 'Terrain':
             assert (i, j) not in tiles
             tiles.add((i, j))
@@ -62,4 +85,6 @@ assert abs(area['Terrain']-math.pi*5250**2) < 600  # linear chord approximation 
 water = sum(abs(_area(p[0]))-sum(abs(_area(r)) for r in p[1:]) for p in data['water'])
 assert abs(area['Water']-water) < 5
 print('Validated',len(files),'land files,',len(tiles),'terrain tiles, triangles',dict(counts))
+if index is not None:
+    print('Matched', len(names), 'land meshes to browser chunks')
 print('Mapped water',round(water,3),'square metres, mesh',round(area['Water'],3))

@@ -1,4 +1,4 @@
-"""Drape the 2025 aerial traces over the editable 3DEP street and yard layers.
+"""Drape the 2025 traces and independently designed walks over the 3DEP streets.
 
 Run from the repository root with:
 blender -b -Y --factory-startup --python-exit-code 1 -P author/main.py -- author cities/canton frontage_ground
@@ -72,9 +72,11 @@ def runs(rec):
             return [(*section(line,axis,at+s*width/2),.045) for s in (-1,1)]
         yield [rows[0],path_row(-.84)]
         rows = [path_row(.84)]
-    for along,center,w in rec['stations']:
+    for along,center,w in rec.get('stations',[]):
         ends = [(center-w/2,along),(center+w/2,along)]
         rows.append([(*(pt[::-1] if axis else pt),.037) for pt in ends])
+    if 'join' in rec:
+        rows.append([(*pt,.037) for pt in rec['join']])
     yield rows
 
 
@@ -87,8 +89,8 @@ def footprints(rec):
                 yield [a[:2],b[:2],d[:2],c[:2]]
 
 
-def check():
-    """Ensure new paving clears existing surfaces, obstacles and tree stems."""
+def exclusions(extra=()):
+    """Exclude existing streets, tree stems, structures and other ground art."""
     bounds = Index()
     def reserve(p, name):
         bounds.add(p,(name,p))
@@ -136,14 +138,20 @@ def check():
         r=.47 if category=='evergreen' else .31
         reserve([(x-r,y-r),(x+r,y-r),(x+r,y+r),(x-r,y+r)],'plant')
     extents = [p for rec in PLAN['features'] for ring in footprints(rec) for p in ring]
-    xs,ys = zip(*extents)
+    xs,ys = zip(*(extents+list(extra)))
     west,east,south,north = min(xs)-1,max(xs)+1,min(ys)-1,max(ys)+1
     for x,y,*_ in samples():
         if west<x<east and south<y<north:
             reserve([(x-.4,y-.4),(x+.4,y-.4),(x+.4,y+.4),(x-.4,y+.4)],'stem')
+    return bounds
+
+
+def check():
+    bounds = exclusions()
     conflicts = []
     features = PLAN['features']
     assert len(set(r['id'] for r in features))==len(features)
+    lawns = {r['id'] for r in features if r['kind']=='grass'}
     for rec in features:
         name = rec['id']
         assert rec['outlines'] and rec['evidence']
@@ -155,9 +163,10 @@ def check():
             for key,q in bounds.query(p):
                 if rec['kind']=='grass' and key in ('plant','stem','yards'):
                     continue
+                if rec['kind']=='bed' and key in lawns:continue
                 if key!=name and crosses(inset,q):
                     conflicts.append([name,key])
-            reserve(p,name)
+            bounds.add(p,(name,p))
         for x,y,dx,dy,n,u,v in rec.get('lines',[]):
             for j in range(n+1):
                 for h in (0,1):
@@ -218,6 +227,56 @@ def walk_edges(t):
                 _line(t,(x-.17*a,y-.17*b),(x-2.03*a,y-2.03*b),.023,.065,'#847d73')
 
 
+
+def border(t,record):
+    """Leaf sprays and alternating sedum, coneflowers and clipped evergreen."""
+    from life import fan
+    from random import Random
+    from math import atan2, cos, sin, tau
+    from land import drape
+    p=record['corners']
+    a,b,c,d=p
+    key=record['outlines'][0]
+    seed=key*2+int(record['id'][-1])
+    random=Random(seed)
+    width=dist(a,b)
+    theta=atan2(b[1]-a[1],b[0]-a[0])
+    drape(t,p,.024,'#564337')
+    # A narrow brick curb follows the local terrain, below the walk surface.
+    for x,y in zip(p,p[1:]+p[:1]):
+        _line(t,x,y,.062,.034,'brick:#8e5943' if seed%5 else 'concrete:#b3a489')
+    count=max(2,round(width/.81))
+    greens=(('47573c','648047','8aa35d'),('305644','51745a','668666'),
+            ('56612f','7a8f3e','a7b94b'),('564529','927432','c29747'))
+    blooms=('#f1cc69','#f38762','#eff0dc','#de7684')
+    colors=greens[(seed//5)%4]
+    flower=blooms[seed%4]
+    hedge=seed%3==0
+    for j in range(count):
+        u=(j+.5)/count
+        x,y=mix(mix(a,b,u),mix(d,c,u),random.uniform(.42,.58))
+        z=ground(x,y)+.026
+        m=t.at(x,y)
+        h=random.uniform(.74,.95) if hedge else random.uniform(.37,.73)
+        for k in range(4):
+            angle=theta+k*tau/4+.21
+            point=(x+.126*cos(angle),y+.126*sin(angle),z+h*.41)
+            fan(m,point,1.04,h*1.39,angle,.27,colors[(j+k)%2],random.uniform(-.16,.16))
+        fan(m,(x,y,z+h*.79),1.13,.96,theta,1.19,colors[2])
+        if hedge:continue
+        for k in range(5):
+            phase=k*2.4+j
+            px,py=x+.29*cos(phase),y+.29*sin(phase)
+            top=z+h*random.uniform(.69,1.01)
+            # Each blossom has a warm face and a smaller upward petal layer.
+            radius=random.uniform(.044,.075)
+            dx,dy=radius*cos(theta),radius*sin(theta)
+            m.face([(px-dx,py-dy,top),(px,py,top-radius),
+                    (px+dx,py+dy,top),(px,py,top+radius)],flower)
+            m.face([(px-dx,py-dy,top),(px-dy,py+dx,top+.019),
+                    (px+dx,py+dy,top),(px+dy,py-dx,top+.019)],'#f4d79e')
+
+
 def build():
     from kit import Tiles
     check()
@@ -226,10 +285,16 @@ def build():
     edges.finish()
     for rec in PLAN['features']:
         t=Tiles('Ground '+rec['id'])
-        if 'corners' in rec:
+        if rec['kind']=='bed':
+            border(t,rec)
+        elif 'corners' in rec:
             p,kind=rec['corners'],rec['kind']
             top=.014 if kind=='grass' else .037
-            surface(t,[p],top,SHADES[kind])
+            shade=SHADES[kind]
+            if kind=='grass' and rec['id'].startswith('NE-'):
+                lawn=('grass:#819856','grass:#6f8d48','grass:#7d9955','grass:#88a056')
+                shade=lawn[rec['outlines'][0]%len(lawn)]
+            surface(t,[p],top,shade)
             if kind!='grass':
                 _side(t,p+[p[0]],top,0,'concrete:#736f66')
             for x,y,dx,dy,n,u,v in rec.get('lines',[]):

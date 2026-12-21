@@ -145,7 +145,10 @@ def main():
     rings={b['id']:b['p'] for b in read(a.buildings)}
     require(not (EXCLUDED.keys() & rings.keys()),'Unexpected active historical candidate')
     rings.update(EXCLUDED)
-    rows=read(a.review or a.buildings.with_name('frontage-review.json'))
+    # The fixed survey tile belongs to batches 01–05 only. The later
+    # art-directed profiles have their own coverage check in check_frontage_scene.
+    rows=[r for r in read(a.review or a.buildings.with_name('frontage-review.json'))
+          if int(r['id'][3:5])<=5]
     zones=read(a.zones or a.buildings.with_name('frontage-zones.json'))
     require(len(rows)==50 and {r['id'] for r in rows}=={f'NE-{i:02}-{j:02}' for i in range(1,6) for j in range(1,11)},'ID mismatch')
     require(len({r['outline'] for r in rows})==47,'Unexpected candidate count')

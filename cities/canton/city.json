@@ -30,13 +30,53 @@
       "description": "The numbered shopfronts face west across the park."
     },
     {
+      "name": "West Pine Street",
+      "pose": [-341, -201, 2.45],
+      "description": "An imagined block of porches and gables on the mapped street."
+    },
+    {
+      "name": "Sunspur Drive-In",
+      "pose": [22, 1073, 1.38],
+      "description": "A fictional North Main restaurant. Walk around the canopy and order lane."
+    },
+    {
+      "name": "South First Avenue",
+      "pose": [110, -411, 1.1],
+      "description": "Front gardens, steps and façades are interpretations of this block."
+    },
+    {
+      "name": "West Elm Street",
+      "pose": [-385, -73, -2.56],
+      "description": "An exterior study west of the square. Rooflines and finishes are art-directed."
+    },
+    {
+      "name": "North Third Avenue",
+      "pose": [390, 167, -1],
+      "description": "Walk north along the new exterior studies. Windows and doors are imagined."
+    },
+    {
+      "name": "West Spruce Street",
+      "pose": [-393, 349, -0.7],
+      "description": "A residential streetscape built around the mapped outlines."
+    },
+    {
+      "name": "Fourth Avenue works",
+      "pose": [562, -798, -1.26],
+      "description": "A fictional industrial frontage near the railway."
+    },
+    {
+      "name": "Lake Canton shoreline",
+      "pose": [4653.1, 1950, -2.23],
+      "description": "Walk beside the reeds south of Lake Breeze Drive."
+    },
+    {
       "name": "East Elm Street",
       "pose": [
         51,
         -66,
         2.58
       ],
-      "description": "Across Elm, look for the tilted drink above the tea shop. The three unlettered fronts are estimates."
+      "description": "Across Elm, look for the tilted drink above the tea shop. The three neighboring shop signs are fictional."
     },
     {
       "name": "West Chestnut porches",

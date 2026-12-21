@@ -60,7 +60,7 @@ def write(layer):
 
 if mode in ('author','proof'):
     import importlib
-    layers=['square','rooms','habitat','land','buildings','landmarks','life','access','yards','additions','redcrest','school','schoolyard','library_street','frontages','frontage_ground']
+    layers=['square','rooms','habitat','land','buildings','landmarks','life','access','additions','redcrest','school','schoolyard','library_street','frontages','yards','frontage_ground','trade','parks']
     if proof: layers=['square','land']
     elif len(args)>2: layers=args[2:]
     for layer in layers:
@@ -71,7 +71,7 @@ if mode in ('author','proof'):
         else: mod.build()
         if layer=='frontages':
             (city/'frontage-collision.json').write_text(json.dumps(mod.RINGS,indent=2)+'\n')
-        if layer=='life':kit.plant()
+        if layer in ('life','trade','parks'): kit.plant()
         if layer=='square':
             import sign
             # The base frontage is saved and reopened before the independent edit.

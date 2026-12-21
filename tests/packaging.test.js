@@ -59,7 +59,7 @@ test(
           .map((f) => f.slice(0, -6))
           .sort(),
       )
-      assert.equal(instances, 132587)
+      assert.equal(instances, 132590)
       const { active, reserved } = JSON.parse(readFileSync('cities/canton/replacements.json'))
       assert.equal(city.details.length, active.filter(a => a.format !== 'mcl').length)
       for (const a of active) {

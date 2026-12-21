@@ -1,3 +1,4 @@
+import { skyline } from './author/horizon.mjs'
 import { approvedRooms } from './src/eligibility.js'
 import {
   readdirSync,
@@ -76,6 +77,11 @@ const revisedFronts = new Map(
   review.filter(r => r.primary === r.id && ['replace', 'combine'].includes(r.decision))
     .map(r => [r.outline, r.edge]),
 )
+const trade = read('trade', {})
+const parks = read('parks', {})
+const noLabel = new Set(review.filter(r => r.suppressLabel).map(r => r.outline))
+const artHeights = new Map(review.filter(r => r.design && r.primary === r.id && revisedFronts.has(r.outline))
+  .map(r => [r.outline, r.design.eave]))
 const stops = read('stops', [])
 if (
   new Set(stops.map((s) => s.id)).size !== stops.length ||
@@ -120,15 +126,19 @@ const world = {
     id,
     p,
     parts,
-    h,
+    h: artHeights.get(id) ?? h,
     status,
-    name,
+    name: trade.names?.[id] ?? (noLabel.has(id) ? undefined : name),
+    fictional: trade.names?.[id] ? true : undefined,
     front: revisedFronts.get(id) ?? front,
   })),
   obstacles: [
     square,
     life,
     landmarks,
+    trade,
+    parks,
+    read('stoops', {}),
     read('yards', {}),
     read('access', {}),
     { obstacles: approaches.map(({ p }) => p) },
@@ -211,6 +221,7 @@ if (!proof) {
         throw Error('Missing instance source ' + name + ' in ' + k)
 }
 const hash = (b) => createHash('sha256').update(b).digest('hex')
+if (!proof) world.skyline = skyline(world, dest + 'chunks/')
 const payload = gzipSync(JSON.stringify(world), { mtime: 0 })
 writeFileSync(dest + 'city.mcl', payload)
 for (const file of [game.map.image, 'land.bin', 'life.webp']) copyFileSync(folder + '/' + file, dest + file)

@@ -1,10 +1,10 @@
 {
   "name": "matt-cook-land",
   "type": "module",
-  "version": "21.0.0",
+  "version": "22.0.0",
   "private": true,
   "scripts": {
-    "author": "blender -b -t 3 --factory-startup --python-exit-code 1 -P author/main.py -- author",
+    "author": "blender -b -Y -t 3 --factory-startup --python-exit-code 1 -P author/main.py -- author",
     "build": "node build.mjs",
     "test": "node --test tests/*.test.js",
     "check": "npm run build && npm test",

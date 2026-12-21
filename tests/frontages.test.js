@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
 import { readFileSync, existsSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { World } from '../src/world.js'
@@ -16,12 +17,12 @@ const built = release?.city === 'canton' && !release.proof
 const pkg = built && JSON.parse(gunzipSync(readFileSync('dist/city.mcl')))
 const hash = bytes => createHash('sha256').update(bytes).digest('hex')
 
-test('all 50 decisions reconcile the frozen reservations and checked Blender source', () => {
+test('all 100 decisions reconcile the frozen reservations and checked Blender source', () => {
   assert.deepEqual(review.map(r => r.id), slots.map(s => s.frontage))
-  assert.equal(new Set(review.map(r => r.outline)).size, 47)
+  assert.equal(new Set(review.map(r => r.outline)).size, 97)
   assert.deepEqual(recipe.records.map(r => r.id), selected.map(r => r.id))
-  assert.equal(selected.length, 41)
-  assert.equal(new Set(selected.map(r => r.outline)).size, 38)
+  assert.equal(selected.length, 91)
+  assert.equal(new Set(selected.map(r => r.outline)).size, 88)
   assert.deepEqual(review.filter(r => r.decision === 'retain').map(r => [r.outline, r.streetOutline]),
     [[1139,7191],[2234,4624],[415,6142]])
   assert.deepEqual(review.filter(r => r.decision === 'block').map(r => r.outline),
@@ -30,11 +31,15 @@ test('all 50 decisions reconcile the frozen reservations and checked Blender sou
   assert.equal(intake.length, 50)
   assert.equal(new Set(intake.map(line => line.split(',').at(-2))).size, 50)
   for (const [index,r] of review.entries()) {
-    const fields = intake[index].trim().split(',')
-    assert.equal(fields[0], r.id)
-    assert.equal(fields[1], 'match')
-    assert.equal(fields.at(-1), recipe.sources[r.id.slice(3,5)])
-    assert.ok(r.naip && r.reason)
+    assert.match(recipe.sources[r.id.slice(3,5)], /^[0-9a-f]{64}$/)
+    assert.ok(r.reason)
+    if (index < 50) {
+      const fields = intake[index].trim().split(',')
+      assert.equal(fields[0], r.id)
+      assert.equal(fields[1], 'match')
+      assert.equal(fields.at(-1), recipe.sources[r.id.slice(3,5)])
+      assert.ok(r.naip)
+    }
     if (selected.includes(r)) {
       assert.equal(r.outline, slots[index].outline)
       const item = recipe.records.find(s => s.id === r.id)
@@ -46,6 +51,41 @@ test('all 50 decisions reconcile the frozen reservations and checked Blender sou
     }
   }
   assert.doesNotMatch(JSON.stringify(recipe), /Lot_Grass|_lot|parcel|_out\d|\.py\b|\.png\b|\/workspace/i)
+})
+
+test('the second 50 fit their original wall loops and have independent, graded approaches', () => {
+  const studies = review.filter(r => r.design)
+  const houses = new Map(read('buildings').map(b => [b.id, b]))
+  const collision = read('frontage-collision')
+  const terrain = read('frontage-ground').features.filter(r => r.id.startsWith('NE-'))
+  assert.equal(studies.length, 50)
+  assert.equal(new Set(studies.map(r => r.outline)).size, 50)
+  assert.equal(terrain.filter(r => r.kind === 'walk').length, 49)
+  assert.equal(terrain.filter(r => r.kind === 'drive').length, 40)
+  assert.equal(terrain.filter(r => r.kind === 'bed').length, 100)
+  for (const [k,r] of studies.entries()) {
+    assert.equal(r.id, 'NE-' + String(6+Math.floor(k/10)).padStart(2,'0') + '-' + String(1+k%10).padStart(2,'0'))
+    assert.equal(r.sourceFacade,'inferred')
+    assert.equal(r.scope,'exterior only')
+    assert.equal(r.confidence,'art-directed')
+    const b = houses.get(r.outline)
+    const item = recipe.records.find(s => s.id === r.id)
+    assert.equal(item.wallFaces.length, b.p.length)
+    assert.deepEqual(r.anchors,[b.p[r.edge],b.p[(r.edge+1)%b.p.length]])
+    assert.ok(item.anchorError <= .005 && item.registrationShift < 1.5 && item.alignedWallError <= .05)
+    assert.ok(item.openings.some(([name])=>name==='door_slab'))
+    assert.ok(r.design.eave >= 2.9 && r.design.eave <= 7 && r.design.rise > 1 && r.design.rise <= 3.5)
+    const walk = terrain.find(t=>t.id===r.id+'.entry' || t.id===r.id+'.court')
+    assert.deepEqual(walk.outlines,[r.outline])
+    const [a,z] = collision.filter(t=>t.id===r.id).at(-1).p
+    const dx=z[0]-a[0], dy=z[1]-a[1]
+    for (const [x,y] of walk.join || walk.corners.filter((_,i)=>i===0 || i===3)) {
+      assert.ok(Math.abs((x-a[0])*dy-(y-a[1])*dx) < .0001, r.id)
+      const along = ((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)
+      assert.ok(along >= 0 && along <= 1, r.id)
+    }
+  }
+  assert.doesNotMatch(JSON.stringify([studies,terrain]), /parcel|_lot|lot_ring|\.py\b|https?:|\/workspace|address|private|inventory_origin/i)
 })
 
 test('the compiled game contains one exact Blender packet per revised shell, with no tenant copies',
@@ -67,6 +107,8 @@ test('the compiled game contains one exact Blender packet per revised shell, wit
       const b = pkg.buildings.find(b => b.id === row.outline)
       if (row.id === row.primary) assert.equal(b.front,row.edge)
       assert.equal(b.status, row.evidence)
+      if (row.design) assert.equal(b.h, row.design.eave)
+      if (row.suppressLabel) assert.equal(b.name, undefined)
       for (const [x,y] of b.p) {
         let anchored = false
         for (let off = 0; off < part.length && !anchored; off += 40)
@@ -114,6 +156,35 @@ test('every reviewed street edge and step stays solid before streaming and appro
     assert.equal(new Set(ground.features.map(f=>f.id)).size,ground.features.length)
     for (const f of ground.features) assert.ok(f.evidence && f.outlines.length, f.id)
     assert.deepEqual(pkg.rooms,[])
+  })
+
+test('the player can reach all new steps from their approach, with every world obstacle enabled',
+  {skip: !built}, () => {
+    const world = new World(pkg)
+    // Read the same mitered sidewalk coordinates as the Blender terrain pass.
+    const rows = JSON.parse(execFileSync('python3', ['-c', `
+import sys,json
+sys.path.insert(0,'author')
+from frontage_ground import PLAN, runs
+rows={}
+for r in PLAN['features']:
+    if r['id'].startswith('NE-') and r['kind']=='walk':
+        rows[r['id']]=list(runs(r))[-1]
+    if r['id']=='NE-08-05.court':
+        a,b,c,d=r['corners']
+        rows[r['id']]=[[b,c],[a,d]]
+print(json.dumps(rows))
+`], {encoding:'utf8'}))
+    assert.equal(Object.keys(rows).length, 50)
+    for (const [id,[[a,b],[c,d]]] of Object.entries(rows)) {
+      const [x,y] = a.map((v,k)=>(v+b[k])*.5)
+      const [u,v] = c.map((v,k)=>(v+d[k])*.5)
+      const length = Math.hypot(u-x,v-y)
+      assert.ok(length > .15,id)
+      for (let t=id.endsWith('.court') ? 0 : -.53; t<length-.32; t+=.1)
+        assert.ok(world.clear(x+(u-x)*t/length,y+(v-y)*t/length,.28),id+' at '+t)
+      assert.equal(world.clear(u,v,.28),false,id)
+    }
   })
 
 test('contact shadows follow metre positions and local terrain, remaining stable between field updates', () => {

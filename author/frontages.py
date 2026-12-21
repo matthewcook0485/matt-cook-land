@@ -1,4 +1,4 @@
-"""Exterior-only registration for the five Canton neighborhood deliveries.
+"""Exterior-only registration for the ten Canton neighborhood deliveries.
 
 Rebuild purely from the approved, normalized mesh recipe:
   blender -b -Y --factory-startup --python-exit-code 1 -P author/frontages.py
@@ -9,7 +9,7 @@ The import reads data, never actions, expressions, modifiers, text or libraries.
 Recreate the meshes in a fresh file. No source library links or terrain slabs.
 """
 from pathlib import Path
-import sys, json, re, argparse, hashlib, collections, math
+import sys, json, re, argparse, hashlib, collections, math, csv
 import bpy
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from buildings import RECORDS, Wall, mid, adjacent, pitched, mechanical, BANDS
@@ -107,16 +107,42 @@ def intake(root, selection):
     for row in json.loads(selection.read_text()):
         if row['decision'] in ('replace','combine'):
             key=row['id']
-            if not re.fullmatch(r'NE-0[1-5]-(?:0[1-9]|10)',key):raise ValueError(key)
+            if not re.fullmatch(r'NE-(?:0[1-9]|10)-(?:0[1-9]|10)',key):raise ValueError(key)
             groups[key[3:5]].append((key,row['outline']))
     data={'sources':{},'records':[]}
+    if any(int(group)>5 for group in groups):
+        with (root/'inventory.csv').open(encoding='utf-8-sig') as f:
+            inventory={r['frontage_id']:r['footprint_ml_id'] for r in csv.DictReader(f)}
     for group,rows in sorted(groups.items()):
         f,=(root/('B'+group)).glob('*.blend')
         data['sources'][group]=hashlib.sha256(f.read_bytes()).hexdigest()
         bpy.ops.wm.open_mainfile(filepath=str(f.resolve()),load_ui=False,use_scripts=False)
         if bpy.data.libraries or bpy.context.scene.unit_settings.scale_length!=1:raise ValueError(group)
+        if int(group)>5:
+            spec=json.loads((f.parent/f'spec_batch{group}.json').read_text())
+            if set(spec)!={key for key,_ in rows}:raise ValueError('Batch ID mismatch')
         for key,idx in sorted(rows):
-            data['records'].append(extract(key,idx,idx in (4251,6992)))
+            record=extract(key,idx,idx in (4251,6992))
+            if int(group)>5:
+                # Compare the two independent contributor IDs against our own
+                # ODbL ledger. Only retain registration errors and art parameters.
+                if inventory[key]!=spec[key]['base']['ml_id'] or inventory[key]!=RECORDS[idx]['origin'][0]:
+                    raise ValueError(key+' identity')
+                direction=spec[key]['facade']['dir']
+                c=bpy.data.collections[key]
+                marker=c.objects[key+'_FACADE_'+direction]
+                anchor=c.objects[key+'_ANCHOR_A_SW_GROUND']
+                err=math.dist(tuple(anchor.matrix_world.translation),[*spec[key]['base']['sw_frame'],0])
+                if marker.type!='EMPTY' or err>.005 or record['front']!=direction:
+                    raise ValueError(key+' marker')
+                loop=RECORDS[idx]['p']
+                wall=xyz(c.objects[key+'_walls'])
+                shift=[center((min(a),max(a)))-center((min(b),max(b))) for a,b in zip(zip(*loop),zip(*wall))]
+                delta=max(min(math.dist((x+shift[0],y+shift[1]),p) for p in loop) for x,y,z in wall)
+                if delta>.05 or math.hypot(*shift)>1.5:raise ValueError((key,shift,delta))
+                record.update(anchorError=round(err,5), alignedWallError=round(delta,4),
+                              registrationShift=round(math.hypot(*shift),4))
+            data['records'].append(record)
     return data
 
 def collision(q,key,i,u,w,d,offset=0):
@@ -226,7 +252,7 @@ def porch(q,key,i,f,u,y,trim,roof):
             q.block(u,top-.043,1.385,.044,.054,'concrete:#d5ccbe',depth+(k+1)*sd-.014)
     if kind=='stoop':return
     h=y+2.385
-    d=depth+.19
+    d=1.04 if i==1722 else depth+.19
     q.block(center,h-.1,w+.22,.135,d,trim)
     q.block(center,h+.035,w+.28,.09,d+.035,roof)
     q.block(center,h-.128,w+.14,.032,d-.027,'wood:#a69580')
@@ -237,6 +263,10 @@ def porch(q,key,i,f,u,y,trim,roof):
         q.end(u,h+.126,width,peak,d+.06,trim,roof,trim,d+.046)
         q.face([(u-width*.395,h+.202,d+.061),(u+width*.395,h+.202,d+.061),
                 (u,h+peak-.022,d+.061)],'#d4d1c9')
+    if i==1722:
+        for sign in (-1,1):
+            q.m.beam(q.pos(u+sign*1.1,h-.49,.059),q.pos(u+sign*1.1,h-.105,.817),.055,trim,4)
+        return
     if kind=='enclosed':
         q.block(center,y,w,h-y,depth,trim)
         panes=round(w/1.25)
@@ -248,7 +278,7 @@ def porch(q,key,i,f,u,y,trim,roof):
     count=f.get('columns',2)
     for j in range(count):
         x=center+(w-.34)*(j/(count-1)-.5)
-        if abs(x-u)<.55:continue
+        if any(abs(x-pos)<.55 for pos in f.get("doors",[u])):continue
         side=.19 if i in (23,26) else .138
         q.block(x,y,side,h-y,side,trim,depth-.24)
         for t in (y,h-.225):q.block(x,t,side+.086,.133,side+.082,trim,depth-.281)
@@ -628,6 +658,226 @@ def retail(m,b,rows,z,mat,roof):
                 bay.block(x,-.44,.223,head+.41,.146,STONE)
                 bay.block(x,head-.361,.285,.14,.201,STONE)
 
+# Later deliveries reuse the opening, roof and stair kit above. The elevation
+# studies choose the profile and edge explicitly; no source ground is read.
+STUDIES = {r['id']:r for r in json.loads((CITY/'frontage-review.json').read_text()) if 'design' in r}
+ACCENTS = ('#8d422f','#3c6764','#48583f','#44647a','#875638','#822f33')
+ROOFS = ('#574943','#60595a','#4d5053','#785041','#474d52','#685646')
+TINTS = ('#f3e8d3','#f4efdd','#ede9e1','#e4ddcc')
+
+def street_bays(r,f):
+    """Map relative door and glass stations to bays, retaining an existing study if available."""
+    if f:
+        row=f['front']
+        return list(zip(f.get('frontAt',[(k+.5)/len(row) for k in range(len(row))]),row))
+    seq=sorted((t,'d' if name.startswith('door_') else 'w')
+               for name,side,t,w,a,b in r['openings'] if side==r['front'] and a<2.5)
+    return seq
+
+def elevation_plan(b,r):
+    study=STUDIES[r['id']]
+    design=study['design']
+    i=b['id']; j=study['edge']; f=b.get('facade',{})
+    p=b['p']
+    width=math.dist(p[j],p[(j+1)%len(p)])
+    bays=street_bays(r,f)
+    doors=[min(width-.88,max(.88,t*width)) for t,c in bays if c=='d']
+    u=doors[0]
+    source=r.get('porch_deck')
+    kind=design['porch']
+    depth={'gallery':1.78,'portico':1.44,'hood':1.1,'veranda':1.64,'stoop':.80}[kind]
+    span={'gallery':width*.91,'portico':3.03,'hood':2.29,'veranda':width*.67,'stoop':1.92}[kind]
+    if source and kind=='portico':
+        idx=int(r['front'] in 'EW')
+        span=min(3.72,source[idx])
+        depth=source[1-idx]
+    if kind in ('portico','hood','veranda'):
+        span=min(span,f.get('porchWidth',span))
+        depth=min(depth,f.get('porchDepth',depth))
+    # Clear the pre-existing row of foundation evergreens on North Third.
+    if i==1130:depth=.64
+    # South Spruce walk runs to within 65–81 cm of the wall.
+    if i in (1722,4152):depth=.44 if i==1722 else .52
+    floor=f.get('floor',.35 if i%3 else .51)
+    floor=min(floor,design['eave']-2.79)
+    if kind=='stoop':floor=min(.35,floor)
+    if i in (1722,4152):floor=.17
+    apron=depth+max(0,round(floor/.17)-1)*.265
+    street=Wall(None,p[j],p[(j+1)%len(p)],0)
+    center=max(span/2+.08,min(width-span/2-.08,u))
+    foot=street.pos(u,0,apron)[:2]
+    # Tie the bottom tread to its local approach. On the steep Pine blocks
+    # narrow the landing where the uphill corner would cut the deck.
+    z=ground(*foot)+.037
+    def corner_delta():
+        return max(ground(*street.pos(center+s*span/2,0,d)[:2])-z
+                   for d in (0,depth) for s in (-1,1))
+    while span>2.35 and corner_delta()>floor-.065 and len(doors)==1:
+        span-=.42
+        center=max(span/2+.08,min(width-span/2-.08,u))
+    if corner_delta()>floor-.045:
+        z+=corner_delta()-floor+.045
+    columns=max(2,1+round(span/3.41))
+    options=dict(porch='stoop' if kind=='stoop' else 'covered',
+                 porchWidth=span,porchDepth=depth,doors=doors,
+                 columns=max(columns,f.get('columns',2) if kind=='gallery' else 2),
+                 rails=len(doors)==1 and span>3.7 and (floor>.42 or f.get('rails') or i%3==1),
+                 pediment=kind=='portico' or (kind=='hood' and r.get('pediment')),
+                 pedWidth=min(2.86,span*.92),pedRise=.58 if span<3.05 else .78)
+    return j,bays,u,z,floor,options
+
+def elevation_roof(m,b,r,q,f,design,mat,trim,roof):
+    from buildings import hip
+    p=b['p']; e=q.z+b['h']
+    peak=design['peak']; rise=design['rise']
+    axis=(b['front']+int(peak in ('front','gambrel'))) % len(p)
+    if peak=='hip':
+        axis=max(range(len(p)),key=lambda k:math.dist(p[k],p[(k+1)%len(p)]))
+    if len(p)!=4:
+        pitched(m,p,e,rise,axis,.5,roof,mat)
+    elif peak=='gambrel':
+        hip(m,p,e,rise,axis,.5,(0,0),roof,mat,trim,True)
+    else:
+        trimroof(m,p,e,rise,axis,roof,mat,trim,
+                 min(.42,r.get('overhang',.29)+.054),peak=='hip')
+    if peak in ('front','gambrel','cross'):
+        width=q.w; midline=q.w*.5; top=rise; out=.06
+        if peak=='cross':
+            a,t=f.get('crossRange',f.get('gableRange',(.16,.62)))
+            width=q.w*(t-a)
+            midline=q.w*(a+t)*.5
+            top=min(width*.55,rise*.88)
+            # Intersect each verge with the plane behind it. This avoids
+            # the open end of a stock rectangular dormer on wide houses.
+            depth=abs(sum((v[0]-q.a[0])*(-q.s)+(v[1]-q.a[1])*q.c for v in p)/len(p))
+            depth=min(depth,math.dist(p[b['front']-1],p[b['front']])*.5)
+            end=max(.62,depth*top/rise+.08)
+            edge=.41
+            q.face([(midline-width/2,b['h'],edge),(midline+width/2,b['h'],edge),(midline,b['h']+top,edge)],mat)
+            q.block(midline,b['h']-.103,width,.111,edge,trim)
+            for sign in (-1,1):
+                u=midline+sign*width/2
+                q.face([(u,b['h'],edge),(midline,b['h']+top,edge),
+                        (midline,b['h']+top,-end),(u,b['h'],-.42)],roof)
+                q.face([(u,b['h'],edge),(u,b['h'],0),(midline,b['h']+top,0),
+                        (midline,b['h']+top,edge)],mat)
+                q.face([(u,b['h']-.09,edge+.013),(u,b['h']+.05,edge+.013),
+                        (midline,b['h']+top+.05,edge+.013),(midline,b['h']+top-.09,edge+.013)],trim)
+            out=edge+.03
+        if f.get('levels')==1.5 and top>2:
+            n={'ww':2,'www':3}.get(f.get('upper',['w'])[0],1)
+            opening(q,midline,b['h']+.18,min(.77*n,width*.29),.92,trim,n,out)
+        else:
+            sill=b['h']+top*.35
+            q.panel(midline,sill,.71,.48,trim,out)
+            q.panel(midline,sill+.059,.59,.36,DARK,out+.018)
+            for k in range(4):
+                q.panel(midline,sill+.089+.083*k,.59,.031,trim,out+.029)
+    elif f.get('dormers'):
+        # The dormer front and cheeks are closed; the roof cuts into the main slope.
+        for k in range(f['dormers']):
+            u=q.w*(k+1)/(f['dormers']+1)
+            q.block(u,b['h']-.04,1.89,1.55,3.51,mat,-4.01)
+            q.end(u,b['h']+1.51,2.13,.63,4.04,mat,roof,trim,-.41)
+            opening(q,u,b['h']+.26,1.36,1.042,trim,2,out=-.468)
+    if 'stack' in r or f.get('chimney'):
+        # Keep the stack in the building even over concave wing plans.
+        a,d=r.get('stack',(.28,.55))
+        x,y=[min(v)+(max(v)-min(v))*t for v,t in zip(zip(*p),(a,d))]
+        if len(p)>4:x,y=q.pos(.33*q.w,0,-2.05)[:2]
+        m.box(x,y,e+rise/2,.57,.71,rise+1.19,BASE)
+        m.box(x,y,e+rise+.568,.67,.82,.149,STONE)
+        m.box(x,y,e+rise+.721,.413,.512,.158,'brick:#8d4c37')
+
+def study_house(m,b,r):
+    study=STUDIES[r['id']]
+    design=study['design']; i=b['id']
+    j,bays,u,z,floor,options=elevation_plan(b,r)
+    b=dict(b,h=design['eave'],front=j)
+    h=b['h']; p=b['p']; f=b.get('facade',{})
+    mat=f['material']+':'+f['wall'] if f else r['clad']
+    roof='roof:'+f.get('roof',ROOFS[i%len(ROOFS)])
+    trim='wood:'+f.get('trim',TINTS[i%len(TINTS)])
+    accents='wood:'+f.get('door',ACCENTS[(i//3)%len(ACCENTS)])
+    shutters='wood:'+f['shutters'] if f.get('shutters') else r.get('shutter')
+    if i==5088:
+        accents,shutters='wood:#296560','wood:#365c54'
+    bottom=finish_walls(m,b,[r],z,mat,trim)
+    q=Wall(m,p[j],p[(j+1)%len(p)],z)
+    elevation_roof(m,b,r,q,f,design,mat,trim,roof)
+    porch(q,r['id'],i,options,u,floor,trim,roof)
+    for k,(a,t) in enumerate(adjacent(p)):
+        wall=Wall(m,a,t,z)
+        base=floor-.035
+        masonry='brick:'+f['lowerWall'] if f.get('lowerWall') else STONE
+        wall.panel(wall.w*.5,bottom-z,wall.w,base+z-bottom,masonry,.011)
+        wall.block(wall.w*.5,base-.052,wall.w,.054,.067,STONE)
+        if wall.w>4.5:
+            # Slightly proud elbows and downspouts terminate above local grade.
+            pipe=wall.w-.152
+            end=ground(*wall.pos(pipe,0,.119)[:2])-z+.121
+            wall.block(pipe,end,.077,h-.129-end,.086,'metal:#b8b7aa',.065)
+            wall.block(pipe,end,.081,.073,.177,'metal:#a2a396',.077)
+        if k==j:continue
+        if wall.w<2.7:continue
+        side='S' if wall.c>.71 else 'N' if wall.c<-.71 else 'E' if wall.s>0 else 'W'
+        stations=[v[2] for v in r['openings'] if v[1]==side and v[0].startswith('win')]
+        if len(stations)<int(wall.w/6):
+            n=max(1,round(wall.w/4.8))
+            stations=[(l+.5)/n for l in range(n)]
+        previous=-2
+        for fraction in sorted(stations or [.5]):
+            x=fraction*wall.w
+            if x<.91 or x>wall.w-.91 or x-previous<1.63:continue
+            previous=x
+            grade=ground(*wall.pos(x,0,.1)[:2])-z
+            sill=max(grade+.61,floor+.67)
+            if h-.33-sill<.63:continue
+            lighter(wall,x,sill,1.085,min(1.31,h-.33-sill),trim)
+            if h>5.7 and sill<2.42:lighter(wall,x,h-2.04,1.04,1.247,trim)
+        # Fuse box and conduit on the return, clear of sashes.
+        if (k-j)%len(p)==1:
+            g=ground(*wall.pos(.427,0,.1)[:2])-z
+            wall.block(.427,g+.068,.042,1.31,.053,'metal:#726d66',.061)
+            wall.block(.427,g+1.19,.312,.391,.164,'metal:#8c8981')
+    for level in range(1+int(h>5.7)):
+        if level:
+            upper=f.get('upper') or ['w']*max(2,round(q.w/3.89))
+            bays=list(zip(f.get('upperAt',[(k+.5)/len(upper) for k in range(len(upper))]),upper))
+        for k,(at,kind) in enumerate(bays):
+            x=at*q.w
+            gap=min(x if not k else (at-bays[k-1][0])*q.w*.5,
+                    q.w-x if k==len(bays)-1 else (bays[k+1][0]-at)*q.w*.5)
+            if kind=='d':
+                x=max(.88,min(q.w-.88,x))
+                door(q,x,floor,1.04,accents,trim,oval=i%9==3 and i!=5088)
+                if i==5088:
+                    for sign in (-1,1):
+                        q.panel(x+sign*.116,floor+1.12,.031,.86,trim,.113)
+                    q.panel(x,floor+1.71,.697,.032,trim,.116)
+                    q.block(x,floor+.974,.847,.069,.084,accents,.094)
+                # Fixed lantern beside each latch, never a dynamic light.
+                pole=x+.745 if x<q.w-.88 else x-.745
+                q.block(pole,floor+1.59,.15,.365,.093,DARK,.046)
+                q.block(pole,floor+1.664,.124,.209,.124,'light:#ffcf84',.113)
+                q.block(pole,floor+1.874,.19,.051,.185,DARK,.073)
+                continue
+            w=min({'w':1.117,'ww':1.814,'www':2.539,'p':2.381,'bay':2.4}[kind],2*gap-.31)
+            if w<.53:continue
+            sill=h-2.12 if level else floor+.726
+            high=1.32 if level else min(1.445,h-.31-sill)
+            panels={'ww':2,'www':3,'p':3,'bay':3}.get(kind,1)
+            out=.053
+            if kind=='bay':
+                q.block(x,sill-.47,w+.11,high+.66,.306,trim)
+                q.block(x,sill+high+.182,w+.29,.086,.427,roof)
+                out=.307
+            opening(q,x,sill,w,high,trim,panels,out,shutters if gap>w/2+.51 else None)
+            if mat.startswith('brick'):
+                q.block(x,sill+high+.121,w+.23,.127,.153,STONE,out-.034)
+                q.block(x,sill+high+.108,.149,.17,.163,'concrete:#e5d3b5',out-.023)
+    return design
+
 def one(rows):
     r=rows[0]
     i=r['outline']
@@ -650,9 +900,13 @@ def one(rows):
     # Heights are 2022 3DEP envelope samples, not source slab dimensions.
     heights={4251:5.6,5748:3.6,4708:5.05}
     if i in heights:b=dict(b,h=heights[i])
-    finish_walls(m,b,rows,z,mat,trim)
-    if shop:retail(m,b,rows,z,mat,roof)
+    design=None
+    if r['id'] in STUDIES:
+        design=study_house(m,b,r)
     else:
+        finish_walls(m,b,rows,z,mat,trim)
+    if shop:retail(m,b,rows,z,mat,roof)
+    elif not design:
         if i==6992:
             stepped(m,b,z,mat,roof)
             for j in (10,14):
@@ -669,7 +923,12 @@ def one(rows):
     ob['MS_footprint']=b['origin'][0]
     ob['district']=b['origin'][1]
     ob['exterior_only']=True
-    if 'name' in b:ob['place']=b['name']
+    if design:
+        ob['profile']=design['peak']
+        ob['eave_m']=design['eave']
+        ob['ridge_m']=design['rise']+design['eave']
+        ob['source_facade']='inferred'
+    elif 'name' in b:ob['place']=b['name']
 
 def build(data=None):
     RINGS.clear()

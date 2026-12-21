@@ -29,7 +29,7 @@ export class View {
     this.uniforms = {
       time: 0,
       inside: 0,
-      sun: node(-0.69, 0.59, -0.42).normalize(),
+      sun: node(-0.84, 0.48, 0.305).normalize(),
       shadowVP: new T.Matrix4(),
       foot: node(0, 0, 0),
       driveForward: new T.Vector2(),
@@ -329,7 +329,7 @@ export class View {
     }
     if (
       !room &&
-      (!this.interactive || !this.lastFocus) &&
+      (!this.interactive || !this.lastFocus || this.lastFocus.distanceTo(eye) > 31) &&
       (!this.lastFocus ||
         this.lastFocus.distanceTo(eye) > 9 ||
         (this.dirty && performance.now() - (this.lastShadow || 0) > 380))

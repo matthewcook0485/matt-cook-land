@@ -11,16 +11,30 @@ from pathlib import Path
 from random import Random
 
 from land import data, ground
+from life_planting import blades, shores, understory
 
 ROOT = Path(__file__).resolve().parents[1] / 'cities' / 'canton'
-VEHICLES = ('#862e28', '#b0b8bf', '#374759', '#f8f3e8', '#274246', '#c78946')
-BARK = ('wood:#60483d', 'wood:#70594a', 'wood:#806756', 'wood:#524139')
+VEHICLES = ('#953b34', '#98afb9', '#3b506a', '#e8dfca', '#306362', '#bc7640')
+BARK = ('wood:#5a4439', 'wood:#6b5445', 'wood:#7b6552', 'wood:#52443b')
+# In each palette the first two tones mark the shadowed crown. Tip colour
+# varies by species, from blue-green walnut to a maple beginning to turn.
 LEAVES = (
-    ('64904c', '7ea65a', '97bd61', 'add673'),
-    ('769042', '8da343', 'abc456', 'c5d567'),
-    ('588559', '649a61', '8bb86e', 'a1c873'),
-    ('567749', '709c50', '8bb050', 'acce6b')
+    ('475e41', '60804d', '7f9f52', 'abba65'),
+    ('66683a', '889247', 'afae52', 'dba350'),
+    ('395f51', '538061', '779b65', 'a4ba79'),
+    ('485f3d', '6e8947', '98a651', 'c5bd62')
 )
+
+# Six retained centre estimates conflict with later outlines or the full
+# paved width. Keep the original CFIT inputs intact and plant just beyond.
+PLANTING = {
+    (-475.8,1847.): (-480.7,1847.0),        # outline 7955
+    (-1192.2,-1104.4): (-1194.7,-1114.4), # outline 7940
+    (4749.,1735.8): (4743.6,1740.6),      # Youth Acres Road
+    (122.8,-1949.6): (125.6,-1945.4),     # East Cedar
+    (494.6,658.2): (495.2,662.7),         # East Olive
+    (2948.2,-318.8): (2950.,-316.2),      # East Walnut
+}
 
 
 def samples():
@@ -47,7 +61,8 @@ def samples():
         rx, ry = .5*(e+w), .5*(north+south)
         dx, dy = .5*(e-w), .5*(north-south)
         light, warmth = word >> 20 & 15, word >> 24 & 7
-        yield (x/5, y/5, h, rx, ry, dx, dy, light, warmth, bool(laser))
+        xy = (x/5, y/5)
+        yield (*PLANTING.get(xy,xy), h, rx, ry, dx, dy, light, warmth, bool(laser))
 
 
 def grove():
@@ -87,39 +102,96 @@ def branch(mesh, chain, count, rng):
                       chain[j][3] * jitter[k]) for k in range(count)]
         if previous:
             for k in range(count):
-                mesh.face([previous[k-1], previous[k], ring[k], ring[k-1]], palette[k])
+                face = [previous[k-1], previous[k], ring[k]]
+                if chain[j][3]:
+                    face.append(ring[k-1])
+                mesh.face(face, palette[k])
         previous = ring
 
 
-def fan(mesh, p, w, h, spin, tilt, tone, roll=0):
+def fan(mesh, p, w, h, spin, tilt, tone, roll=0, rotate_after_scaling=False):
     """Orient one cutout around the branch tip. Only foliage uses quad UVs."""
     x, y, z = p
     ca, sa, ct, st = cos(spin), sin(spin), cos(tilt), sin(tilt)
     loop = []
     for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
-        a = .5*w*(u*cos(roll) - v*sin(roll))
-        b = .5*h*(u*sin(roll) + v*cos(roll))
+        if rotate_after_scaling:
+            a = .5*(w*u*cos(roll) - h*v*sin(roll))
+            b = .5*(w*u*sin(roll) + h*v*cos(roll))
+        else:
+            a = .5*w*(u*cos(roll) - v*sin(roll))
+            b = .5*h*(u*sin(roll) + v*cos(roll))
         loop.append((x+a*ca-b*st*sa, y+a*sa+b*st*ca, z+b*ct))
     mesh.face(loop, 'leaves:#' + tone)
 
 
+def tree_fan(mesh, p, w, h, spin, tilt, tone, roll=0):
+    # Avoid sheared leaf cards in broad crowns. Low hedge and flower assets
+    # keep their original silhouettes and UV convention.
+    fan(mesh, p, w, h, spin, tilt, tone, roll, rotate_after_scaling=True)
+
+
 def street_tree(mesh, idx, rng):
-    """A forked street tree with separate silhouette, flank and crown layers."""
+    """Open scaffold beneath irregular layered masses, 12 m nominal height.
+
+    The six folded laterals spiral up the leader instead of sharing one fork.
+    Small basal details fall out of the projected area LOD first. Keep the
+    total area of cutouts below the old 560 square metres per instance.
+    """
     palette = LEAVES[idx]
     u = rng.uniform
-    lean = 1.48 if idx > 1 else .1
-    fork = (lean*.2, u(-.2,.2), u(2.35,3.1), .184)
-    top = (lean, u(-.37,.37), u(8.8,9.3))
-    branch(mesh, [(0,0,-.26,.375), (0,0,.42,.239), fork, (*top,.047)], 5, rng)
+    lean = (0.08,.32,1.35,1.61)[idx]
+    crown = (0.,-.36,.83,.35)[idx]
+    flare = (.43,.47,.414,.39)[idx]
+    trunk = [(0,0,-.29,flare), (.018,0,.44,flare*.57),
+             (.14*lean,.097,2.42+crown*.68,.202),
+             (.52*lean,-.08,4.67+crown*.51,.146),
+             (.84*lean,.18,7.05,.094), (lean,.23,9.66,.037)]
+    branch(mesh, trunk, 6, rng)
     for j in range(5):
-        a = j*2.40 + idx*.82
-        r, height = u(2.0,2.93), 5.04 + .69*j + u(-.25,.25)
-        tip = (lean + cos(a)*r, sin(a)*r, height)
-        branch(mesh, [(*fork[:3],.116), (*tip,.026)], 3, rng)
-        fan(mesh, tip, 6.95, 6.59, a+pi/2, u(-.65,.5), palette[j//2], u(-.55,.55))
-        fan(mesh, (tip[0],tip[1],height+.56), 5.92, 5.23, a, u(.65,1.45), palette[(j+1)//2])
-    for j in range(3):
-        fan(mesh, top, 8.2, 7.15, idx+.97*j, (-.57,.24,1.1)[j], palette[2+j%2], .31*j)
+        a = tau*j/5 + u(-.31,.31)
+        # A fluted buttress can disappear at distance without opening the stem.
+        c,s = cos(a),sin(a)
+        mesh.face([(c*.11-s*.12,s*.11+c*.12,.11),(c*.279,s*.279,.59),
+                   (c*.61,s*.61,-.12),(c*.11+s*.12,s*.11-c*.12,.07)], BARK[j%4])
+    # Groundcover is attached to the flared root, so even a sloping site
+    # cannot leave a tuft suspended above the visible base.
+    shoots = Random(idx+101)
+    for a in (.73,3.42):
+        blades(mesh, .29*cos(a), .29*sin(a), -.04, .31, 7, shoots)
+    for j in range(6):
+        a = j*2.4 + idx*.89 + u(-.24,.24)
+        r = u(2.51,3.28) - .37*max(0,j-3)
+        if idx == 2:
+            r -= .21
+        z = 5.14 + .69*j + u(-.33,.33) + crown*(1-j*.12)
+        origin = trunk[2+j//3]
+        elbow = (.67*lean + .56*r*cos(a+.24), .58*r*sin(a+.24),
+                 origin[2]+.62*(z-origin[2]), .081)
+        tip = (lean + r*cos(a), r*sin(a), z)
+        # Close the last section to a point inside its leaf volume. At a
+        # distance this costs one triangle per side instead of two.
+        branch(mesh, [(*origin[:3],.109), elbow, (*tip,0.)], 3, rng)
+        # Lower shade, more light on the outward-facing and upper shoots.
+        tone = (0,1,0,1,2,2)[j]
+        tree_fan(mesh, tip, u(5.12,5.83), u(4.62,5.33), a+pi/2, u(-.27,.31),
+            palette[tone],u(-.32,.34))
+        outer = (tip[0]-.65*sin(a),tip[1]+.65*cos(a),z+u(.43,.99))
+        tree_fan(mesh, outer, u(4.15,5.1), u(4.21,5.14), a, u(.31,.82),
+            palette[tone+1],u(-.26,.28))
+        bud = (elbow[0]+1.6*cos(a-.64),elbow[1]+1.6*sin(a-.64),z+u(-.26,.22))
+        # Narrow offshoots and their irregular lower silhouette.
+        mesh.face([elbow[:3], (elbow[0],elbow[1],elbow[2]+.07), bud], BARK[j%4])
+        tree_fan(mesh, bud, 3.31, 3.07, a+1.16, u(-.43,.36), palette[tone],u(-.5,.5))
+    # Two offset inner layers close the view between the six main boughs
+    # when the renderer fades sprays nearly parallel to the line of sight.
+    for j in range(2):
+        tree_fan(mesh, (.75*lean,.26-j*.5,6.53+j*.62), 4.92, 5.09,
+            .48*idx+j*1.571, -.23+j*.42, palette[1], j*.22)
+    for j in range(4):
+        pos = (lean+.78*cos(2.4*j), .86*sin(2.4*j), 9.98-j*.28)
+        tree_fan(mesh, pos, 5.26, 4.96, idx+.94*j, (-.32,.25,.69,-.13)[j],
+            palette[2+j%2], .17*j)
 
 
 def park_tree(mesh, idx, rng):
@@ -127,6 +199,9 @@ def park_tree(mesh, idx, rng):
     palette = LEAVES[idx%4]
     u = rng.uniform
     vase = idx == 6
+    # Park oaks carry wide low scaffolds, the maple a ragged lower edge,
+    # and the elm a raised, more vase-shaped crown.
+    reach = (1.07,.95,.91)[idx-4]
     # The trunk shifts away from the pedestrian walk with its first fork.
     stem = [(0,0,-.25,.49), (0,0,.13,.4), (.014,.002,.61,.3),
             (.12,.032,1.81,.263), (.15,-.03,2.46,.238),
@@ -141,9 +216,10 @@ def park_tree(mesh, idx, rng):
     for j in range(11):
         a = j*2.4 + idx*1.85 + u(-.22,.22)
         r = u(2.8,3.9) if j < 7 else u(1.7,2.64)
+        r *= reach
         base = stem[4+j//3]
         x, y, z = base[:3]
-        h = u(4.75,5.62)+.51*j
+        h = u(4.79,5.64)+.47*j + (.19 if idx==5 else 0.)
         if vase:
             h += .94 - .085*j
         # Split just below the canopy. Outward bends preserve the clear trunk.
@@ -156,14 +232,21 @@ def park_tree(mesh, idx, rng):
             b = a + k*u(.87,1.71)
             center = (origin[0]+.82*cos(b),origin[1]+.82*sin(b),origin[2]+u(.49,1.19))
             branch(mesh, [(*origin[:3],.044), (*center,.013)], 4, rng)
-            shade = min(3, int((center[2]-4)/1.96))
-            for t in range(3):
-                pos = (center[0]+u(-.37,.37),center[1]+u(-.37,.37),center[2]+u(-.3,.3))
-                tilt = (-.52, .34, 1.04)[t] + u(-.26,.3)
-                fan(mesh, pos, u(3.3,4.7), u(3,4.15), b+t*1.3, tilt,
-                    palette[min(3,shade+t%2)], u(-.59,.59))
-    for k in range(5):
-        fan(mesh, stem[-1][:3], 5.74, 4.37, k*1.5, u(-.87,.89), palette[2+k%2], .1*k)
+            shade = min(3, max(0,int((center[2]-4)/2.12)))
+            for t in range(2):
+                pos = (center[0]+u(-.27,.27),center[1]+u(-.27,.27),center[2]+u(-.16,.27))
+                tilt = (-.24, .64)[t] + u(-.29,.26)
+                tree_fan(mesh, pos, u(3.23,3.86), u(3.08,3.91), b+t*1.38, tilt,
+                    palette[min(3,shade+t)], u(-.39,.39))
+            if not k:
+                # One hanging twig, rooted in the lowest outside fork.
+                tail = (tip[0]+.49*cos(a), tip[1]+.49*sin(a), h-u(.04,.51))
+                branch(mesh,[(*tip[:3],.025),(*tail,.009)],3,rng)
+                tree_fan(mesh,tail,2.1,1.8,a+.94,.09,palette[shade],u(-.65,.8))
+    for k in range(4):
+        tree_fan(mesh, stem[-1][:3], 4.94, 4.54, k*1.5, u(-.52,.54), palette[2+k%2], .1*k)
+    for k in range(2):
+        tree_fan(mesh, stem[-2][:3], 4.65, 4.72, k*1.57+idx, -.38+.69*k, palette[1])
 
 
 def gardens():
@@ -181,6 +264,7 @@ def gardens():
             z += .6 if plaza else .027
             radius = .622 if plaza else .77
             bed.cyl(x,y,z,radius,.083,'#544132',14)
+            understory(bed,x,y,z+.035,radius,i)
             for j in range(13):
                 a = j*tau/13
                 p = (x+.78*radius*cos(a),y+.78*radius*sin(a),z+.156)
@@ -198,6 +282,7 @@ def build():
         (street_tree if idx < 4 else park_tree)(m, idx, Random(4876+idx))
         m.finish()
     gardens()
+    shores()
     grove()
     fleet()
 
@@ -359,10 +444,25 @@ def parking():
 
 def parked_body(m,j,color):
     from rooms import car
-    car(m,color,parked=True)
+    car(m,color,parked=True,pickup=j==4)
     trim = 'metal:#30373c'
     paint = 'metal:'+color
-    if j%3:
+    alloy = 'metal:#c1c7be'
+    if j == 4:
+        # Field pickup with ribbed bed liner, cab lamp and a bright tailgate.
+        m.box(0,-1.39,.915,1.57,1.3,.078,'#303337')
+        m.box(0,-2.064,.916,1.582,.122,.306,paint)
+        m.box(0,-2.133,1.067,1.594,.041,.034,trim)
+        m.box(0,-2.147,.943,.331,.038,.065,trim)
+        m.box(0,-.706,1.588,.344,.039,.052,'light:#e1432c')
+        for s in (-1,1):
+            m.box(s*.822,-1.381,.918,.126,1.442,.31,paint)
+            m.box(s*.829,-1.382,1.076,.143,1.452,.029,trim)
+            m.box(s*.905,.081,.328,.061,1.91,.157,trim)
+            m.box(s*.692,-2.142,.874,.125,.061,.283,'light:#c63728')
+        for k in range(-3,4):
+            m.box(k*.169,-1.374,.958,.042,1.179,.021,trim)
+    elif j%3:
         # Move the four canopy rings on the parked copy. An estate has a
         # vertical tailgate and a long cargo window. The crossover stands
         # taller and has a shorter upper deck and dark side protection.
@@ -387,15 +487,35 @@ def parked_body(m,j,color):
         if estate or suv:
             m.box(0,-.64-stretch,1.36+rise,1.38,.166,.067,paint)
             m.box(0,-.735-stretch,1.354+rise,.476,.029,.032,'light:#d53528')
+    else:
+        for s in (-1,1):
+            m.beam((s*.796,-.427,.852),(s*.689,-.279,1.354),.032,trim,4)
+            if j == 0:
+                m.box(s*.55,-1.902,.894,.066,.052,.146,trim)
+        if j == 0:
+            m.box(0,-1.913,.975,1.561,.135,.052,paint)
+            m.box(0,-1.988,.967,.431,.036,.033,'light:#d73228')
+        else:
+            m.box(0,-2.139,.712,1.37,.114,.057,alloy)
     # Unlettered number plates, bumper and sill detail, all inside the
     # existing parked clearance rectangle. Driving geometry stays separate.
     m.box(0,-2.177,.466,.516,.049,.189,trim)
     m.box(0,-2.205,.466,.443,.016,.139,'#e3dfce')
     m.box(0,-2.173,.316,1.522,.076,.077,trim)
+    m.box(0,2.176,.486,.634,.059,.249,trim)
+    for i in range(3):
+        m.box(0,2.212,.415+i*.073,.593,.013,.021,alloy)
     for s in (-1,1):
-        for y in (-1.34,1.36):
-            m.beam((s*.925,y,.334),(s*.933,y,.334),.094,trim,7)
-        m.box(s*.931,.637,.853,.029,.154,.077,paint)
+        m.box(s*.856,.652,.881,.17,.132,.079,trim)
+        m.box(s*.888,.649,.912,.112,.153,.078,paint)
+        m.box(s*.889,.568,.904,.087,.013,.057,alloy)
+        m.box(s*.896,.276,.706,.039,.163,.032,alloy)
+        m.box(s*.401,-2.201,.59,.068,.018,.096,'#fcdfc6')
+        m.box(s*.687,-2.203,.59,.037,.014,.126,'light:#ee802a')
+        m.box(s*.741,2.179,.58,.049,.034,.078,'light:#eaa543')
+        m.beam((s*.917,-.977,.265),(s*.917,.997,.265),.017,trim,4)
+        m.beam((s*.814,-.534 if j==4 else -1.37,.856),
+               (s*.812,.852,.856),.012,alloy,4)
 
 
 
@@ -407,7 +527,10 @@ def fleet():
         m.finish()
     cars = []
     for j,x,y,z,yaw,corners in parking():
-        instance(f'Parked {j}',x,y,z,1,1,1,-yaw)
+        # Rigid, yaw-only instances sit at the lowest wheel contact.
+        # This favours a little tire compression uphill over a floating axle.
+        level = min(ground(a,b) for a,b in rectangle(x,y,yaw,.829,1.35))
+        instance(f'Parked {j}',x,y,z+level-ground(x,y)-.004,1,1,1,-yaw)
         cars.append(corners)
     garden = json.loads((ROOT/'life-gardens.json').read_text())
     trees = []

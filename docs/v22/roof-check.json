@@ -1,0 +1,1175 @@
+[
+  {
+    "outline": 26,
+    "bounds": null,
+    "roofSamples": 66,
+    "modelMedian": 4.12,
+    "gridMedian": 4.5,
+    "difference": -0.38
+  },
+  {
+    "outline": 2242,
+    "bounds": null,
+    "roofSamples": 36,
+    "modelMedian": 4.13,
+    "gridMedian": 4.4,
+    "difference": -0.27
+  },
+  {
+    "outline": 4753,
+    "bounds": null,
+    "roofSamples": 96,
+    "modelMedian": 3.33,
+    "gridMedian": 4.2,
+    "difference": -0.87
+  },
+  {
+    "outline": 3574,
+    "bounds": null,
+    "roofSamples": 81,
+    "modelMedian": 4.16,
+    "gridMedian": 4.0,
+    "difference": 0.16
+  },
+  {
+    "outline": 2869,
+    "bounds": null,
+    "roofSamples": 66,
+    "modelMedian": 8.08,
+    "gridMedian": 8.5,
+    "difference": -0.42
+  },
+  {
+    "outline": 23,
+    "bounds": null,
+    "roofSamples": 36,
+    "modelMedian": 8.54,
+    "gridMedian": 9.6,
+    "difference": -1.06
+  },
+  {
+    "outline": 4146,
+    "bounds": null,
+    "roofSamples": 217,
+    "modelMedian": 3.66,
+    "gridMedian": 3.6,
+    "difference": 0.06
+  },
+  {
+    "outline": 5879,
+    "bounds": null,
+    "roofSamples": 72,
+    "modelMedian": 6.2,
+    "gridMedian": 7.6,
+    "difference": -1.4
+  },
+  {
+    "outline": 5421,
+    "bounds": null,
+    "roofSamples": 134,
+    "modelMedian": 4.31,
+    "gridMedian": 4.6,
+    "difference": -0.29
+  },
+  {
+    "outline": 6319,
+    "bounds": null,
+    "roofSamples": 80,
+    "modelMedian": 5.19,
+    "gridMedian": 5.8,
+    "difference": -0.61
+  },
+  {
+    "outline": 6427,
+    "bounds": null,
+    "roofSamples": 63,
+    "modelMedian": 6.02,
+    "gridMedian": 7.2,
+    "difference": -1.18
+  },
+  {
+    "outline": 351,
+    "bounds": null,
+    "roofSamples": 66,
+    "modelMedian": 5.22,
+    "gridMedian": 5.8,
+    "difference": -0.58
+  },
+  {
+    "outline": 6992,
+    "bounds": null,
+    "roofSamples": 261,
+    "modelMedian": 6.36,
+    "gridMedian": 6.6,
+    "difference": -0.24
+  },
+  {
+    "outline": 5455,
+    "bounds": null,
+    "roofSamples": 78,
+    "modelMedian": 6.72,
+    "gridMedian": 7.2,
+    "difference": -0.48
+  },
+  {
+    "outline": 5966,
+    "bounds": null,
+    "roofSamples": 77,
+    "modelMedian": 7.82,
+    "gridMedian": 8.0,
+    "difference": -0.18
+  },
+  {
+    "outline": 3995,
+    "bounds": null,
+    "roofSamples": 330,
+    "modelMedian": 4.9,
+    "gridMedian": 5.2,
+    "difference": -0.3
+  },
+  {
+    "outline": 3076,
+    "bounds": null,
+    "roofSamples": 396,
+    "modelMedian": 4.28,
+    "gridMedian": 4.4,
+    "difference": -0.12
+  },
+  {
+    "outline": 2937,
+    "bounds": null,
+    "roofSamples": 104,
+    "modelMedian": 4.0,
+    "gridMedian": 4.2,
+    "difference": -0.2
+  },
+  {
+    "outline": 668,
+    "bounds": null,
+    "roofSamples": 242,
+    "modelMedian": 5.25,
+    "gridMedian": 4.8,
+    "difference": 0.45
+  },
+  {
+    "outline": 1773,
+    "bounds": null,
+    "roofSamples": 63,
+    "modelMedian": 4.48,
+    "gridMedian": 4.6,
+    "difference": -0.12
+  },
+  {
+    "outline": 4708,
+    "bounds": null,
+    "roofSamples": 385,
+    "modelMedian": 5.49,
+    "gridMedian": 6.0,
+    "difference": -0.51
+  },
+  {
+    "outline": 5300,
+    "bounds": null,
+    "roofSamples": 295,
+    "modelMedian": 4.78,
+    "gridMedian": 5.4,
+    "difference": -0.62
+  },
+  {
+    "outline": 4251,
+    "bounds": null,
+    "roofSamples": 830,
+    "modelMedian": 5.53,
+    "gridMedian": 5.8,
+    "difference": -0.27
+  },
+  {
+    "outline": 4905,
+    "bounds": null,
+    "roofSamples": 468,
+    "modelMedian": 4.76,
+    "gridMedian": 5.6,
+    "difference": -0.84
+  },
+  {
+    "outline": 5748,
+    "bounds": null,
+    "roofSamples": 563,
+    "modelMedian": 3.32,
+    "gridMedian": 4.0,
+    "difference": -0.68
+  },
+  {
+    "outline": 3884,
+    "bounds": null,
+    "roofSamples": 64,
+    "modelMedian": 5.67,
+    "gridMedian": 6.2,
+    "difference": -0.53
+  },
+  {
+    "outline": 2143,
+    "bounds": null,
+    "roofSamples": 72,
+    "modelMedian": 3.75,
+    "gridMedian": 3.6,
+    "difference": 0.15
+  },
+  {
+    "outline": 826,
+    "bounds": null,
+    "roofSamples": 63,
+    "modelMedian": 3.9,
+    "gridMedian": 3.2,
+    "difference": 0.7
+  },
+  {
+    "outline": 5838,
+    "bounds": null,
+    "roofSamples": 84,
+    "modelMedian": 3.51,
+    "gridMedian": 3.4,
+    "difference": 0.11
+  },
+  {
+    "outline": 5292,
+    "bounds": null,
+    "roofSamples": 91,
+    "modelMedian": 3.56,
+    "gridMedian": 4.0,
+    "difference": -0.44
+  },
+  {
+    "outline": 5011,
+    "bounds": null,
+    "roofSamples": 42,
+    "modelMedian": 4.24,
+    "gridMedian": 4.6,
+    "difference": -0.36
+  },
+  {
+    "outline": 5114,
+    "bounds": null,
+    "roofSamples": 120,
+    "modelMedian": 5.81,
+    "gridMedian": 6.0,
+    "difference": -0.19
+  },
+  {
+    "outline": 5956,
+    "bounds": null,
+    "roofSamples": 64,
+    "modelMedian": 7.44,
+    "gridMedian": 7.4,
+    "difference": 0.04
+  },
+  {
+    "outline": 6950,
+    "bounds": null,
+    "roofSamples": 30,
+    "modelMedian": 5.74,
+    "gridMedian": 6.2,
+    "difference": -0.46
+  },
+  {
+    "outline": 4477,
+    "bounds": null,
+    "roofSamples": 56,
+    "modelMedian": 4.54,
+    "gridMedian": 4.4,
+    "difference": 0.14
+  },
+  {
+    "outline": 5198,
+    "bounds": null,
+    "roofSamples": 49,
+    "modelMedian": 4.07,
+    "gridMedian": 4.4,
+    "difference": -0.33
+  },
+  {
+    "outline": 4552,
+    "bounds": null,
+    "roofSamples": 60,
+    "modelMedian": 4.36,
+    "gridMedian": 4.4,
+    "difference": -0.04
+  },
+  {
+    "outline": 3953,
+    "bounds": null,
+    "roofSamples": 69,
+    "modelMedian": 4.48,
+    "gridMedian": 5.0,
+    "difference": -0.52
+  },
+  {
+    "outline": 3308,
+    "bounds": null,
+    "roofSamples": 204,
+    "modelMedian": 7.74,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "cross",
+    "treadAboveApproach": [
+      0.191,
+      0.175,
+      0.159
+    ]
+  },
+  {
+    "outline": 1814,
+    "bounds": null,
+    "roofSamples": 236,
+    "modelMedian": 8.04,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "side",
+    "treadAboveApproach": [
+      0.204,
+      0.176,
+      0.148
+    ]
+  },
+  {
+    "outline": 5724,
+    "bounds": null,
+    "roofSamples": 140,
+    "modelMedian": 4.94,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "hip",
+    "treadAboveApproach": [
+      0.224,
+      0.17,
+      0.116
+    ]
+  },
+  {
+    "outline": 4113,
+    "bounds": null,
+    "roofSamples": 81,
+    "modelMedian": 6.05,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "cross",
+    "treadAboveApproach": [
+      0.206,
+      0.17,
+      0.134
+    ]
+  },
+  {
+    "outline": 6520,
+    "bounds": null,
+    "roofSamples": 216,
+    "modelMedian": 7.46,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "front",
+    "treadAboveApproach": [
+      0.196,
+      0.163,
+      0.131
+    ]
+  },
+  {
+    "outline": 5612,
+    "bounds": null,
+    "roofSamples": 117,
+    "modelMedian": 7.32,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "side",
+    "treadAboveApproach": [
+      0.183,
+      0.164,
+      0.147
+    ]
+  },
+  {
+    "outline": 4912,
+    "bounds": null,
+    "roofSamples": 208,
+    "modelMedian": 8.31,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "cross",
+    "treadAboveApproach": [
+      0.213,
+      0.173,
+      0.133
+    ]
+  },
+  {
+    "outline": 1316,
+    "bounds": null,
+    "roofSamples": 234,
+    "modelMedian": 7.71,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "hip",
+    "treadAboveApproach": [
+      0.186,
+      0.18,
+      0.173
+    ]
+  },
+  {
+    "outline": 244,
+    "bounds": null,
+    "roofSamples": 180,
+    "modelMedian": 5.39,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "front",
+    "treadAboveApproach": [
+      0.18,
+      0.175,
+      0.17
+    ]
+  },
+  {
+    "outline": 601,
+    "bounds": null,
+    "roofSamples": 144,
+    "modelMedian": 3.8,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "front",
+    "treadAboveApproach": [
+      0.174,
+      0.175,
+      0.176
+    ]
+  },
+  {
+    "outline": 6554,
+    "bounds": null,
+    "roofSamples": 162,
+    "modelMedian": 7.88,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "gambrel",
+    "treadAboveApproach": [
+      0.207,
+      0.193,
+      0.18
+    ]
+  },
+  {
+    "outline": 6703,
+    "bounds": null,
+    "roofSamples": 112,
+    "modelMedian": 4.07,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "hip",
+    "treadAboveApproach": [
+      0.203,
+      0.187,
+      0.171
+    ]
+  },
+  {
+    "outline": 2748,
+    "bounds": null,
+    "roofSamples": 288,
+    "modelMedian": 7.6,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "front",
+    "treadAboveApproach": [
+      0.18,
+      0.17,
+      0.16
+    ]
+  },
+  {
+    "outline": 901,
+    "bounds": null,
+    "roofSamples": 130,
+    "modelMedian": 8.0,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "cross",
+    "treadAboveApproach": [
+      0.169,
+      0.163,
+      0.158
+    ]
+  },
+  {
+    "outline": 2677,
+    "bounds": null,
+    "roofSamples": 200,
+    "modelMedian": 7.68,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "front",
+    "treadAboveApproach": [
+      0.176,
+      0.175,
+      0.174
+    ]
+  },
+  {
+    "outline": 6350,
+    "bounds": null,
+    "roofSamples": 286,
+    "modelMedian": 7.64,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "cross",
+    "treadAboveApproach": [
+      0.176,
+      0.168,
+      0.159
+    ]
+  },
+  {
+    "outline": 3008,
+    "bounds": null,
+    "roofSamples": 112,
+    "modelMedian": 7.59,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "cross",
+    "treadAboveApproach": [
+      0.147,
+      0.16,
+      0.173
+    ]
+  },
+  {
+    "outline": 6748,
+    "bounds": null,
+    "roofSamples": 187,
+    "modelMedian": 7.83,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "front",
+    "treadAboveApproach": [
+      0.168,
+      0.172,
+      0.176
+    ]
+  },
+  {
+    "outline": 204,
+    "bounds": null,
+    "roofSamples": 120,
+    "modelMedian": 7.87,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "front",
+    "treadAboveApproach": [
+      0.163,
+      0.168,
+      0.173
+    ]
+  },
+  {
+    "outline": 3101,
+    "bounds": null,
+    "roofSamples": 72,
+    "modelMedian": 3.6,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "hip",
+    "treadAboveApproach": [
+      0.139,
+      0.14,
+      0.141
+    ]
+  },
+  {
+    "outline": 5539,
+    "bounds": null,
+    "roofSamples": 55,
+    "modelMedian": 4.71,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "cross",
+    "treadAboveApproach": [
+      0.213,
+      0.185,
+      0.157
+    ]
+  },
+  {
+    "outline": 539,
+    "bounds": null,
+    "roofSamples": 130,
+    "modelMedian": 7.43,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "front",
+    "treadAboveApproach": [
+      0.202,
+      0.175,
+      0.148
+    ]
+  },
+  {
+    "outline": 1573,
+    "bounds": null,
+    "roofSamples": 101,
+    "modelMedian": 4.72,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "side",
+    "treadAboveApproach": [
+      0.184,
+      0.175,
+      0.166
+    ]
+  },
+  {
+    "outline": 5088,
+    "bounds": null,
+    "roofSamples": 140,
+    "modelMedian": 4.41,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "hip",
+    "treadAboveApproach": [
+      0.164,
+      0.17,
+      0.176
+    ]
+  },
+  {
+    "outline": 1881,
+    "bounds": null,
+    "roofSamples": 56,
+    "modelMedian": 4.36,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "side",
+    "treadAboveApproach": [
+      0.218,
+      0.175,
+      0.132
+    ]
+  },
+  {
+    "outline": 4948,
+    "bounds": null,
+    "roofSamples": 224,
+    "modelMedian": 4.55,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "front",
+    "treadAboveApproach": [
+      0.138,
+      0.175,
+      0.212
+    ]
+  },
+  {
+    "outline": 6392,
+    "bounds": null,
+    "roofSamples": 179,
+    "modelMedian": 7.09,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "side",
+    "treadAboveApproach": [
+      0.164,
+      0.175,
+      0.186
+    ]
+  },
+  {
+    "outline": 2029,
+    "bounds": null,
+    "roofSamples": 107,
+    "modelMedian": 6.86,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "hip",
+    "treadAboveApproach": [
+      0.172,
+      0.175,
+      0.178
+    ]
+  },
+  {
+    "outline": 1017,
+    "bounds": null,
+    "roofSamples": 168,
+    "modelMedian": 4.74,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "hip",
+    "treadAboveApproach": [
+      0.153,
+      0.17,
+      0.187
+    ]
+  },
+  {
+    "outline": 1984,
+    "bounds": null,
+    "roofSamples": 192,
+    "modelMedian": 7.96,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "cross",
+    "treadAboveApproach": [
+      0.182,
+      0.185,
+      0.192
+    ]
+  },
+  {
+    "outline": 2782,
+    "bounds": null,
+    "roofSamples": 252,
+    "modelMedian": 7.37,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "cross",
+    "treadAboveApproach": [
+      0.176,
+      0.175,
+      0.174
+    ]
+  },
+  {
+    "outline": 1130,
+    "bounds": null,
+    "roofSamples": 130,
+    "modelMedian": 6.99,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "hip",
+    "treadAboveApproach": [
+      0.177,
+      0.175,
+      0.173
+    ]
+  },
+  {
+    "outline": 862,
+    "bounds": null,
+    "roofSamples": 200,
+    "modelMedian": 5.54,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "side",
+    "treadAboveApproach": [
+      0.176,
+      0.175,
+      0.174
+    ]
+  },
+  {
+    "outline": 2010,
+    "bounds": null,
+    "roofSamples": 140,
+    "modelMedian": 4.47,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "hip",
+    "treadAboveApproach": [
+      0.169,
+      0.17,
+      0.171
+    ]
+  },
+  {
+    "outline": 4902,
+    "bounds": null,
+    "roofSamples": 117,
+    "modelMedian": 4.04,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "hip",
+    "treadAboveApproach": [
+      0.155,
+      0.153,
+      0.152
+    ]
+  },
+  {
+    "outline": 5007,
+    "bounds": null,
+    "roofSamples": 261,
+    "modelMedian": 8.21,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "cross",
+    "treadAboveApproach": [
+      0.154,
+      0.158,
+      0.163
+    ]
+  },
+  {
+    "outline": 524,
+    "bounds": null,
+    "roofSamples": 126,
+    "modelMedian": 6.93,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "hip",
+    "treadAboveApproach": [
+      0.173,
+      0.175,
+      0.177
+    ]
+  },
+  {
+    "outline": 790,
+    "bounds": null,
+    "roofSamples": 132,
+    "modelMedian": 7.47,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "front",
+    "treadAboveApproach": [
+      0.178,
+      0.175,
+      0.172
+    ]
+  },
+  {
+    "outline": 1279,
+    "bounds": null,
+    "roofSamples": 156,
+    "modelMedian": 5.05,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "side",
+    "treadAboveApproach": [
+      0.167,
+      0.175,
+      0.183
+    ]
+  },
+  {
+    "outline": 969,
+    "bounds": null,
+    "roofSamples": 221,
+    "modelMedian": 4.59,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "side",
+    "treadAboveApproach": [
+      0.161,
+      0.17,
+      0.179
+    ]
+  },
+  {
+    "outline": 801,
+    "bounds": null,
+    "roofSamples": 143,
+    "modelMedian": 4.76,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "front",
+    "treadAboveApproach": [
+      0.166,
+      0.17,
+      0.174
+    ]
+  },
+  {
+    "outline": 4215,
+    "bounds": null,
+    "roofSamples": 88,
+    "modelMedian": 4.74,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "front",
+    "treadAboveApproach": [
+      0.166,
+      0.17,
+      0.174
+    ]
+  },
+  {
+    "outline": 4152,
+    "bounds": null,
+    "roofSamples": 140,
+    "modelMedian": 4.4,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "side",
+    "treadAboveApproach": [
+      0.166,
+      0.17,
+      0.174
+    ]
+  },
+  {
+    "outline": 5881,
+    "bounds": null,
+    "roofSamples": 156,
+    "modelMedian": 4.04,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "front",
+    "treadAboveApproach": [
+      0.144,
+      0.15,
+      0.156
+    ]
+  },
+  {
+    "outline": 1722,
+    "bounds": null,
+    "roofSamples": 99,
+    "modelMedian": 5.73,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "front",
+    "treadAboveApproach": [
+      0.166,
+      0.17,
+      0.174
+    ]
+  },
+  {
+    "outline": 5168,
+    "bounds": null,
+    "roofSamples": 70,
+    "modelMedian": 4.8,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "front",
+    "treadAboveApproach": [
+      0.171,
+      0.175,
+      0.179
+    ]
+  },
+  {
+    "outline": 4115,
+    "bounds": null,
+    "roofSamples": 135,
+    "modelMedian": 4.54,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "side",
+    "treadAboveApproach": [
+      0.157,
+      0.154,
+      0.151
+    ]
+  },
+  {
+    "outline": 2160,
+    "bounds": null,
+    "roofSamples": 132,
+    "modelMedian": 8.01,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "cross",
+    "treadAboveApproach": [
+      0.185,
+      0.186,
+      0.187
+    ]
+  },
+  {
+    "outline": 6790,
+    "bounds": null,
+    "roofSamples": 154,
+    "modelMedian": 6.14,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "front",
+    "treadAboveApproach": [
+      0.191,
+      0.187,
+      0.184
+    ]
+  },
+  {
+    "outline": 3965,
+    "bounds": null,
+    "roofSamples": 228,
+    "modelMedian": 7.63,
+    "gridMedian": null,
+    "difference": null,
+    "profile": "cross",
+    "treadAboveApproach": [
+      0.178,
+      0.175,
+      0.172
+    ]
+  },
+  {
+    "outline": 4251,
+    "bounds": [
+      113,
+      44,
+      133.5,
+      66
+    ],
+    "roofSamples": 182,
+    "modelMedian": 10.04,
+    "gridMedian": 10.0,
+    "difference": 0.04
+  },
+  {
+    "outline": 4251,
+    "bounds": [
+      133.5,
+      44,
+      143,
+      66
+    ],
+    "roofSamples": 84,
+    "modelMedian": 8.25,
+    "gridMedian": 8.3,
+    "difference": -0.05
+  },
+  {
+    "outline": 4251,
+    "bounds": [
+      143,
+      29,
+      172.5,
+      66
+    ],
+    "roofSamples": 456,
+    "modelMedian": 5.42,
+    "gridMedian": 5.6,
+    "difference": -0.18
+  },
+  {
+    "outline": 5748,
+    "bounds": [
+      190,
+      34,
+      204,
+      65
+    ],
+    "roofSamples": 189,
+    "modelMedian": 8.18,
+    "gridMedian": 8.4,
+    "difference": -0.22
+  },
+  {
+    "outline": 5748,
+    "bounds": [
+      190,
+      15,
+      204,
+      34
+    ],
+    "roofSamples": 94,
+    "modelMedian": 3.17,
+    "gridMedian": 3.6,
+    "difference": -0.43
+  },
+  {
+    "outline": 6992,
+    "bounds": [
+      -267,
+      231,
+      -256,
+      243
+    ],
+    "roofSamples": 49,
+    "modelMedian": 6.61,
+    "gridMedian": 7.0,
+    "difference": -0.39
+  },
+  {
+    "outline": 6992,
+    "bounds": [
+      -254,
+      232,
+      -240,
+      246
+    ],
+    "roofSamples": 81,
+    "modelMedian": 6.5,
+    "gridMedian": 6.8,
+    "difference": -0.3
+  },
+  {
+    "outline": 6992,
+    "bounds": [
+      -253,
+      254,
+      -237,
+      262
+    ],
+    "roofSamples": 50,
+    "modelMedian": 2.61,
+    "gridMedian": null,
+    "difference": null
+  },
+  {
+    "outline": 4905,
+    "bounds": [
+      183,
+      119.3,
+      199.3,
+      148.9
+    ],
+    "roofSamples": 220,
+    "modelMedian": 6.31,
+    "gridMedian": 6.2,
+    "difference": 0.11
+  },
+  {
+    "outline": 4905,
+    "bounds": [
+      174,
+      112,
+      203,
+      119.3
+    ],
+    "roofSamples": 76,
+    "modelMedian": 3.89,
+    "gridMedian": 3.8,
+    "difference": 0.09
+  },
+  {
+    "outline": 4905,
+    "bounds": [
+      174,
+      119.3,
+      183,
+      149
+    ],
+    "roofSamples": 114,
+    "modelMedian": 4.36,
+    "gridMedian": 4.2,
+    "difference": 0.16
+  },
+  {
+    "outline": 4905,
+    "bounds": [
+      199.3,
+      119.3,
+      203.5,
+      149
+    ],
+    "roofSamples": 58,
+    "modelMedian": 3.89,
+    "gridMedian": 3.5,
+    "difference": 0.39
+  },
+  {
+    "outline": 4708,
+    "bounds": [
+      -88,
+      404,
+      -35,
+      415
+    ],
+    "roofSamples": 245,
+    "modelMedian": 5.68,
+    "gridMedian": 6.4,
+    "difference": -0.72
+  }
+]

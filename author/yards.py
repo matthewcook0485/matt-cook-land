@@ -214,7 +214,17 @@ def choose():
             style = 'tuft'
         plants.append((key,x,y,style,green,shade))
         free.add([(x,y)],.43)
-    return pools, fence, plants
+    # A porch addition can displace an old garden sample. Keep its source
+    # record intact, but never plant the shrub through a solid step.
+    from access import Index
+    steps=Index()
+    for p in load('stoops')['obstacles']+[r['p'] for r in load('frontage-collision')]:
+        steps.add(p,p)
+    def on_soil(row):
+        x,y=row[1:3]
+        r=.36
+        return not steps.occupied([(x-r,y-r),(x+r,y-r),(x+r,y+r),(x-r,y+r)])
+    return pools, fence, [row for row in plants if on_soil(row)]
 
 
 def pool(mesh, raw, p, low, high):
@@ -351,5 +361,7 @@ def build():
                   categories=dict(Counter(r[3] for r in plants)), triangles=triangles)
     record = dict(counts=counts,pools=[r[0] for r in pools],fences=[r[0] for r in fences],
                   plants=plants,obstacles=obstacles)
+    import streetscape
+    streetscape.build(record)
     (ROOT/'yards.json').write_text(json.dumps(record,separators=(',',':'))+'\n')
     print('Yards', counts)

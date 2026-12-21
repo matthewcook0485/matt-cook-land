@@ -1,9 +1,10 @@
-"""Generate an original silver-leaf cutout. Run with Pillow 13.0.0.
+"""Draw an original broadleaf spray from seed, for Blender and WebGL.
 
-The packed texture is checked in as authoring input. Multiplying a tree's
-pigment by this neutral spray gives variation between and within its tufts.
+No sampled photo or external input. Different pigment on each side of each
+leaf suggests curled blades. Dark inner boughs are drawn first, leaving gaps
+between clusters for the world behind them. Run with Python 3.12 / Pillow 13.
 """
-from math import cos, pi, sin
+from math import cos, sin, tau
 from pathlib import Path
 from random import Random
 
@@ -13,10 +14,9 @@ from PIL import Image, ImageDraw
 def spray(path):
     rng = Random(37592)
     u = rng.uniform
-    size, aa = 512, 3
+    size, aa = 768, 3
     span = size * aa
-    # Neutral fringe keeps bilinear interpolation from outlining leaf tips.
-    image = Image.new("RGBA", (span, span), (165, 165, 165, 0))
+    image = Image.new('RGBA', (span, span), (160, 169, 158, 0))
     draw = ImageDraw.Draw(image)
 
     def mark(length, angle):
@@ -25,44 +25,49 @@ def spray(path):
     def pt(v):
         return ((v.real + 1) * span / 2, (v.imag + 1) * span / 2)
 
-    def leaf(p, a, s, light):
-        length = mark(s, a)
-        axis = length * 1j * u(.09, .31)
-        mid = p + length * u(.40, .66)
-        tone = int(max(73, min(253, light + u(-25, 23))))
+    def leaf(p, a, length, light, warm):
+        long = mark(length, a)
+        cross = long * 1j * u(.11, .32)
+        mid = p + long * u(.40, .57)
+        tone = light + u(-32, 33)
+        turn = u(-20, 23)
         for side in (-1, 1):
-            rim = mid + side * axis
-            # Slight asymmetry and a point at either end.
-            shape = [p, rim - .29 * length - .31 * side * axis,
-                     rim, rim + .21 * length - .18 * side * axis, p + length]
-            value = max(60, min(255, tone + side * 12))
-            draw.polygon([pt(v) for v in shape], (value, value, value, 255))
-        draw.line((pt(p), pt(p + length * .83)), (tone, tone, tone, 255), width=aa)
+            edge = mid + side * cross
+            tip = p + long
+            shape = (p, edge - .24*long - .23*side*cross,
+                     edge, edge + .18*long - .21*side*cross, tip)
+            value = max(58, min(250, int(tone + side * turn)))
+            # Cool older foliage and warmer, sun-bleached upper surfaces.
+            rgb = (min(255, value+warm), value, max(39, value-warm))
+            draw.polygon([pt(v) for v in shape], (*rgb, 255))
 
-    # Layer dark interior fans, then lighter first-year growth.
-    for layer in range(3):
-        twig_count = (28, 23, 19)[layer]
-        for i in range(twig_count):
-            angle = 2 * pi * (i + u(-.45, .45)) / twig_count + layer * 1.52
-            width = .55 + .14 * sin(5 * angle) - .054 * cos(9 * angle + 1)
-            start = mark(u(0, .2), angle - .25)
-            base = mark(width * u(.32, .58), angle + u(-.5, .5))
-            stem = mark(width * u(.84, 1.12), angle)
-            draw.line((pt(start), pt(base), pt(stem)), (85, 74, 62, 255), width=3 * aa)
-            shade = 120 + layer * 32 + u(-14, 20)
-            for j in range(9):
-                a = angle + (-1 if j % 2 else 1) * u(.35, 1.8)
-                p = base + (stem - base) * (j / 9)
-                end = p + mark(u(.08, .23), a)
-                draw.line((pt(p), pt(end)), (111, 105, 76, 255), width=aa)
-                light = shade - 16 * end.imag + u(-11, 31)
-                for k in range(8):
-                    loc = p + (end - p) * (k / 8)
-                    direction = a + (-1 if k % 2 else 1) * u(.21, 1.55)
-                    leaf(loc, direction, u(.054, .115), light)
-    image = image.resize((size, size), Image.Resampling.LANCZOS)
-    image.save(path, quality=89, method=6)
+    for layer in range(4):
+        # An uneven spread of short side shoots gives an irregular silhouette
+        # without projecting a star or disk when a whole card is in view.
+        n = (17, 15, 10, 6)[layer]
+        for j in range(n):
+            angle = tau * (j + u(-.4, .4)) / n + layer * 1.307
+            extent = (u(.56, .724) - layer*.042 + .112*sin(5*angle) - .052*cos(7*angle) if layer < 3 else u(.18,.29))
+            p = mark(u(.01, .09), angle)
+            elbow = mark((.44 if layer<3 else .13)*extent, angle + u(-.35,.35))
+            tip = mark(extent, angle)
+            wood = (106, 87, 61, 255)
+            draw.line((pt(p), pt(elbow), pt(tip)), wood, width=2*aa)
+            shade = 124 + min(2,layer) * 31 + u(-17, 18)
+            for k in range(11):
+                p = elbow + (tip-elbow)*(k-1)/11
+                a = angle + (-1 if k%2 else 1) * u(.48,1.87)
+                end = p + mark(u(.097,.184),a)
+                draw.line((pt(p), pt(end)), (118,108,81,255), width=aa)
+                warm = int(u(-9,12) + layer*3 - end.imag*8)
+                light = shade - 26*end.imag + u(-11,33)
+                for i in range(17):
+                    loc = p + (end-p)*(i/17)
+                    direction = a + (-1 if i%2 else 1) * u(.24,1.75)
+                    leaf(loc, direction, u(.031,.074), light + i*.96, warm)
+    image = image.resize((size,size), Image.Resampling.LANCZOS)
+    image.save(path, quality=86, method=6)
 
 
-if __name__ == "__main__":
-    spray(Path(__file__).resolve().parents[1] / "cities/canton/life.webp")
+if __name__ == '__main__':
+    spray(Path(__file__).resolve().parents[1] / 'cities/canton/life.webp')

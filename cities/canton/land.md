@@ -16,6 +16,12 @@ The USGS 3DEP terrain in the design archive has 10 m spacing. This mesh samples 
 * The scene includes eight active rail alignments, 17 modeled crossing areas, 57 mapped parking polygons, 43 parking studies and 463 candidate side-drive strips. The [parking study](https://github.com/matthewcook0485/matt-cook-land/blob/d2145707429c3a996506f121613af8501ac2f875/dist/reference/parking-fit.md) separates inferred stripe rows from alignments suggested by parked cars. The park uses a separate traced layout.
 * Stop approaches and signal locations use the [Canton municipal code](https://codelibrary.amlegal.com/codes/cantonil/latest/canton_il/0-0-0-7761) and [IDOT District 4 inventory](https://apps.dot.illinois.gov/eplan/desenv/022726/029-68K06/PLANS/PL-68K06-029.pdf#page=6). Pole placement, street-name blades, luminaires, lane markings, traffic phase and fixture designs are game interpretations. The fixed signals are scenery. No access permissions or legal driving directions are implied.
 
+## Street finish
+
+Attached sidewalks outside the fitted core use a rolled concrete gutter. Detached walks have exposed side faces and connect to selected drives through the verge. The joint faces split at the same 20 m terrain edges as the top surface. The central square, measured library sidewalk and fitted frontage edges retain dedicated details. The Lake Breeze fork has a common paved throat and a continuous walk around the outer bend. On East Elm the double line continues from the fitted square pavement to the approach at White Court.
+
+Major routes have double centerlines and either white shoulder lines or broken lane dividers according to width. Selected collectors have broken yellow paint outside the center. Signal approaches with sufficient room and sidewalks on both sides receive crossing bars. The drains, colors, paint, gutter profiles and sign hardware are artistic estimates. The [yard pass](yards.md) builds walks and parking approaches independently of property boundaries.
+
 ## Updating sources
 
 For corrections to one block, use the stable road ID to find its normalized record in `land.json`. Keep matching endpoint coordinates on all roads sharing a node. Record the evidence, capture date and uncertainties in this file. The square uses dedicated traced outside curbs and a central island in `square` inside the same JSON. Take care that a correction to the street graph also lines up with the corresponding curb and storefront. Rebuilding the land layer replaces manual edits to the land Blender files. Keep edits in version control and preserve their source changes before regenerating.
@@ -29,12 +35,13 @@ node author/land_import.mjs /path/to/v16 /path/to/Canton
 The normal land authoring and verification commands run at the repository root and need only the checked-in source and Blender 4.3.2 with its bundled NumPy. Run the ordinary game build to export the saved changes.
 
 ```sh
-blender -b -t 2 --factory-startup --python-exit-code 1 -P author/main.py -- author cities/canton land
-blender -b -t 1 --factory-startup --python-exit-code 1 -P tests/land_scene.py
-node --test tests/land.test.js tests/drive.test.js
+blender -b -Y -t 2 --factory-startup --python-exit-code 1 -P author/main.py -- author cities/canton land
+blender -b -Y -t 1 --factory-startup --python-exit-code 1 -P tests/land_scene.py
+blender -b -Y -t 1 --factory-startup --python-exit-code 1 -P tests/library_street_scene.py
+node --test tests/land.test.js tests/drive.test.js tests/library-route.test.js
 ```
 
-The scene audit checks mesh structure, finiteness, tile extent, the height samples, boundary and road vertex coverage, and total projected water and terrain areas. The Node tests drive the real controller over a 10.4 s simulated North Main route with a U-turn through the first northern tile. They separately check the collision model at intervals of up to three metres along every connected centerline. They do not measure browser frame rate or guarantee every turning maneuver.
+After export, append `-- --chunks` to the land scene audit to compare every mesh against the expected browser packet. The scene audit checks mesh structure, finiteness, tile extent, the height samples, boundary and road vertex coverage, and total projected water and terrain areas. The Node tests drive the real controller over a 10.4 s simulated North Main route with a U-turn through the first northern tile. They separately check the collision model at intervals of up to three metres along every connected centerline. They do not measure browser frame rate or guarantee every turning maneuver.
 
 ## Credits
 

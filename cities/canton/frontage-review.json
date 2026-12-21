@@ -2524,5 +2524,1456 @@
       "2022 USGS 3DEP",
       "Microsoft Global ML Building Footprints"
     ]
+  },
+  {
+    "id": "NE-06-01",
+    "outline": 3308,
+    "decision": "replace",
+    "primary": "NE-06-01",
+    "reason": "A broad gallery and three second-floor sashes keep the rhythm on the south side of Pine.",
+    "edge": 3,
+    "evidence": "photo",
+    "anchors": [
+      [
+        -310.93,
+        -217.42
+      ],
+      [
+        -328.29,
+        -217.2
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 6.16,
+      "rise": 2.75,
+      "peak": "cross",
+      "porch": "gallery"
+    }
+  },
+  {
+    "id": "NE-06-02",
+    "outline": 1814,
+    "decision": "replace",
+    "primary": "NE-06-02",
+    "reason": "Retain the gray-green front, two dormers and high steps. Fit the rear stack to the new roof.",
+    "edge": 2,
+    "evidence": "photo",
+    "anchors": [
+      [
+        -343.88,
+        -219.2
+      ],
+      [
+        -356.84,
+        -218.64
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 6.63,
+      "rise": 3.46,
+      "peak": "side",
+      "porch": "gallery"
+    }
+  },
+  {
+    "id": "NE-06-03",
+    "outline": 5724,
+    "decision": "replace",
+    "primary": "NE-06-03",
+    "reason": "Replace the 9.38 m eave with a low hipped bungalow and run the porch past the corner entrance.",
+    "edge": 3,
+    "evidence": "photo",
+    "anchors": [
+      [
+        -360.65,
+        -178.44
+      ],
+      [
+        -347.43,
+        -178.44
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 3.35,
+      "rise": 1.82,
+      "peak": "hip",
+      "porch": "veranda"
+    }
+  },
+  {
+    "id": "NE-06-04",
+    "outline": 4113,
+    "decision": "replace",
+    "primary": "NE-06-04",
+    "reason": "Cut the high prototype down to a cottage with an oxblood return and a small attic sash.",
+    "edge": 3,
+    "evidence": "photo",
+    "anchors": [
+      [
+        -379.7,
+        -178.66
+      ],
+      [
+        -370.64,
+        -178.66
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 4.18,
+      "rise": 2.63,
+      "peak": "cross",
+      "porch": "portico"
+    }
+  },
+  {
+    "id": "NE-06-05",
+    "outline": 6520,
+    "decision": "replace",
+    "primary": "NE-06-05",
+    "reason": "Keep the paired windows and high blue gable. The labels conflict, so use the outline as the sole identity.",
+    "edge": 0,
+    "evidence": "photo",
+    "anchors": [
+      [
+        -372.25,
+        -216.2
+      ],
+      [
+        -384.03,
+        -216.42
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 6.73,
+      "rise": 2.32,
+      "peak": "front",
+      "porch": "gallery"
+    },
+    "suppressLabel": true
+  },
+  {
+    "id": "NE-06-06",
+    "outline": 5612,
+    "decision": "replace",
+    "primary": "NE-06-06",
+    "reason": "Rebuild both front doors along one veranda beneath a low roof and retain a brick upper storey.",
+    "edge": 0,
+    "evidence": "photo",
+    "anchors": [
+      [
+        -403.34,
+        -182.21
+      ],
+      [
+        -394.02,
+        -182.21
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 6.57,
+      "rise": 1.25,
+      "peak": "side",
+      "porch": "gallery"
+    }
+  },
+  {
+    "id": "NE-06-07",
+    "outline": 4912,
+    "decision": "replace",
+    "primary": "NE-06-07",
+    "reason": "A shared landing serves two entrances under a rust-colored roof. Keep the supplied dark-green shutters.",
+    "edge": 0,
+    "evidence": "photo",
+    "anchors": [
+      [
+        -399.02,
+        -225.52
+      ],
+      [
+        -412.4,
+        -225.52
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 6.79,
+      "rise": 2.54,
+      "peak": "cross",
+      "porch": "gallery"
+    }
+  },
+  {
+    "id": "NE-06-08",
+    "outline": 1316,
+    "decision": "replace",
+    "primary": "NE-06-08",
+    "reason": "Raise the low sample to the established two-storey brick silhouette. Stretch the porch across all three bays.",
+    "edge": 0,
+    "evidence": "photo",
+    "anchors": [
+      [
+        -418.16,
+        -218.53
+      ],
+      [
+        -431.03,
+        -218.52
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 6.65,
+      "rise": 2.47,
+      "peak": "hip",
+      "porch": "gallery"
+    }
+  },
+  {
+    "id": "NE-06-09",
+    "outline": 244,
+    "decision": "replace",
+    "primary": "NE-06-09",
+    "reason": "Reject the 11.62 m eave. Use a brick bungalow with a gable vent and rear chimney.",
+    "edge": 2,
+    "evidence": "inferred",
+    "anchors": [
+      [
+        -420.87,
+        -184.77
+      ],
+      [
+        -410.87,
+        -184.77
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 3.85,
+      "rise": 3.15,
+      "peak": "front",
+      "porch": "portico"
+    }
+  },
+  {
+    "id": "NE-06-10",
+    "outline": 601,
+    "decision": "replace",
+    "primary": "NE-06-10",
+    "reason": "Carry the narrow gray frontage and paired shutters onto a low cottage with a sheltered entry.",
+    "edge": 0,
+    "evidence": "inferred",
+    "anchors": [
+      [
+        -442.21,
+        -177.77
+      ],
+      [
+        -433.32,
+        -177.77
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 3.2,
+      "rise": 2.01,
+      "peak": "front",
+      "porch": "hood"
+    }
+  },
+  {
+    "id": "NE-07-01",
+    "outline": 6554,
+    "decision": "replace",
+    "primary": "NE-07-01",
+    "reason": "Keep the gambrel and three upper lights above a triple window. Set the pediment off center.",
+    "edge": 3,
+    "evidence": "photo",
+    "anchors": [
+      [
+        127.14,
+        -374
+      ],
+      [
+        127.14,
+        -382.99
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 6.33,
+      "rise": 2.38,
+      "peak": "gambrel",
+      "porch": "portico"
+    }
+  },
+  {
+    "id": "NE-07-02",
+    "outline": 6703,
+    "decision": "replace",
+    "primary": "NE-07-02",
+    "reason": "A shallow hip, picture window and tall side chimney distinguish the compact cream house.",
+    "edge": 1,
+    "evidence": "photo",
+    "anchors": [
+      [
+        137.13,
+        -386.21
+      ],
+      [
+        137.13,
+        -393.43
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 3.5,
+      "rise": 1.22,
+      "peak": "hip",
+      "porch": "hood"
+    }
+  },
+  {
+    "id": "NE-07-03",
+    "outline": 2748,
+    "decision": "replace",
+    "primary": "NE-07-03",
+    "reason": "Run a longitudinal ridge above a sand-colored two-storey house and keep the offset landing.",
+    "edge": 1,
+    "evidence": "inferred",
+    "anchors": [
+      [
+        91.65,
+        -399.32
+      ],
+      [
+        91.65,
+        -387.1
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 6.18,
+      "rise": 2.46,
+      "peak": "front",
+      "porch": "portico"
+    }
+  },
+  {
+    "id": "NE-07-04",
+    "outline": 901,
+    "decision": "replace",
+    "primary": "NE-07-04",
+    "reason": "Retain the projecting bay, deep steps and front gable. Omit the source yard and detached structure.",
+    "edge": 2,
+    "evidence": "photo",
+    "anchors": [
+      [
+        127.56,
+        -398.43
+      ],
+      [
+        127.56,
+        -408.31
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 6.73,
+      "rise": 2.64,
+      "peak": "cross",
+      "porch": "gallery"
+    }
+  },
+  {
+    "id": "NE-07-05",
+    "outline": 2677,
+    "decision": "replace",
+    "primary": "NE-07-05",
+    "reason": "Widen the entry shade and add matching upper sashes to the red-brick pair below.",
+    "edge": 1,
+    "evidence": "inferred",
+    "anchors": [
+      [
+        92.58,
+        -421.08
+      ],
+      [
+        92.58,
+        -410.87
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 6.33,
+      "rise": 2.28,
+      "peak": "front",
+      "porch": "veranda"
+    }
+  },
+  {
+    "id": "NE-07-06",
+    "outline": 6350,
+    "decision": "replace",
+    "primary": "NE-07-06",
+    "reason": "Preserve the mint siding, cross gable and raised railing on one continuous colonnade.",
+    "edge": 1,
+    "evidence": "photo",
+    "anchors": [
+      [
+        129.42,
+        -414.86
+      ],
+      [
+        129.42,
+        -427.63
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 6.42,
+      "rise": 2.57,
+      "peak": "cross",
+      "porch": "gallery"
+    }
+  },
+  {
+    "id": "NE-07-07",
+    "outline": 3008,
+    "decision": "replace",
+    "primary": "NE-07-07",
+    "reason": "Set the entrance under a narrow pediment beside dark shutters and cream cladding.",
+    "edge": 3,
+    "evidence": "photo",
+    "anchors": [
+      [
+        92.24,
+        -437.96
+      ],
+      [
+        92.16,
+        -429.63
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 6.07,
+      "rise": 2.42,
+      "peak": "cross",
+      "porch": "portico"
+    }
+  },
+  {
+    "id": "NE-07-08",
+    "outline": 6748,
+    "decision": "replace",
+    "primary": "NE-07-08",
+    "reason": "Preserve the three-bay rhythm under a street-facing gable and carry the supplied stack above the ridge.",
+    "edge": 2,
+    "evidence": "photo",
+    "anchors": [
+      [
+        127.31,
+        -430.41
+      ],
+      [
+        127.05,
+        -438.52
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 6.61,
+      "rise": 2.2,
+      "peak": "front",
+      "porch": "gallery"
+    }
+  },
+  {
+    "id": "NE-07-09",
+    "outline": 204,
+    "decision": "replace",
+    "primary": "NE-07-09",
+    "reason": "Keep a wide center landing with open balusters on pale siding and an upper double sash.",
+    "edge": 3,
+    "evidence": "photo",
+    "anchors": [
+      [
+        91.22,
+        -453.62
+      ],
+      [
+        91.22,
+        -444.07
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 6.59,
+      "rise": 2.44,
+      "peak": "front",
+      "porch": "veranda"
+    }
+  },
+  {
+    "id": "NE-07-10",
+    "outline": 3101,
+    "decision": "replace",
+    "primary": "NE-07-10",
+    "reason": "The west approach is blocked by #3401. Turn the small yellow workshop toward Maple and lower its roof.",
+    "edge": 2,
+    "evidence": "inferred",
+    "anchors": [
+      [
+        162.37,
+        -454.73
+      ],
+      [
+        170.25,
+        -454.73
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 2.93,
+      "rise": 1.52,
+      "peak": "hip",
+      "porch": "stoop"
+    }
+  },
+  {
+    "id": "NE-08-01",
+    "outline": 5539,
+    "decision": "replace",
+    "primary": "NE-08-01",
+    "reason": "Preserve the shallow two-bay silhouette with a small porch gable and cap the end chimney.",
+    "edge": 2,
+    "evidence": "photo",
+    "anchors": [
+      [
+        -331.76,
+        -90.61
+      ],
+      [
+        -342.94,
+        -90.61
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 3.68,
+      "rise": 1.57,
+      "peak": "cross",
+      "porch": "portico"
+    }
+  },
+  {
+    "id": "NE-08-02",
+    "outline": 539,
+    "decision": "replace",
+    "primary": "NE-08-02",
+    "reason": "Keep brick and green shutters. Make room for the upper sashes and align the porch to the door.",
+    "edge": 0,
+    "evidence": "inferred",
+    "anchors": [
+      [
+        -351.58,
+        -91.27
+      ],
+      [
+        -362,
+        -91.27
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 5.99,
+      "rise": 2.38,
+      "peak": "front",
+      "porch": "portico"
+    }
+  },
+  {
+    "id": "NE-08-03",
+    "outline": 1573,
+    "decision": "replace",
+    "primary": "NE-08-03",
+    "reason": "Clip both roof planes to the L return. Retain four front lights beside a recessed-looking entrance.",
+    "edge": 2,
+    "evidence": "inferred",
+    "anchors": [
+      [
+        -369.54,
+        -92.38
+      ],
+      [
+        -383.6,
+        -92.38
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 3.64,
+      "rise": 2.23,
+      "peak": "side",
+      "porch": "hood"
+    }
+  },
+  {
+    "id": "NE-08-04",
+    "outline": 5088,
+    "decision": "replace",
+    "primary": "NE-08-04",
+    "reason": "Give the long gray ranch a lower hip, teal six-pane entry and green shutters.",
+    "edge": 0,
+    "evidence": "inferred",
+    "anchors": [
+      [
+        -389.02,
+        -91.94
+      ],
+      [
+        -402.91,
+        -91.93
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 3.54,
+      "rise": 1.93,
+      "peak": "hip",
+      "porch": "portico"
+    }
+  },
+  {
+    "id": "NE-08-05",
+    "outline": 1881,
+    "decision": "replace",
+    "primary": "NE-08-05",
+    "reason": "#6290 already fronts Elm. Fit a white rear workshop with a low roof and short inward path.",
+    "edge": 0,
+    "evidence": "inferred",
+    "anchors": [
+      [
+        -413.33,
+        -129.58
+      ],
+      [
+        -420.87,
+        -129.58
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 3.17,
+      "rise": 1.43,
+      "peak": "side",
+      "porch": "stoop"
+    }
+  },
+  {
+    "id": "NE-08-06",
+    "outline": 4948,
+    "decision": "replace",
+    "primary": "NE-08-06",
+    "reason": "Fit the placeholder to the shorter front wall of the bent plan and keep the light frame finish.",
+    "edge": 3,
+    "evidence": "inferred",
+    "anchors": [
+      [
+        -437.29,
+        -52.07
+      ],
+      [
+        -428.65,
+        -51.96
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 3.41,
+      "rise": 2.35,
+      "peak": "front",
+      "porch": "veranda"
+    }
+  },
+  {
+    "id": "NE-08-07",
+    "outline": 6392,
+    "decision": "replace",
+    "primary": "NE-08-07",
+    "reason": "Keep the five-bay brick elevation and teal door. Clip the roof over the return and dress the window heads.",
+    "edge": 3,
+    "evidence": "photo",
+    "anchors": [
+      [
+        -443.99,
+        -104.15
+      ],
+      [
+        -456.01,
+        -104.15
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 6.16,
+      "rise": 2.15,
+      "peak": "side",
+      "porch": "stoop"
+    }
+  },
+  {
+    "id": "NE-08-08",
+    "outline": 2029,
+    "decision": "replace",
+    "primary": "NE-08-08",
+    "reason": "The narrow lot gets a two-level gray house and a low projecting cap over the entry.",
+    "edge": 1,
+    "evidence": "inferred",
+    "anchors": [
+      [
+        -477.53,
+        -103.81
+      ],
+      [
+        -485.06,
+        -104.59
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 5.89,
+      "rise": 2.21,
+      "peak": "hip",
+      "porch": "hood"
+    }
+  },
+  {
+    "id": "NE-08-09",
+    "outline": 1017,
+    "decision": "replace",
+    "primary": "NE-08-09",
+    "reason": "Retain the long cream frontage, a chimney and three window groups under a shallow hip.",
+    "edge": 1,
+    "evidence": "inferred",
+    "anchors": [
+      [
+        -497.17,
+        -52.17
+      ],
+      [
+        -482.61,
+        -52.18
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 3.7,
+      "rise": 2.38,
+      "peak": "hip",
+      "porch": "veranda"
+    }
+  },
+  {
+    "id": "NE-08-10",
+    "outline": 1984,
+    "decision": "replace",
+    "primary": "NE-08-10",
+    "reason": "Retain the olive cladding, projected bay and cream trim with a pitched entry canopy.",
+    "edge": 2,
+    "evidence": "photo",
+    "anchors": [
+      [
+        -493.28,
+        -96.93
+      ],
+      [
+        -504.88,
+        -96.93
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 6.49,
+      "rise": 2.74,
+      "peak": "cross",
+      "porch": "portico"
+    }
+  },
+  {
+    "id": "NE-09-01",
+    "outline": 2782,
+    "decision": "replace",
+    "primary": "NE-09-01",
+    "reason": "Preserve the ivory clapboard and red foundation. Light the porch below the cross gable.",
+    "edge": 2,
+    "evidence": "photo",
+    "anchors": [
+      [
+        406.11,
+        130.27
+      ],
+      [
+        406.11,
+        116.16
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 6.16,
+      "rise": 2.4,
+      "peak": "cross",
+      "porch": "gallery"
+    }
+  },
+  {
+    "id": "NE-09-02",
+    "outline": 1130,
+    "decision": "replace",
+    "primary": "NE-09-02",
+    "reason": "Return to two storeys with a hip and central dormer over the column line.",
+    "edge": 3,
+    "evidence": "photo",
+    "anchors": [
+      [
+        406.11,
+        166.69
+      ],
+      [
+        406.11,
+        156.92
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 6.16,
+      "rise": 2.33,
+      "peak": "hip",
+      "porch": "gallery"
+    }
+  },
+  {
+    "id": "NE-09-03",
+    "outline": 862,
+    "decision": "replace",
+    "primary": "NE-09-03",
+    "reason": "Keep the brick base and paired sash in the dormer. Shift the porch to the mapped street edge.",
+    "edge": 1,
+    "evidence": "photo",
+    "anchors": [
+      [
+        375.62,
+        155.81
+      ],
+      [
+        375.62,
+        166.47
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 4.18,
+      "rise": 2.56,
+      "peak": "side",
+      "porch": "gallery"
+    }
+  },
+  {
+    "id": "NE-09-04",
+    "outline": 2010,
+    "decision": "replace",
+    "primary": "NE-09-04",
+    "reason": "Retain blue-gray siding, three openings and a hipped single-storey form.",
+    "edge": 2,
+    "evidence": "inferred",
+    "anchors": [
+      [
+        373.84,
+        169.8
+      ],
+      [
+        373.84,
+        180.46
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 3.65,
+      "rise": 1.97,
+      "peak": "hip",
+      "porch": "hood"
+    }
+  },
+  {
+    "id": "NE-09-05",
+    "outline": 4902,
+    "decision": "replace",
+    "primary": "NE-09-05",
+    "reason": "Give the brick bungalow a light timber porch, pale trim and chimney cap.",
+    "edge": 1,
+    "evidence": "inferred",
+    "anchors": [
+      [
+        406.11,
+        181.57
+      ],
+      [
+        406.11,
+        172.58
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 3.25,
+      "rise": 1.93,
+      "peak": "hip",
+      "porch": "veranda"
+    }
+  },
+  {
+    "id": "NE-09-06",
+    "outline": 5007,
+    "decision": "replace",
+    "primary": "NE-09-06",
+    "reason": "Restore two storeys above the deep setback. Follow all eight corners and preserve a low gray plinth.",
+    "edge": 7,
+    "evidence": "photo",
+    "anchors": [
+      [
+        375.96,
+        186.79
+      ],
+      [
+        375.62,
+        198
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 6.7,
+      "rise": 2.46,
+      "peak": "cross",
+      "porch": "gallery"
+    }
+  },
+  {
+    "id": "NE-09-07",
+    "outline": 524,
+    "decision": "replace",
+    "primary": "NE-09-07",
+    "reason": "Turn the pale yellow house toward Third and give the Locust return paired windows.",
+    "edge": 2,
+    "evidence": "inferred",
+    "anchors": [
+      [
+        405.86,
+        199.67
+      ],
+      [
+        405.86,
+        190.68
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 5.93,
+      "rise": 2.23,
+      "peak": "hip",
+      "porch": "portico"
+    }
+  },
+  {
+    "id": "NE-09-08",
+    "outline": 790,
+    "decision": "replace",
+    "primary": "NE-09-08",
+    "reason": "Turn the red-brick opening sequence toward Third and keep the lower sill clear of the side street.",
+    "edge": 1,
+    "evidence": "inferred",
+    "anchors": [
+      [
+        371.05,
+        227.1
+      ],
+      [
+        371.04,
+        239.09
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 6.18,
+      "rise": 2.4,
+      "peak": "front",
+      "porch": "veranda"
+    }
+  },
+  {
+    "id": "NE-09-09",
+    "outline": 1279,
+    "decision": "replace",
+    "primary": "NE-09-09",
+    "reason": "Keep the four light-gray bays and shift the porch from the side street to Third.",
+    "edge": 2,
+    "evidence": "inferred",
+    "anchors": [
+      [
+        407.04,
+        263.3
+      ],
+      [
+        407.12,
+        249.53
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 3.83,
+      "rise": 2.4,
+      "peak": "side",
+      "porch": "portico"
+    }
+  },
+  {
+    "id": "NE-09-10",
+    "outline": 969,
+    "decision": "replace",
+    "primary": "NE-09-10",
+    "reason": "Rework the placeholder as a long cream ranch facing Third. Cut the roof back at both rear corners.",
+    "edge": 7,
+    "evidence": "inferred",
+    "anchors": [
+      [
+        371.81,
+        246.09
+      ],
+      [
+        371.81,
+        261.3
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 3.37,
+      "rise": 2.22,
+      "peak": "side",
+      "porch": "portico"
+    }
+  },
+  {
+    "id": "NE-10-01",
+    "outline": 801,
+    "decision": "replace",
+    "primary": "NE-10-01",
+    "reason": "Raise the low eave to clear the porch and keep a pale yellow gable with a capped brick stack.",
+    "edge": 2,
+    "evidence": "inferred",
+    "anchors": [
+      [
+        -338.86,
+        362.79
+      ],
+      [
+        -328.1,
+        362.68
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 3.68,
+      "rise": 2.43,
+      "peak": "front",
+      "porch": "hood"
+    }
+  },
+  {
+    "id": "NE-10-02",
+    "outline": 4215,
+    "decision": "replace",
+    "primary": "NE-10-02",
+    "reason": "Preserve the small centered pediment and three-bay cottage. Add a pale gable vent.",
+    "edge": 3,
+    "evidence": "photo",
+    "anchors": [
+      [
+        -346.06,
+        335.48
+      ],
+      [
+        -354.27,
+        335.48
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 3.35,
+      "rise": 2.25,
+      "peak": "front",
+      "porch": "portico"
+    }
+  },
+  {
+    "id": "NE-10-03",
+    "outline": 4152,
+    "decision": "replace",
+    "primary": "NE-10-03",
+    "reason": "Reject the 7.61 m eave. Keep a single floor and low side ridge with plain steps.",
+    "edge": 0,
+    "evidence": "photo",
+    "anchors": [
+      [
+        -360.62,
+        336.59
+      ],
+      [
+        -371.29,
+        336.59
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 3.35,
+      "rise": 1.74,
+      "peak": "side",
+      "porch": "stoop"
+    }
+  },
+  {
+    "id": "NE-10-04",
+    "outline": 5881,
+    "decision": "replace",
+    "primary": "NE-10-04",
+    "reason": "Lower the two-level estimate to a brick cottage with a modest covered stoop.",
+    "edge": 0,
+    "evidence": "inferred",
+    "anchors": [
+      [
+        -376.97,
+        361.8
+      ],
+      [
+        -364.69,
+        361.79
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 3.09,
+      "rise": 1.97,
+      "peak": "front",
+      "porch": "hood"
+    }
+  },
+  {
+    "id": "NE-10-05",
+    "outline": 1722,
+    "decision": "replace",
+    "primary": "NE-10-05",
+    "reason": "Complete the placeholder with an attic pair under a steep gray gable and a capped masonry chimney.",
+    "edge": 2,
+    "evidence": "photo",
+    "anchors": [
+      [
+        -379.68,
+        336.59
+      ],
+      [
+        -388.57,
+        336.59
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 4.18,
+      "rise": 2.93,
+      "peak": "front",
+      "porch": "portico"
+    }
+  },
+  {
+    "id": "NE-10-06",
+    "outline": 5168,
+    "decision": "replace",
+    "primary": "NE-10-06",
+    "reason": "Keep the narrow, deep cottage with the short light-colored front and an offset door.",
+    "edge": 3,
+    "evidence": "inferred",
+    "anchors": [
+      [
+        -392.38,
+        332.81
+      ],
+      [
+        -399.5,
+        332.81
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 3.6,
+      "rise": 1.82,
+      "peak": "front",
+      "porch": "veranda"
+    }
+  },
+  {
+    "id": "NE-10-07",
+    "outline": 4115,
+    "decision": "replace",
+    "primary": "NE-10-07",
+    "reason": "Resolve the placeholder with a stone-gray porch front, raised steps and white pediment.",
+    "edge": 3,
+    "evidence": "photo",
+    "anchors": [
+      [
+        -409.66,
+        362.46
+      ],
+      [
+        -401.27,
+        362.46
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 3.71,
+      "rise": 1.87,
+      "peak": "side",
+      "porch": "portico"
+    }
+  },
+  {
+    "id": "NE-10-08",
+    "outline": 2160,
+    "decision": "replace",
+    "primary": "NE-10-08",
+    "reason": "Retain two levels, dark shutters and contrasting door. Place the gable over the upper pair.",
+    "edge": 0,
+    "evidence": "photo",
+    "anchors": [
+      [
+        -433.54,
+        364.69
+      ],
+      [
+        -423.29,
+        364.69
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 6.68,
+      "rise": 2.44,
+      "peak": "cross",
+      "porch": "portico"
+    }
+  },
+  {
+    "id": "NE-10-09",
+    "outline": 6790,
+    "decision": "replace",
+    "primary": "NE-10-09",
+    "reason": "Keep the triple attic light above the full-length porch and warm terracotta-colored roof.",
+    "edge": 1,
+    "evidence": "photo",
+    "anchors": [
+      [
+        -459.88,
+        364.24
+      ],
+      [
+        -448.53,
+        364.24
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 4.52,
+      "rise": 2.98,
+      "peak": "front",
+      "porch": "gallery"
+    }
+  },
+  {
+    "id": "NE-10-10",
+    "outline": 3965,
+    "decision": "replace",
+    "primary": "NE-10-10",
+    "reason": "Complete the placeholder with a two-storey cross gable, picture window, gray-green siding and claret door.",
+    "edge": 2,
+    "evidence": "photo",
+    "anchors": [
+      [
+        -481.22,
+        363.36
+      ],
+      [
+        -468.94,
+        363.36
+      ]
+    ],
+    "sourceFacade": "inferred",
+    "scope": "exterior only",
+    "confidence": "art-directed",
+    "revision": "v22 exterior",
+    "design": {
+      "eave": 6.16,
+      "rise": 2.65,
+      "peak": "cross",
+      "porch": "veranda"
+    }
   }
 ]

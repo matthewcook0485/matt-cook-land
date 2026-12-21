@@ -1,5 +1,7 @@
 // Babylon owns all GPU geometry, programs, draw calls and instancing. Keep one
 // VAO per effect and tile. City buffers never need to change with the camera.
+import { Horizon } from './horizon.js'
+import { surfaceData } from './surface.js'
 import { ContactField } from './occlusion.js'
 import { ThinEngine } from '@babylonjs/core/Engines/thinEngine.js'
 import '@babylonjs/core/Engines/Extensions/engine.alpha.js'
@@ -23,12 +25,15 @@ const shared = [
   'leaf',
   'depths',
   'contactField',
+  'surfaceTile',
+  'distant',
   'fieldOrigin',
   'unproject',
 ]
 const header = `
 attribute vec3 position;
 uniform mat4 vp,modelMatrix;
+uniform vec3 cameraPosition;
 #ifdef USE_INSTANCING
 attribute vec4 ix,iy,iz,iw;
 #define instanceMatrix mat4(ix,iy,iz,iw)
@@ -107,6 +112,18 @@ export class GPU {
     gl.bindTexture(gl.TEXTURE_2D, this.contactMap)
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RG8, this.field.size, this.field.size)
     this.sampler(gl.LINEAR)
+    this.horizon = new Horizon()
+    this.distant = gl.createTexture()
+    gl.bindTexture(gl.TEXTURE_2D, this.distant)
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, this.horizon.width, 1)
+    this.sampler(gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT)
+    this.surface = gl.createTexture()
+    gl.bindTexture(gl.TEXTURE_2D, this.surface)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 512, 512, 0, gl.RGBA, gl.UNSIGNED_BYTE, surfaceData())
+    gl.generateMipmap(gl.TEXTURE_2D)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
     this.leaf = gl.createTexture()
     gl.bindTexture(gl.TEXTURE_2D, this.leaf)
     gl.texImage2D(
@@ -190,6 +207,8 @@ export class GPU {
     gl.uniform1f(at('shell'), shell)
     gl.uniform1i(at('leaf'), 0)
     gl.uniform1i(at('depths'), 1)
+    gl.uniform1i(at('surfaceTile'), 4)
+    gl.uniform1i(at('distant'), 5)
     gl.uniform1i(at('contactField'), 3)
     gl.uniform3fv(at('fieldOrigin'), this.field.origin)
   }
@@ -245,6 +264,9 @@ export class GPU {
     const far = shadow ? Infinity : software ? (fast ? 132 : 235) : 395
     vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)
     frustum.setFromProjectionMatrix(vp)
+    // Keep centimetre-scale decals stable far from Jones Park. Test world
+    // boxes before dropping translation from the vertex projection.
+    vp.multiplyMatrices(cam.projectionMatrix, m.copy(cam.matrixWorldInverse).setPosition(0,0,0))
     const idx = shadow ? 4 : fast ? 2 : 0
     const effect = this.fx[idx]
     engine.setAlphaMode(0)
@@ -261,6 +283,14 @@ export class GPU {
         gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, field.size, field.size, gl.RG, gl.UNSIGNED_BYTE, field.bytes)
       }
     }
+    if (!shadow && !u.inside) {
+      gl.activeTexture(gl.TEXTURE5)
+      gl.bindTexture(gl.TEXTURE_2D, this.distant)
+      if (this.horizon.update(view.world,cam.position))
+        gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,this.horizon.width,1,gl.RGBA,gl.UNSIGNED_BYTE,this.horizon.bytes)
+    }
+    gl.activeTexture(gl.TEXTURE4)
+    gl.bindTexture(gl.TEXTURE_2D, this.surface)
     gl.activeTexture(gl.TEXTURE1)
     gl.bindTexture(gl.TEXTURE_2D, shadow ? null : this.depth)
     gl.activeTexture(gl.TEXTURE0)

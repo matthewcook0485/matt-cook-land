@@ -358,6 +358,111 @@ def _trim(p,start,end):
     return p
 
 
+# The library walk and the authored frontage edges already carry their own
+# reveals and joints. Preserve those registrations exactly on regeneration.
+OWNED = json.loads((ROOT/'frontage-ground.json').read_text())['streetEdges']
+LIBRARY_SIDE = ('15554316-0-0',1)
+COLLECTORS = {'S Main St','W Elm St','E Elm St','N 1st Ave','S 1st Ave',
+              'S 4th Ave','N 4th Ave','W Chestnut St','E Chestnut St','E Ash St'}
+
+
+def _return(t,edge,gutter,height=.056):
+    """Rolled gutter. Maintain the same fall at every terrain cut.
+
+    A continuous traversable gutter also works at an inferred driveway. This
+    avoids adding raised curbs across entrances or guessing property bounds.
+    """
+    for a,b,d,c in zip(edge,edge[1:],gutter,gutter[1:]):
+        dx,dy=b[0]-a[0],b[1]-a[1]
+        den=dx*(d[1]-a[1])-dy*(d[0]-a[0])
+        if abs(den)<1e-6:
+            continue
+        # Both runs are offset from the same mitered straight segment.
+        for p in _pieces([a,b,c,d]):
+            if abs(_area(p))<.00002:
+                continue
+            top=[]
+            for x,y in p:
+                v=(dx*(y-a[1])-dy*(x-a[0]))/den
+                top.append((x,y,ground(x,y)+height-(height-.025)*v))
+            t.at(*p[0]).face(top,'concrete:#938e83')
+
+
+def _walk(t,e,q,lo,hi,sign,urban):
+    near,far=_shift(q,sign*lo),_shift(q,sign*hi)
+    if urban:
+        # Keep the fitted square and retail corners. On the residential
+        # approaches roll the curb across driveway crossings at this grade.
+        if lo==e['w'] and all(max(abs(x),abs(y))>111 for x,y in q):
+            _band(t,q,sign*lo,sign*hi,.11,WALK)
+            _return(t,near,_shift(q,sign*(lo-.42)),.11)
+            _band(t,q,sign*lo,sign*(lo+.16),.116,EDGE)
+            _band(t,q,sign*(lo-.48),sign*(lo-.42),.036,'#383a3b')
+            for i in (0,-1):
+                _side(t,[near[i],far[i]],.11,0,'#817a6d')
+        else:
+            _curb(t,near if sign>0 else near[::-1],hi-lo)
+        _side(t,far,.11,0,'#837e72')
+        return
+    shade=('concrete:#c6bdad','concrete:#bcb8ab','concrete:#b8b2a6')
+    _band(t,q,sign*lo,sign*hi,.056,shade[e['tone']%3])
+    if (e['id'],sign)==LIBRARY_SIDE:
+        return
+    _side(t,far,.056,0,'#706e61')
+    for i in (0,-1):
+        _side(t,[near[i],far[i]],.056,0,'#817a6d')
+    if sign in OWNED.get(e['id'],[]):
+        return
+    if lo>e['w']:
+        _side(t,near,.056,0,'#817a6d')
+    else:
+        _return(t,near,_shift(q,sign*(lo-.26)))
+    # Cast iron storm-water inlets beside the gutter, with recessed slots.
+    if e['w']>=3.6 and e['name'] and lo==e['w']:
+        edge=_shift(q,sign*(lo-.54))
+        for x,y,dx,dy in _stations(edge,9.4 if sign<0 else 27.6,101.3,9):
+            def plate(u,r,h,z,color):
+                drape(t,[(x+dx*(u+i)-dy*j,y+dy*(u+i)+dx*j)
+                         for i,j in ((-r,-h),(r,-h),(r,h),(-r,h))],z,color)
+            plate(0,.432,.253,.031,'asphalt:#464849')
+            plate(0,.374,.211,.037,'metal:#272c2c')
+            for j in range(-2,3):
+                plate(j*.133,.023,.204,.044,'metal:#737166')
+
+
+def _markings(t,e,q,w):
+    major=e['class']=='secondary'
+    # Collector streets share one broken center. The state routes retain
+    # double gold and get a shoulder or an extra lane if wide enough.
+    if major and w>=3.6:
+        for sign in (-1,1):
+            lane=sign*(3.27 if w>6.5 else w-.49)
+            if w<=6.5:
+                _band(t,q,lane-.056,lane+.056,.044,'#dcd8c7')
+            else:
+                for x,y,dx,dy in _stations(_shift(q,lane),1.25,10.,3):
+                    _line(t,(x,y),(x+dx*2.91,y+dy*2.91),.12,.044,PAINT)
+    elif not major and e['name'] in COLLECTORS and w>3.4:
+        if min(math.hypot(*v) for v in e['p'])>=235:
+            for x,y,dx,dy in _stations(q,1.28,9.14,4):
+                _line(t,(x,y),(x+dx*3.05,y+dy*3.05),.103,.043,'#daaa50')
+    for k,point in [('a',q),('b',q[::-1])]:
+        if e[k] not in data['signals'] or not e['name'] or min(e['walk'])<0:
+            continue
+        # Always position the crossing inside the approach, clear of the
+        # shared intersection. A weathered stop bar faces inbound traffic.
+        if sum(map(math.dist,point,point[1:]))<12:
+            continue
+        x,y,dx,dy=next(_stations(point,2.72,999))
+        def p(u,v):
+            return x+u*dx-v*dy,y+u*dy+v*dx
+        n=round((2*w-.46)/.94)
+        for j in range(n):
+            v=((j+.5)/n-.5)*(2*w-.46)
+            _line(t,p(-1.15,v),p(1.15,v),.39,.057,'#e6e2d1')
+        _line(t,p(2.51,.21),p(2.51,w-.34),.31,.058,PAINT)
+
+
 def _street(t,e):
     id,p = e['id'], e['p']
     w = ALLEY.get(id,e['w'])
@@ -378,18 +483,32 @@ def _street(t,e):
     for rev in (False,True):
         a,b=axis[:2]
         d=math.dist(a,b) or 1
-        r=.75*w/d
+        # The acute Lake Breeze fork has a shared paved throat. Keep the
+        # diagonal branch from protruding through the opposite shoulder.
+        lake_fork=e['b' if rev else 'a']=='45752354'
+        r=0 if lake_fork else .75*w/d
         axis[0]=(a[0]+(a[0]-b[0])*r,a[1]+(a[1]-b[1])*r)
         axis.reverse()
     tone = e['tone']//5
-    color = ['asphalt:#4c5055','asphalt:#54585d',ASPHALT,'asphalt:#656668'][max(0,min(3,tone+2))]
+    color = ['asphalt:#44464b','asphalt:#505358','asphalt:#555659','asphalt:#5d5d5e'][max(0,min(3,tone+2))]
     if id in ALLEY:
         # Light, narrow shared lanes without the generic parallel sidewalks.
         _band(t,axis,-w,w,.025,'concrete:#aba698')
         return
     _band(t,axis,-w,w,.025,color)
+    if id=='654127376-0-0':
+        x,y=p[-1]
+        drape(t,[(x+w*math.cos(i*math.pi/12),y+w*math.sin(i*math.pi/12))
+                 for i in range(24)],.025,color)
+        # Connect the northern sidewalk across the outside of the bend.
+        branch=next(a for a in data['roads'] if a['id']=='15556868-0-0')
+        l=_trim(p,6.5,6.5)[-1]
+        r=_trim(branch['p'],6.5,6.5)[0]
+        _walk(t,e,[l,(x,y),r],w,w+2.05,-1,False)
     if e['class']=='secondary' or (urban and e['name'] in ('N Main St','S Main St','E Elm St','W Elm St')):
-        q=_trim(p,0 if start else 6,0 if end else 6)
+        # The fitted square replaces the asphalt before the White Court
+        # intersection. Continue the double line to the actual junction.
+        q=_trim(e['p'],6,5) if id=='15554346-0-0' else _trim(p,0 if start else 6,0 if end else 6)
         if len(q)>1:
             for off in (-.14,.14):
                 _band(t,q,off-.061,off+.061,.049,GOLD)
@@ -398,6 +517,7 @@ def _street(t,e):
     q = _trim(p,.85 if start else 6.5,.85 if end else 6.5)
     if len(q)<2:
         return
+    _markings(t,e,q,w)
     for sign,gap in zip((-1,1),e['walk']):
         if gap<0:
             continue
@@ -406,10 +526,10 @@ def _street(t,e):
             if not gap:
                 # Broad concrete frontages span curb to door along East Elm.
                 hi = w+(4.58 if id=='15554346-0-0' else 3.12)
-            path = _shift(q,sign*lo)
-            _curb(t,path if sign>0 else path[::-1],hi-lo)
-        else:
-            _band(t,q,sign*lo,sign*hi,.056,'concrete:#b1aea1')
+        walk=q
+        if (id,sign) in [('15556868-0-0',1),('654127350-0-0',-1)]:
+            walk=_trim(p,12.8,6.5)
+        _walk(t,e,walk,lo,hi,sign,urban)
 
 
 def _run(proof_only):
@@ -559,13 +679,18 @@ def _blade(m,x,y,road,cross=None,turn=0):
     for i,label in enumerate((road,cross)):
         if label is None:
             continue
-        h=z+2.6+i*.36
+        # A single enamel plate with an inset face and non-overlapping trim.
+        # Avoid stacking two box faces only a few millimetres apart.
+        h=z+2.55+i*.416
         a=turn+i*math.pi/2
-        m.box(x,y,h,1.89,.072,.324,PAINT,a)
-        m.box(x,y,h,1.829,.08,.275,'#0f574b',a)
-        for side in (1,-1):
-            m.text(label,x+math.sin(a)*.052*side,y-math.cos(a)*.052*side,
-                   h,min(1.69,len(label)*.142),.171,PAINT,a+(side<0)*math.pi)
+        width=min(2.46,max(1.78,len(label)*.159))
+        m.box(x,y,h,width,.119,.339,'#105548',a)
+        for t in (-1,1):
+            m.box(x,y,h+t*.181,width+.046,.121,.023,PAINT,a)
+            m.box(x+t*math.cos(a)*(width/2+.0115),y+t*math.sin(a)*(width/2+.0115),
+                  h,.023,.121,.339,PAINT,a)
+            m.text(label,x+math.sin(a)*.085*t,y-math.cos(a)*.085*t,
+                   h,width-.136,.219,'#fffbeb',a+(t<0)*math.pi)
 
 
 def _stop(t,p,w):

@@ -1,0 +1,238 @@
+{
+  "version": "f58abf4d879c3e27a3c39c6ad17818a0cb34b30d",
+  "content": "b72cec16b2c3b79ffa1d6411e96d2eae3fa1efdec6aec44442ccbacfc75e044f",
+  "origin": "https://mcl.test/",
+  "browser": "156.0.8078.79",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "touchEmulation": true,
+  "views": [
+    {
+      "name": "square",
+      "pose": [
+        16.5,
+        -18,
+        1.82
+      ],
+      "ids": [],
+      "tiles": [
+        [
+          "0_0",
+          145341
+        ]
+      ],
+      "sha256": "55131f3c9711d0c1ca911ad4398d05125ef3b700a27ffd67830118dcecadc74d"
+    },
+    {
+      "name": "06-pine",
+      "pose": [
+        -341,
+        -201,
+        2.45
+      ],
+      "ids": [
+        3308,
+        1814
+      ],
+      "tiles": [
+        [
+          "-1_-1",
+          5814
+        ]
+      ],
+      "sha256": "a535433b57a5b2dc3c0825fd534dea733366023150dbc33b7e140b889ff34944"
+    },
+    {
+      "name": "chestnut",
+      "pose": [
+        -198,
+        79,
+        -2.43
+      ],
+      "ids": [
+        2869,
+        23
+      ],
+      "tiles": [
+        [
+          "-1_0",
+          23036
+        ]
+      ],
+      "sha256": "a32d8ea5343dcd6dc0a477942357b7f6af91a18280b5b665da1d6b44e2f267df"
+    },
+    {
+      "name": "jones",
+      "pose": [
+        -0.65,
+        -13.5,
+        0.14
+      ],
+      "ids": [],
+      "tiles": [
+        [
+          "0_0",
+          145341
+        ]
+      ],
+      "sha256": "b85212bb31d6596fe7d381bec1ec41f2a49c446f84a27d581180c7e824176ce6"
+    },
+    {
+      "name": "retail",
+      "pose": [
+        22,
+        1073,
+        1.38
+      ],
+      "ids": [
+        5157
+      ],
+      "tiles": [
+        [
+          "0_4",
+          6392
+        ]
+      ],
+      "sha256": "ecb8a246f1bffed0cbed5ee0bf0a49e67f295655f1870675f7ea461cca734e97"
+    },
+    {
+      "name": "industry",
+      "pose": [
+        562,
+        -798,
+        -1.26
+      ],
+      "ids": [
+        966
+      ],
+      "tiles": [
+        [
+          "2_-3",
+          4997
+        ]
+      ],
+      "sha256": "0020e0836915ceb880b4f4d73ecab49693daa62eaa5088fd21209b0b72b5f533"
+    },
+    {
+      "name": "marina",
+      "pose": [
+        4566.8,
+        1247.4,
+        -2.99
+      ],
+      "ids": [],
+      "tiles": [
+        [
+          "19_5",
+          11751
+        ]
+      ],
+      "sha256": "496d493090c0c080a41155cceb7040c665c1ac2d44344f940513a438e487cbe4"
+    },
+    {
+      "name": "07-first",
+      "pose": [
+        110,
+        -411,
+        1.1
+      ],
+      "ids": [
+        901,
+        6703
+      ],
+      "tiles": [
+        [
+          "0_-2",
+          6881
+        ],
+        [
+          "1_-2",
+          3892
+        ]
+      ],
+      "sha256": "0f3e2b781fe4ee244d7ff09655adab3ebb2acf694476c2d8bbc9a9c181f27e51"
+    },
+    {
+      "name": "08-elm",
+      "pose": [
+        -385,
+        -73,
+        -2.56
+      ],
+      "ids": [
+        5088,
+        1573
+      ],
+      "tiles": [
+        [
+          "-2_0",
+          8435
+        ]
+      ],
+      "sha256": "c62dff4edb649ddb7cab6005695e8458a9b2444b4a0e6f7f3c8e51338f24e473"
+    },
+    {
+      "name": "09-third",
+      "pose": [
+        390,
+        167,
+        -1
+      ],
+      "ids": [
+        2010,
+        5007
+      ],
+      "tiles": [
+        [
+          "2_1",
+          12551
+        ]
+      ],
+      "sha256": "7222ccf7a40a2bd80c28358b6829fd1bf24cf72bb797c46047da0ac74061f1b2"
+    },
+    {
+      "name": "10-spruce",
+      "pose": [
+        -393,
+        349,
+        -0.7
+      ],
+      "ids": [
+        4115,
+        2160
+      ],
+      "tiles": [
+        [
+          "-2_1",
+          7765
+        ],
+        [
+          "-2_2",
+          6362
+        ]
+      ],
+      "sha256": "4d365a20ab30ba6b8690a8869486dffed947af34d331a9752ae672eb788ac682"
+    },
+    {
+      "name": "wallace",
+      "pose": [
+        -949,
+        -345,
+        -2.74
+      ],
+      "ids": [],
+      "tiles": [
+        [
+          "-4_-1",
+          3588
+        ]
+      ],
+      "sha256": "c9c63d675064dec59be893958f82bdd138ef1d9e0b5c4f1e5a250eef26688da4"
+    }
+  ],
+  "movement": [],
+  "errors": [],
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+}

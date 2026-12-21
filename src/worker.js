@@ -23,6 +23,27 @@ onmessage = async ({ data: { key, file, triangles: n, instances, reload, edit } 
       paint = new Uint8Array(n * 12)
     for (let i = 0; i < n; i++) {
       const flags = b[i * 40 + 39]
+      // Recover a local rectangle for vertical exterior window faces.
+      // Data on disk remains the original Blender triangle with its paint.
+      // Each half of a quad has the same min/max heights and stations.
+      let pane = 0
+      if (flags === 8 && !key.startsWith('model_') && !['shell','car','cockpit'].includes(key)) {
+        const k = i*10
+        const at = (j) => Math.max(f[j], f[j+3], f[j+6]) - Math.min(f[j], f[j+3], f[j+6])
+        const u = at(k) >= at(k+1) ? k : k+1
+        const w=at(u), h=at(k+2)
+        if(w>.28 && h>.38 && w<9 && h<6.7) {
+          const x=Math.min(f[u],f[u+3],f[u+6]), z=Math.min(f[k+2],f[k+5],f[k+8])
+          let corners=0
+          for(let j=0;j<3;j++){
+            const a=(f[u+j*3]-x)/w, b=(f[k+2+j*3]-z)/h
+            if(Math.abs(a-.5)<.49 || Math.abs(b-.5)<.49) break
+            const corner = (a>.5?1:0) + (b>.5?2:0)
+            corners |= corner << (2*j)
+            if(j===2) pane=64+corners
+          }
+        }
+      }
       for (let v = 0; v < 3; v++) {
         const j = i * 10 + v * 3,
           k = i * 9 + v * 3,
@@ -34,7 +55,7 @@ onmessage = async ({ data: { key, file, triangles: n, instances, reload, edit } 
         paint[p] = b[q]
         paint[p + 1] = b[q + 1]
         paint[p + 2] = b[q + 2]
-        paint[p + 3] = flags < 128 ? flags : 12 + ((flags >> (2 * v)) & 3)
+        paint[p + 3] = pane ? 16 + ((pane >> (2*v)) & 3) : flags < 128 ? flags : 12 + ((flags >> (2 * v)) & 3)
       }
     }
     let off = n * 10

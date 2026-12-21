@@ -162,7 +162,7 @@ function init(pkg, heights) {
         const street = world.road(...target) || world.road(...target, true)
         if (!street) continue
         const source =
-          b.status === 'photo'
+          b.fictional ? 'Fictional business' : b.status === 'photo'
             ? 'Photo-informed facade'
             : b.status === 'drawing'
               ? 'Measured drawing reference'

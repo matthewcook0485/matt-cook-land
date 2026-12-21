@@ -84,7 +84,7 @@ assert len(set(x['issue_id'] for x in issues))==len(issues)
 assert sum(i['category']=='keep-suppressed' for i in issues)==98
 assert sum(i['category']=='alternate held' for i in issues)==10
 assert sum(i['category']=='retire' and i['outline_id']=='4023' for i in issues)==1
-assert Counter(x['lane'] for x in jobs)=={'production':10,'research':10,'backlog':32,'exception':2,'pilot':1}
+assert Counter(x['lane'] for x in jobs)=={'production':10,'research':10,'backlog':82,'exception':2,'pilot':1}
 assert {x['item_id'] for x in jobs if not x['outline_id']}=={'NE-02-01','NE-03-01','YMCA'}
 assert all(x['status']=='blocked' for x in jobs if not x['outline_id'])
 assert all(x['owner'] in ('Work','Sebastian') for x in issues)

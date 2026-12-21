@@ -1,4 +1,5 @@
-// MCL_DIST=dist MCL_SHOTS=.cache/v21 node tests/corridors.mjs [--mobile] [--live] [--views-only]
+// MCL_DIST=dist MCL_SHOTS=.cache/v21 node tests/corridors.mjs [--mobile] [--live] [--views-only] [--districts]
+// Use MCL_VIEWS=square,06-pine for a smaller look-development run.
 // Set MCL_COMPARE to the earlier run's MCL_SHOTS directory for matched render checks.
 // For actual WebGL cadence, run tests/performance.mjs separately, one process at a time.
 // The saved-view feature supplies the same camera each time. No simulation or renderer edits.
@@ -8,6 +9,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { resolve, extname } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { chromium } from 'playwright-core'
+import { districts, portrait } from './districts.mjs'
 import { World } from '../src/world.js'
 
 const mobile = process.argv.includes('--mobile')
@@ -29,7 +31,11 @@ assert.equal(hash(JSON.stringify(release.files)), release.content)
 assert.equal(pkg.version, release.version)
 assert.equal(release.proof, false)
 assert.equal(pkg.rooms?.length || 0, 0)
-const views = [
+const citywide = process.argv.includes('--districts')
+const intake = citywide && reference
+  ? JSON.parse(readFileSync(new URL('../cities/canton/frontage-review.json', import.meta.url)))
+  : []
+const catalogue = citywide ? districts : [
   ['01-chestnut', [-198, 79, -2.43], 2869, 23],
   ['01-west', [-254, 80, -2.28], 5421, 5879],
   ['01-avenue', [-298, -22, 1.1], 26],
@@ -45,6 +51,10 @@ const views = [
   ['05-ash', [164, 468, 0.65], 4477, 5198],
   ['05-east', [200, 469, 2.22], 4552, 3953],
 ]
+const suffix = citywide ? '.jpg' : '.png'
+const subset = process.env.MCL_VIEWS?.split(',') || (citywide && mobile ? portrait : null)
+const views = subset ? catalogue.filter(([name]) => subset.includes(name)) : catalogue
+assert.equal(views.length, subset?.length || catalogue.length)
 for (const [name, pose] of views) assert.ok(world.clear(...pose.slice(0, 2)), 'Obstructed ' + name)
 const viewport = mobile ? { width: 390, height: 844 } : { width: 1140, height: 690 }
 const browser = await chromium.launch({
@@ -101,6 +111,7 @@ try {
         this.addEventListener('message', ({ data }) => {
           if (data.error) throw Error(data.error)
           window.tiles[data.key] = data.positions.length / 9
+          window.lastDecode = performance.now()
         })
       }
     }
@@ -148,20 +159,38 @@ try {
     await page.locator('#scene[data-tile="' + tile + '"][data-state="ready"]').waitFor()
   }
   for (const [name, pose, ...ids] of views) {
-    const targets = [...new Set(ids.map((id) => pkg.outlines[id]))]
+    const tile = pose.slice(0, 2).map((n) => Math.floor(n / pkg.tile + 0.5)).join('_')
+    // Cross-check all ten replacement packets per corridor against the worker
+    // response. Decoded coverage does not establish that a facade is in the frame.
+    const packetTiles = intake
+      .filter((r) => r.id.startsWith('NE-' + name.slice(0, 2) + '-'))
+      .map(({ id, outline }) => {
+        const packet = pkg.revised[outline]
+        assert.ok(packet?.triangles > 0 && packet.tile === pkg.outlines[outline], 'Missing ' + id)
+        return { id, outline, tile: packet.tile }
+      })
+    const targets = [...new Set([tile, ...ids.map((id) => pkg.outlines[id]), ...packetTiles.map((p) => p.tile)])]
+    assert.ok(targets.every((key) => pkg.chunks[key]), 'Missing tile at ' + name)
     await restore(pose)
     await page.keyboard.press('h')
     await page.waitForFunction((keys) => keys.every((k) => window.tiles[k]), targets)
     await page.waitForTimeout(550)
     await full()
+    // Let any final streamed changes and the software idle redraw resolve before capture.
+    if (citywide) {
+      await page.waitForFunction(() => performance.now() - (window.lastDecode || 0) > 600)
+      await page.waitForLoadState('networkidle')
+    }
     await page.waitForTimeout(550)
-    const file = resolve(out, name + '.png')
-    await page.screenshot({ path: file, scale: 'css' })
+    const file = resolve(out, name + suffix)
+    await page.screenshot({ path: file, scale: 'css', ...(citywide ? { quality: 94 } : {}) })
     await page.keyboard.press('h')
     assert.deepEqual(await save(), pose, 'Unexpected camera at ' + name)
     const tiles = await page.evaluate((keys) => keys.map((k) => [k, window.tiles[k]]), targets)
     for (const [tile, n] of tiles) assert.equal(n, pkg.chunks[tile].triangles)
-    report.views.push({ name, pose, ids, tiles, sha256: hash(readFileSync(file)) })
+    const shot = { name, pose, ids, tiles, sha256: hash(readFileSync(file)) }
+    if (packetTiles.length) shot.replacements = packetTiles
+    report.views.push(shot)
     console.log(name, pose, tiles)
     flush()
   }
@@ -169,7 +198,7 @@ try {
     await activate('audio')
     await page.waitForFunction(() => window.meter?.context.state === 'running')
     const cdp = await page.context().newCDPSession(page)
-    async function advance(camera) {
+    async function advance(camera, capture = false) {
       if (mobile) {
         const r = await page.locator('#stick').boundingBox()
         const point = { x: r.x + r.width / 2, y: r.y + r.height / 2 - 39 }
@@ -184,21 +213,35 @@ try {
           for (let i = 0; i < 8; i++) await new Promise((next) => requestAnimationFrame(next))
         }),
       ])
+      if (capture) {
+        // Deliberately keep input active and the HUD visible. Measure cadence in
+        // performance.mjs instead, where screenshots never interrupt a sampled input.
+        const filename = 'moving-' + camera + '.jpg'
+        const state = await page.locator('#scene').evaluate((c) => ({
+          detail: c.dataset.detail, camera: c.dataset.camera, width: c.width, height: c.height,
+        }))
+        assert.equal(state.camera, camera)
+        const image = await page.screenshot({ path: resolve(out, filename), scale: 'css', quality: 94 })
+        report[filename] = { ...state, sha256: hash(image) }
+      }
       if (mobile) await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
       else await page.keyboard.up('w')
       await full(camera)
       return save()
     }
-    for (const name of ['01-chestnut', '02-locust', '03-main', '04-fourth', '05-ash']) {
+    const routes = citywide
+      ? ['06-pine', '07-first', '08-elm', '09-third', '10-spruce']
+      : ['01-chestnut', '02-locust', '03-main', '04-fourth', '05-ash']
+    for (const name of routes.filter((n) => !subset || subset.includes(n))) {
       const [, pose] = views.find((v) => v[0] === name)
       await restore(pose)
       await full()
-      const end = await advance('walk')
+      const end = await advance('walk', name === '06-pine')
       await activate('drive')
       await full('car')
       const start = await save()
       await page.keyboard.press('b')
-      const stop = await advance('car')
+      const stop = await advance('car', name === '06-pine')
       const rms = await page.evaluate(() => {
         const a = new Float32Array(window.meter.fftSize)
         window.meter.getFloatTimeDomainData(a)
@@ -238,23 +281,25 @@ try {
   if (reference) {
     const baseline = JSON.parse(readFileSync(resolve(reference, 'corridors.json')))
     assert.deepEqual(report.viewport, baseline.viewport)
-    assert.equal(report.views.length, baseline.views.length)
+    assert.equal(report.touchEmulation, baseline.touchEmulation)
+    if (!subset) assert.equal(report.views.length, baseline.views.length)
     report.comparedWith = baseline.version
     const decoder = await browser.newPage()
     for (const shot of report.views) {
       const prior = baseline.views.find((s) => s.name === shot.name)
+      assert.ok(prior, 'Missing reference capture ' + shot.name)
       assert.deepEqual(shot.pose, prior.pose)
       assert.deepEqual(shot.ids, prior.ids)
-      const png = [reference, out].map((path) => readFileSync(resolve(path, shot.name + '.png')))
-      assert.equal(hash(png[0]), prior.sha256)
-      // Decode both PNGs on an isolated blank page. Pixel differences establish
+      const captures = [reference, out].map((path) => readFileSync(resolve(path, shot.name + suffix)))
+      assert.equal(hash(captures[0]), prior.sha256)
+      // Decode both captures on an isolated blank page. Pixel differences establish
       // changed output, not visual quality. Inspect both renders alongside the report.
       shot.delta = await decoder.evaluate(
         async (images) => {
           const [a, b] = await Promise.all(
             images.map(async (src) => {
               const image = new Image()
-              image.src = 'data:image/png;base64,' + src
+              image.src = src
               await image.decode()
               const ctx = new OffscreenCanvas(image.width, image.height).getContext('2d')
               ctx.drawImage(image, 0, 0)
@@ -271,7 +316,7 @@ try {
           }
           return { meanAbsRGB: sum / ((a.length / 4) * 3), fractionOver10: changed / (a.length / 4) }
         },
-        png.map((b) => b.toString('base64')),
+        captures.map((b) => 'data:image/' + (citywide ? 'jpeg' : 'png') + ';base64,' + b.toString('base64')),
       )
       assert.ok(shot.delta.fractionOver10 > 0, 'Unchanged view ' + shot.name)
     }

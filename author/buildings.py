@@ -8,6 +8,7 @@ from pathlib import Path
 from math import atan2, cos, hypot, pi, sin, dist
 from random import Random
 from kit import Mesh, cell
+from architecture import classify, entrance, openings
 from land import ground
 from square import IDS as SQUARE
 
@@ -115,13 +116,67 @@ def shell(m, ring, floor, top, wall, cap=None):
         m.face([(*a,top) for a in ring],cap)
 
 
-def hip(m, ring, z, rise, axis, at, hips, color, wall, trim=None, barn=False):
+def rake(q, path, roof, trim, depth=.22):
+    """Narrow returns, pitched with the actual perimeter, even on a clipped gable."""
+    for (u,a),(v,b) in zip(path,path[1:]):
+        if v-u<.03:
+            continue
+        drop = .065 if abs(b-a)<.05 else .012
+        q.face([(u,a,0),(v,b,0),(v,b-drop,depth),(u,a-drop,depth)],roof)
+        q.face([(u,a-drop,depth),(v,b-drop,depth),
+                (v,b-drop-.151,depth),(u,a-drop-.151,depth)],trim)
+        q.face([(u,a-drop-.151,depth),(v,b-drop-.151,depth),
+                (v,b-.151,0),(u,a-.151,0)],'wood:#ac9f88')
+
+
+def cross_gable(q,u,span,rise,depth,wall,roof,trim):
+    # The return extends beyond the raked soffit. Close the underside and
+    # the projecting fascia to avoid a dark slit below the gable face.
+    l,r=u-span/2,u+span/2
+    q.end(u,0,span,rise,depth,wall,roof,trim,.31)
+    q.panel(u,-.173,span,.18,trim,.316)
+    q.face([(l,-.173,0),(r,-.173,0),(r,-.173,.317),(l,-.173,.317)],'wood:#aaa18b')
+    for x in (l,r):
+        q.face([(x,-.173,0),(x,-.173,.317),(x,0,.317),(x,0,0)],trim)
+    if span>3.18 and rise>1.31:
+        y=rise*.31
+        q.panel(u,y-.055,.832,.522,trim,.329)
+        q.panel(u,y,.728,.408,IRON,.344)
+        for k in range(3):
+            q.panel(u,y+.05+k*.118,.716,.043,trim,.36)
+
+
+def gable(q, u, rise, trim):
+    """A joinery detail at the apex, small enough to drop out of far views."""
+    if rise<1.23 or min(u,q.w-u)<1.38:
+        return
+    sill = rise*.31
+    q.panel(u,sill-.045,.7,.495,trim,.04)
+    q.panel(u,sill,.596,.403,IRON,.06)
+    for i in range(3):
+        q.panel(u,sill+.055+i*.12,.59,.041,trim,.077)
+
+
+def hip(m, ring, z, rise, axis, at, hips, color, wall, trim=None, barn=False, edge=None):
     """Main ridge on a quadrilateral. End offsets can be fitted independently."""
     a,b,c,d = [ring[(axis+k)%4] for k in range(4)]
     l = mid(a,d,at)
     r = mid(b,c,at)
     p,q = (*mid(l,r,hips[0]),z+rise),(*mid(r,l,hips[1]),z+rise)
     a,b,c,d = [(*t,z) for t in (a,b,c,d)]
+    if edge is not None:
+        for n,(start,end,peak,offset) in enumerate([(a,b,None,None),(b,c,q,hips[1]),
+                                                  (c,d,None,None),(d,a,p,hips[0])]):
+            w = Wall(m,start[:2],end[:2],z)
+            path=[(0,0)]
+            if peak and not offset and not barn:
+                u = dist(start[:2],peak[:2])
+                path.append((u,rise))
+                if (axis+n)%4==edge and rise>2.3:
+                    gable(w,u,rise,trim)
+            path.append((w.w,0))
+            if not barn or peak is None:
+                rake(w,path,color,trim)
     if barn:
         for start,end,peak1,peak2 in [(a,b,p,q),(c,d,q,p)]:
             x1,x2 = [(*mid(v[:2],u[:2],.28), z+rise*.68) for v,u in [(start,peak1),(end,peak2)]]
@@ -134,13 +189,13 @@ def hip(m, ring, z, rise, axis, at, hips, color, wall, trim=None, barn=False):
         m.face([c,d,p,q],color)
     for start,end,peak,offset in [(b,c,q,hips[1]),(d,a,p,hips[0])]:
         m.face([start,end,peak],color if offset else wall)
-        if trim and not offset and not barn:
+        if trim and not offset and not barn and edge is None:
             for v,w in ((start,peak),(peak,end)):
                 m.face([(*v[:2],v[2]-.15),(*w[:2],w[2]-.15),
                         (*w[:2],w[2]+.025),(*v[:2],v[2]+.025)], trim)
 
 
-def pitched(m, ring, z, rise, axis, at, roof, wall):
+def pitched(m, ring, z, rise, axis, at, roof, wall, trim=None):
     """Intersect the two main planes with an irregular or re-entrant footprint."""
     from mathutils import Vector
     from mathutils.geometry import tessellate_polygon
@@ -169,6 +224,13 @@ def pitched(m, ring, z, rise, axis, at, roof, wall):
             if len(face)>2:
                 m.face(face,roof)
     for i,j in adjacent(list(range(len(ring)))):
+        if trim:
+            q=Wall(m,ring[i],ring[j],z)
+            path=[(0,heights[i]-z)]
+            if sides[i]*sides[j]<0:
+                path.append((q.w*sides[i]/(sides[i]-sides[j]),rise))
+            path.append((q.w,heights[j]-z))
+            rake(q,path,roof,trim,.16)
         if heights[i] <= z+.001 and heights[j] <= z+.001 and sides[i]*sides[j] >= 0:
             continue
         face = [(*ring[i],z),(*ring[j],z)]
@@ -181,7 +243,7 @@ def pitched(m, ring, z, rise, axis, at, roof, wall):
         m.face(face,wall)
 
 
-def top(m, b, z, wall, roof, trim, rand):
+def top(m, b, z, wall, roof, trim, rand, domestic=False):
     p = b['p']
     f = b.get('facade',{})
     _,lift,parallel,mode,pct = b.get('fit',[0,0,0,0,100])
@@ -189,6 +251,9 @@ def top(m, b, z, wall, roof, trim, rand):
     style = f.get('peak')
     if style == 'flat' or (not style and (mode==2 or 'deck' in b)) or b.get('clearance'):
         m.face([(*a,z) for a in p],roof)
+        if domestic:
+            for q in fronts(m,p,z):
+                rake(q,[(0,0),(q.w,0)],roof,trim,.26)
         return
     # The design file indexes fitted ridges from one. Surveyed front gables
     # take priority over fitted ridges when the two observations disagree.
@@ -205,18 +270,19 @@ def top(m, b, z, wall, roof, trim, rand):
         offsets = (hip_end,hip_end) if style=='hip' or (mode==4 and not style) else (0,0)
         if len(prof)==2 and not style:
             offsets = [x*.01 for x in prof]
-        hip(m,p,z,rise,axis,at,offsets,roof,wall,trim if f else None,style=='gambrel')
+        hip(m,p,z,rise,axis,at,offsets,roof,wall,trim if f or domestic else None,
+            style=='gambrel',edge if domestic else None)
         if len(prof)==3 and not style:
             front = Wall(m,p[axis],p[(axis+1)%4],z)
-            front.end(front.w*prof[0]/100,0,front.w*prof[1]/50,rise*prof[2]/100,
-                      dist(p[axis-1],p[axis])*.48,wall,roof,trim)
+            cross_gable(front,front.w*prof[0]/100,front.w*prof[1]/50,rise*prof[2]/100,
+                        dist(p[axis-1],p[axis])*.48,wall,roof,trim)
     else:
-        pitched(m,p,z,rise,axis,at,roof,wall)
+        pitched(m,p,z,rise,axis,at,roof,wall,trim if domestic else None)
     front = Wall(m,p[edge],p[(edge+1)%len(p)],z)
     if style=='cross' or f.get('crossRange'):
         a,bound = f.get('crossRange',f.get('gableRange',(.12,.56)))
         span = (bound-a)*width
-        front.end((a+bound)*width/2,0,span,min(span*.52,rise*.93),width*.32,wall,roof,trim)
+        cross_gable(front,(a+bound)*width/2,span,min(span*.52,rise*.93),width*.32,wall,roof,trim)
     if f.get('chimney'):
         front.block(.21*width,-.37,.7,rise+.68,.72,CLAY,-1.86)
         front.block(.21*width,rise+.26,.8,.16,.82,STONE,-1.91)
@@ -224,134 +290,320 @@ def top(m, b, z, wall, roof, trim, rand):
         u = width*(k+1)/(f['dormers']+1)
         front.block(u,0,1.41,1.47,1.8,wall,-2.29)
         front.end(u,1.46,1.6,.54,2.29,wall,roof,trim,-.39)
-        front.sash(u,.22,.89,1.02,trim,out=-.46)
+        front.sash(u,.22,.89,1.02,trim,out=-.45)
+
+
+STOOPS = {}
+NOTICE = 'light:#ffdb9e'
+
+
+def street_space():
+    """Keep steps out of traffic, public walks, other buildings and parked cars."""
+    from access import Index, Strip
+    from land import data
+    grid=Index()
+    for road in data['roads']+data['otherRoads']:
+        radius=max(1.9,road['w']+.4)
+        for walk in road.get('walk',[]):
+            if walk>=0:
+                radius=max(radius,road['w']+(walk*.1+.82 if walk else 2.14))
+        for a,b in zip(road['p'],road['p'][1:]):
+            if dist(a,b)<.01:
+                continue
+            line=Strip(a,b)
+            p=line.region(-.4,line.length+.4,2*radius)
+            grid.add(p,p)
+    for row in RECORDS.values():
+        for p in row.get('parts',[row['p']]):
+            grid.add(p,p)
+    for layer in ('landmarks','life-obstacles','square'):
+        for p in json.loads((ROOT/(layer+'.json')).read_text())['obstacles']:
+            grid.add(p,p)
+    return grid
+
+
+STREET=None
 
 
 def porch(q, u, y, f, roof, trim, accent):
+    """Fit a stepped landing to the grade. Reduce to a wall hood on tight sites."""
+    global STREET
+    if STREET is None:
+        STREET=street_space()
     kind = f.get('porch','none')
-    if kind=='none':
-        return
-    span = min(q.w-.12, f.get('porchWidth', q.w*.92 if kind in ('full','wrap','enclosed') else 2.32))
-    left = max(.06,min(q.w-span-.06,u-span*.5))
+    broad = kind in ('full','wrap','enclosed')
+    span = min(q.w-.14, f.get('porchWidth', q.w*.89 if broad else 2.32))
+    span = max(1.43,span)
+    left = max(.07,min(q.w-span-.07,u-span*.5))
     center = left + span*.5
-    d = f.get('porchDepth',1.65 if kind!='stoop' else .71)
-    q.block(center,-.22,span,y+.22,d,STONE)
-    if kind=='stoop':
+    d = min(2.1,f.get('porchDepth',1.56 if broad else 1.07))
+    if kind in ('stoop','none'):
+        d=.69 if kind=='stoop' else .37
+    # A separate entry strip for the steps avoids blocking the full porch width.
+    def ring(c, w, start, end):
+        return [(round(x,3),round(t,3)) for x,t,_ in
+                (q.pos(c+s*w*.5,0,r) for s,r in ((-1,start),(-1,end),(1,end),(1,start)))]
+    if STREET.occupied(ring(center,span+.04,.013,d+.17)):
+        d,kind,span,center=.52,'stoop',1.53,u
+        left = center-span*.5
+        if STREET.occupied(ring(center,span,.013,d+.12)):
+            q.block(u,y+2.215,1.45,.114,.34,accent)
+            return
+    p = ring(center,span,0,d)
+    low = min(ground(x,t)-q.z for x,t in p)-.15
+    bottom = min(-.19,low)
+    q.block(center,bottom,span,y-bottom,d,STONE if kind in ('none','stoop') else 'brick:#895442')
+    rings=[p]
+    risers = min(5,max(0,round((y+q.z-ground(*q.pos(u,0,d)[:2]))/.174)-1))
+    if risers and not STREET.occupied(ring(u,1.45,d,d+.283*risers+.095)):
+        last = ring(u,1.34,d,d+.283*risers)
+        rings.append(last)
+        base = min(bottom,*(ground(x,t)-q.z-.12 for x,t in last))
+        for i in range(risers):
+            h=y*(1-(i+1)/(risers+1))
+            q.block(u,base,1.34,h-base,.283,STONE,d+.283*i)
+    STOOPS[int(q.m.name.split()[1])] = rings
+    if kind in ('none','stoop'):
+        if kind=='stoop':
+            q.block(u,y+2.24,1.59,.119,.52,trim)
+            q.face([(u-.81,y+2.34,.54),(u+.81,y+2.34,.54),
+                    (u+.81,y+2.53,0),(u-.81,y+2.53,0)],roof)
         return
-    q.block(center,y+2.33,span+.23,.14,d+.2,trim)
-    q.face([(left-.16,y+2.47,d+.23),(left+span+.16,y+2.47,d+.23),
-            (left+span+.16,y+2.87,-.06),(left-.16,y+2.87,-.06)],roof)
+    q.panel(center,y-.112,span,.12,trim,d+.028)
+    # The roof has a dark soffit, a fascia and closed triangular returns.
+    l,r = left-.095,left+span+.095
+    e=d+.12
+    q.face([(l,y+2.43,e),(r,y+2.43,e),(r,y+2.76,0),(l,y+2.76,0)],roof)
+    q.face([(l,y+2.25,e),(r,y+2.25,e),(r,y+2.25,0),(l,y+2.25,0)],'wood:#af9875')
+    q.panel(center,y+2.25,r-l,.18,trim,e)
+    for x in (l,r):
+        q.face([(x,y+2.25,0),(x,y+2.25,e),(x,y+2.43,e),(x,y+2.76,0)],trim)
     if kind=='enclosed':
-        q.panel(center,y,span,2.33,trim,d)
-        q.sash(center,y+.7,span-.32,1.39,trim,max(2,int(span/1.1)),out=d+.024)
-        q.panel(u,y,.85,2.07,accent,d+.075)
+        q.panel(center,y,span,2.25,trim,d)
+        q.sash(center,y+.67,span-.32,1.39,trim,max(2,int(span/1.1)),out=d+.024)
+        q.panel(u,y,.98,2.19,trim,d+.075)
+        q.panel(u,y,.85,2.07,accent,d+.084)
+        q.panel(u,y+.97,.62,.93,GLASS[1],d+.1)
+        for x in (left,left+span):
+            q.face([(x,y,0),(x,y,d),(x,y+2.25,d),(x,y+2.25,0)],trim)
     else:
         count = max(2, f.get('columns', 4 if span>6 else 2))
         for j in range(count):
-            x = left+.12+(span-.24)*j/(count-1)
-            if abs(x-u)>.46:
-                q.block(x,y,.14,2.35,.14,trim,d-.23)
+            x = left+.145+(span-.29)*j/(count-1)
+            if abs(x-u)<.49:
+                continue
+            # Tapered Craftsman post. Its base and head meet the slab and beam.
+            ring=[(-1,-1),(1,-1),(1,1),(-1,1)]
+            lower=[q.pos(x+a*.134,y,d-.183+b*.134) for a,b in ring]
+            upper=[q.pos(x+a*.074,y+2.25,d-.183+b*.074) for a,b in ring]
+            for k in range(4):
+                q.m.face([lower[k-1],lower[k],upper[k],upper[k-1]],trim)
+            q.panel(x,y,.269,.51,accent,d-.042)
+            q.panel(x,y+.5,.31,.081,trim,d-.04)
         if f.get('rails'):
-            for a,b in ((left,u-.76),(u+.76,left+span)):
+            for a,b in ((left+.13,u-.71),(u+.71,left+span-.13)):
                 if b-a>.4:
                     q.panel((a+b)/2,y+.79,b-a,.095,trim,d-.08)
-                    for j in range(int((b-a)/.26)):
-                        q.panel(a+.09+j*.26,y,.044,.79,trim,d-.11)
+                    q.panel((a+b)/2,y+.13,b-a,.09,trim,d-.09)
+                    for j in range(int((b-a)/.27)):
+                        q.panel(a+.16+j*.27,y+.18,.044,.62,trim,d-.11)
     if f.get('pediment'):
-        q.end(u,y+2.47,2.38,.66,.4,trim,roof,accent,d+.24)
+        q.end(center,y+2.43,min(span+.19,2.81),.64,.1,trim,roof,accent,e+.02)
 
 
-def frontage(q, f, h, rand, trim, roof, detail, shed):
-    levels = f.get('levels',2 if h>=5.76 else 1)
-    gap = max(0,min(f.get('floor',.33),h-2.35))
+def front_light(q,u,base,w,h,trim,n,glass,bay,shutters):
+    # A dark liner and projecting sill give shallow openings a readable reveal.
+    plane=.384 if bay else .039
+    if bay:
+        q.block(u,base-.83,w+.24,h+1.012,.366,trim)
+        q.block(u,base-1.72,w+.21,.89,.34,STONE)
+        left,right=u-w/2-.21,u+w/2+.21
+        q.face([(left,base+h+.175,.472),(right,base+h+.175,.472),
+                (right,base+h+.357,0),(left,base+h+.357,0)],IRON)
+    q.panel(u,base-.13,w+.295,h+.268,'#5a5146',plane-.013)
+    q.sash(u,base,w,h,trim,n,glass,plane,True)
+    q.panel(u,base-.123,w+.32,.094,trim,plane+.114)
+    l,r=u-w/2-.16,u+w/2+.16
+    q.face([(l,base-.029,plane),(r,base-.029,plane),
+            (r,base-.029,plane+.114),(l,base-.029,plane+.114)],trim)
+    if shutters:
+        for s in (-1,1):
+            x=u+s*(w/2+.31)
+            q.panel(x,base-.075,.29,h+.16,'wood:'+shutters,.041)
+            q.panel(x,base+.23,.29,.046,trim,.056)
+
+
+def frontage(q, f, h, rand, trim, roof):
+    levels = f.get('levels',2 if h>=5.6 else 1)
+    gap = max(.07,min(f.get('floor',.33),h-2.42))
     accent = f.get('detail',rand.choice(ACCENT))
     if f.get('lowerWall'):
         q.panel(q.w/2,-.75,q.w,f.get('lowerHeight',.85)+.75,'brick:'+f['lowerWall'],.013)
     else:
         q.panel(q.w/2,-.9,q.w,.9+gap,STONE,.013)
-    q.panel(q.w/2,h-.134,q.w,.134,trim,.019)
+    q.panel(q.w/2,h-.24,q.w,.222,'#766c61',.019)
+    for u in (.084,q.w-.084):
+        q.panel(u,gap,.145,h-gap-.153,trim,.023)
     if q.w < 1.15:
         return
-    opening = ['g'] if shed else rand.choice([['d','w'],['w','d'],['ww','d','w'],['p','d','ww']])
-    if not shed and q.w > 11:
-        opening += ['g'] if rand.random()<.54 else ['w','w']
     door = None
-    for upper in [False,True]:
+    for upper in (False,True):
         if upper and levels < 1.5 and 'upper' not in f:
             continue
         key = 'upper' if upper else 'front'
-        row = f.get(key, ['w']*(max(1,int(q.w/3.8)) if levels>1.5 else 1) if upper else opening)
+        row = f.get(key, ['w']*max(1,int(q.w/3.55)))
         positions = f.get(key+'At',[])
         widths = f.get(key+'Widths',[])
         centers = [q.w*(positions[i] if i<len(positions) else (i+.5)/len(row)) for i in range(len(row))]
-        for i,(symbol,u) in enumerate(zip(row,centers)):
-            if symbol=='-' or (symbol=='g' and 'garageEdge' in f):
-                continue
-            w = {'d':1.04,'p':2.18,'ww':1.84,'www':2.6,'bay':2.32,'g':3.26}.get(symbol,1.04)
+        active = [(i,t) for i,t in enumerate(row) if t!='-' and not (t=='g' and 'garageEdge' in f)]
+        for i,symbol in active:
+            u=centers[i]
+            w = {'d':1,'p':2.18,'ww':1.84,'www':2.6,'bay':2.32,'g':3.26}.get(symbol,1.04)
             if i<len(widths) and widths[i]:
                 w = widths[i]
-            w = min(w,.8*min(centers[i+1]-u if i+1<len(row) else (q.w-u)*2,u-centers[i-1] if i else 2*u))
+            spacing = min([2*u,2*(q.w-u)]+[abs(centers[j]-u) for j,_ in active if j!=i])
+            w = min(w,spacing-.36)
             if w < .22:
                 continue
-            if symbol=='d':
-                q.panel(u,gap,w+.16,2.21,trim)
-                q.panel(u,gap,w,2.13,'wood:'+f.get('door',accent),.048)
-                if f.get('glazed') or detail:
-                    q.panel(u,gap+1.13,w*.67,.78,GLASS[0],.07)
-                door = u
-            elif symbol=='g':
-                q.panel(u,.02,w+.18,2.31,IRON)
-                q.panel(u,.02,w,2.19,trim,.047)
-                q.panel(u,1.62,w*.8,.23,GLASS[0],.068)
+            if symbol=='d' and not upper:
+                q.panel(u,gap,w+.27,2.235,IRON,.029)
+                q.panel(u,gap,w+.18,2.19,trim,.042)
+                q.panel(u,gap,w,2.108,'wood:'+f.get('door',accent),.053)
+                q.panel(u,gap+1.04,w*.67,.864,GLASS[0],.07)
+                q.panel(u,gap+1.59,w*.69,.048,trim,.083)
+                q.panel(u+.388*w,gap+.865,.066,.177,BRASS,.079)
+                if spacing>w+1.04:
+                    q.panel(u+w*.5+.34,gap+1.48,.227,.436,IRON,.049)
+                    q.panel(u+w*.5+.34,gap+1.537,.149,.298,NOTICE,.076)
+                if door is None:
+                    door = u
+            elif symbol=='g' and not upper:
+                q.panel(u,-.24,w+.24,2.62,IRON)
+                q.panel(u,-.15,w,2.396,trim,.049)
+                q.panel(u,1.656,w*.82,.267,GLASS[0],.068)
+                for height in (.51,1,1.49,2.015):
+                    q.panel(u,height,w,.026,'#787467',.069)
+                for v in (-.203,0,.203):
+                    q.panel(u+w*v,1.64,.074,.31,trim,.083)
             else:
-                base = gap+.86+(2.78 if upper else 0)
-                if upper and base+1.15>h:
-                    if levels==1.5 and f.get('peak')=='front' and len(row)<=2:
-                        base=h+.07
+                base = gap+.81+(2.78 if upper else 0)
+                if upper and base+1.34>h:
+                    # Keep a narrow upper light only where a front gable can carry it.
+                    if levels==1.5 and f.get('peak')=='front' and len(row)==1 and abs(u/q.w-.5)<.12:
+                        base=h+.17
+                        w=min(1.02,w)
                     else:
                         continue
                 n = {'w':1,'ww':2,'www':3,'bay':3,'p':3}.get(symbol,1)
-                if symbol=='bay':
-                    q.block(u,gap,w+.18,2.42,.37,trim)
-                q.sash(u,base,w,1.2 if upper else 1.39,trim,n,rand.choice(GLASS),
-                       .389 if symbol=='bay' else .035,detail or n>1)
-                if f.get('shutters'):
-                    for s in [-1,1]:
-                        q.panel(u+s*(w/2+.24),base-.03,.27,1.36,f['shutters'],.04)
+                shutters = f.get('shutters') if spacing>=w+1.05 else None
+                front_light(q,u,base,w,.8 if base>h else 1.17 if upper else 1.36,
+                            trim,n,rand.choice(GLASS),symbol=='bay',shutters)
     if door is not None:
         porch(q,door,gap,f,roof,trim,accent)
 
 
-def residence(m, b, floor, z, size, rand):
-    f = b.get('facade',{})
-    colors = f or local_style(b,rand)
-    mat = colors.get('material','brick' if rand.random()<.22 else 'siding')
-    wall = ('concrete' if mat=='stone' else mat)+':'+colors.get('wall',rand.choice(BRICKS if mat=='brick' else SIDING))
-    trim = colors.get('trim',IVORY)
-    if 'roof' in f:
-        color = f['roof']
-    elif 'tone' in b:
-        color = '#%02x%02x%02x'%tuple(round(27+140*(v/255)**1.65) for v in b['tone'])
+# Neighborhood palettes are authored families, independent of survey certainty.
+# Body, casing, door and roof. The lake mixes cedar stain, spruce and weathered red.
+LAKE = (
+    ('#7a8b76','#ede6cf','#6c3027','#374a45'),
+    ('#a56b47','#dbcda6','#225a55','#434647'),
+    ('#355956','#d8d0ac','#af673d','#37403e'),
+    ('#ad5843','#f2e5c5','#294b4c','#453e38'),
+    ('#d9c6a2','#4c483c','#955e32','#44585b'))
+TOWN = (
+    ('#b9c8ca','#fbf2da','#83372e','#4d545b'),
+    ('#d2a974','#f3e5c9','#344842','#504238'),
+    ('#698c88','#fbf1d6','#924131','#473e39'),
+    ('#e7dfca','#f9f3df','#35444d','#594946'),
+    ('#7e90a0','#e9e4d4','#8b482e','#333c4c'),
+    ('#88987d','#f8f1db','#5b392b','#4d463f'),
+    ('#a55542','#ead2ac','#294b45','#453a3c'),
+    ('#c8b8a5','#5e5651','#7e372b','#444349'))
+
+
+def residence(m, b, floor, z, rand, use):
+    p = b['p']
+    shed, lake = use=='shed',use=='lake'
+    # Outlying fitted heights occasionally include trees or a tall mast. Preserve
+    # the ledger value for reference but use a one- or two-storey scenic profile.
+    h = max(2.65 if shed else 2.86,min(b['h'],8.16 if 'facade' in b else 6.78))
+    row, stations = openings(b)
+    f = b.get('facade',{}).copy()
+    body,trim,accent,cap=rand.choice(LAKE if lake else TOWN)
+    if not f:
+        near = local_style(b,rand) if not lake else {}
+        mat = near.get('material','brick' if not lake and rand.random()<.23 else 'siding')
+        color = near.get('wall',rand.choice(BRICKS) if mat=='brick' else body)
+        trim=near.get('trim',trim)
+        if 'tone' in b and not lake and rand.random()<.65:
+            cap='#%02x%02x%02x'%tuple(round(24+115*(v/255)**1.65) for v in b['tone'])
+        f.update(front=row,frontAt=stations,door=accent,detail=accent,material=mat,
+                 wall=color,roof=cap,floor=rand.choice([.225,.31,.382,.47]))
+        if not shed:
+            inner = hypot(*p[0])<950
+            f['porch']=rand.choice(('full','covered','covered','stoop') if lake or inner
+                                  else ('stoop','covered','covered','full','none'))
+            if 'g' in row and f['porch']=='full':
+                f['porch']='covered'
+            if rand.random()<.54:
+                f['shutters']=accent
+            f['rails']=f['porch']=='full' and rand.random()<.57
+            f['pediment']=f['porch']=='covered' and (inner or rand.random()<.39)
+            if len(p)==4:
+                mode=b.get('fit',[0]*4)[3]
+                if mode<2 and 'profile' not in b:
+                    f['peak']=rand.choice(('front','front','cross','side','hip'))
+                if rand.random()<(.32 if lake else .16):
+                    f['chimney']=True
+    mat = f['material']
+    wall = ('concrete' if mat=='stone' else mat)+':'+f['wall']
+    trim = f.get('trim',trim)
+    roof = 'roof:'+f['roof']
+    # A clipped footprint is the collision envelope under a public clearance.
+    # The top still spans the design outline. No walls intrude into the lane.
+    if b.get('clearance'):
+        shell(m,b['parts'][0],floor,z+b['clearance'],wall)
+        m.face([(*a,z+b['clearance']) for a in reversed(p)],IRON)
+        shell(m,p,z+b['clearance'],z+h,wall)
+        p=b['parts'][0]
     else:
-        color = rand.choice(['#47444a','#6e615a','#554f51','#48535a'])
-    roof = 'roof:'+color
-    p,h = b['p'], b['h']
-    shell(m,p,floor,z+h,wall)
-    top(m,b,z+h,wall,roof,trim,rand)
-    shed = not f and size<70 and h<4.65
-    for i,(a,c) in enumerate(adjacent(p)):
-        q = Wall(m,a,c,z)
-        if i==b['front']:
-            frontage(q,f,h,rand,trim,roof,bool(f),shed)
+        shell(m,p,floor,z+h,wall)
+    top(m,dict(b,facade=f),z+h,wall,roof,trim,rand,True)
+    qlist = fronts(m,p,z)
+    front = b['front']
+    back = max((j for j in range(len(p)) if j!=front and j!=f.get('garageEdge')),
+               key=lambda j:-cos(qlist[front].ang-qlist[j].ang)*min(10,qlist[j].w))
+    for i,q in enumerate(qlist):
+        if i==front:
+            frontage(q,f,h,rand,trim,roof)
         elif i==f.get('garageEdge'):
-            frontage(q,{'front':['g']},h,rand,trim,roof,False,True)
-        elif q.w>4.2 and not shed:
-            count = max(1,min(5,round(q.w/5.32)))
+            frontage(q,{'front':['g']},h,rand,trim,roof)
+        elif q.w>1.21:
+            q.panel(q.w/2,-1.24,q.w,1.56,STONE,.017)
+            if q.w>3.5:
+                q.panel(.081,.31,.126,h-.47,trim,.021)
+                q.panel(q.w-.079,.31,.122,h-.47,trim,.021)
+            if q.w<2.46:
+                continue
+            count = 1 if shed else max(1,min(6,round(q.w/rand.uniform(3.9,5.26))))
             for j in range(count):
                 u = (j+.5)*q.w/count
-                q.sash(u,1.11,1.04,1.29,trim,1,rand.choice(GLASS),bars=False)
-                if h>5.6:
-                    q.sash(u,4.08,1.04,1.21,trim,1,GLASS[1],bars=False)
+                if i==back and j==0:
+                    # A secondary entry belongs on the service side even when the
+                    # referenced primary elevation has no visible street door.
+                    bottom=ground(*q.pos(u,0)[:2])-z
+                    bottom=min(bottom,h-2.45)
+                    q.panel(u,bottom-.14,1.17,2.42,trim)
+                    q.panel(u,bottom-.06,.983,2.22,'wood:'+f.get('door',accent),.052)
+                    q.panel(u,bottom+1.26,.635,.718,GLASS[0],.073)
+                    q.panel(u+.37,bottom+.91,.067,.134,BRASS,.085)
+                else:
+                    w=min(q.w/count-.58,rand.choice((.936,1.12,1.365)))
+                    q.sash(u,1.48 if shed else 1.017,w,.56 if shed else 1.28,
+                           trim,1,rand.choice(GLASS),bars=not shed)
+                if h>5.55:
+                    q.sash(u,3.94,1.04,1.21,trim,1,GLASS[1],bars=True)
+    return h
 
 
 def mechanical(m, b, z):
@@ -399,24 +651,110 @@ def band_windows(q, levels, trim, rand, civic, cap=12):
                    rand.choice(GLASS),bars=civic)
 
 
+def service_side(q,h,trim,col,rand,use,rear):
+    """Finished elevations for all visible returns, including service yards."""
+    if q.w<.35:
+        return
+    civic=use=='civic'
+    heavy=use=='industrial'
+    q.panel(q.w/2,-1.32,q.w,1.88,'concrete:#9c968b',.019)
+    q.panel(q.w/2,h-.24,q.w,.177,col,.018)
+    q.face([(0,h,0),(q.w,h,0),(q.w,h,.15),(0,h,.15)],IRON)
+    q.panel(q.w/2,h-.102,q.w,.102,trim,.15)
+    if q.w<2.46:
+        return
+    pitch=6.25 if heavy else 3.85 if civic else 4.83
+    bays=min(28,max(1,int(q.w/pitch)))
+    width=q.w/bays
+    for k in range(bays):
+        u=(k+.5)*width
+        if k and (k%3==0 or heavy):
+            q.panel(u-width/2,-.37,.17,h+.24,trim,.041)
+        grade=ground(*q.pos(u,0)[:2])-q.z
+        clear=h-grade-.26
+        if rear and (k==0 or heavy and k%5==3) and clear>1.95:
+            dock=heavy and width>=4.3
+            span=min(width-.89,3.74 if dock else 1.07)
+            top=min(3.49 if dock else 2.23,clear)
+            q.panel(u,grade-.15,span+.21,top+.24,IRON,.041)
+            q.panel(u,grade-.052,span,top+.052,'metal:#a39e91' if dock else col,.066)
+            if dock:
+                for i in range(1,6):
+                    q.panel(u,grade+top*i/6,span,.03,'metal:#615e59',.078)
+                q.panel(u,grade+top*.57,span*.77,.28,GLASS[1],.093)
+                for s in (-1,1):
+                    q.panel(u+s*(span*.5+.14),grade,.17,.95,'#d29039',.094)
+            else:
+                q.panel(u,grade+top-.92,.61,.65,GLASS[0],.091)
+                q.panel(u+.33,grade+.95,.19,.068,BRASS,.098)
+                q.panel(u,grade+.08,span,.22,'metal:#b6b2aa',.092)
+            if clear>top+.34:
+                q.block(u,grade+top+.14,span+.43,.13,.39,IRON)
+                q.panel(u,grade+top+.17,.36,.077,NOTICE,.408)
+            continue
+        if rear and k==1 and not civic and clear>=2:
+            # Exterior meter, conduit and horizontal exhaust grille.
+            q.panel(u,grade+.12,.085,clear-.5,IRON)
+            q.block(u,grade+.91,.61,.88,.19,'metal:#817e74')
+            q.panel(u,grade+1.11,.47,.55,IRON,.206)
+            for j in range(4):
+                q.panel(u,grade+1.15+j*.128,.44,.044,trim,.224)
+            continue
+        if heavy:
+            sill=h-1.23
+            if sill>grade+.24:
+                q.sash(u,sill,min(3.33,width*.72),.76,IRON,3,rand.choice(GLASS),bars=True)
+            continue
+        levels=max(1,min(5,int((h+.15)//3.22)))
+        for j in range(levels):
+            sill=1.012+3.22*j
+            high=min(1.64,h-sill-.39)
+            if high<.53 or sill<grade+.27:
+                continue
+            span=min(2.48 if civic else 1.82,width-.69)
+            q.sash(u,sill,span,high,trim,2 if civic else 1,rand.choice(GLASS),bars=True)
+            q.panel(u,sill-.146,span+.32,.088,STONE,.089)
+
+
+def rear_wall(ring,front):
+    """Prefer a long, outward face opposite the public entrance."""
+    walls=fronts(None,ring,0)
+    return max((k for k in range(len(walls)) if k!=front),
+               key=lambda k:-cos(walls[front].ang-walls[k].ang)*min(14,walls[k].w))
+
+
 def commercial(m, b, floor, z, rand):
     i,h,p = b['id'],b['h'],b['p']
     named = b.get('name')
     civic = i in CIVIC
+    use = classify(b)
     col = BANDS.get(i,'#4f315d' if civic else rand.choice(ACCENT))
     brick = 'brick:'+rand.choice(BRICKS)
     wall = brick if i in (4976,5959,2478,6559,3227) or civic else rand.choice(
         ['siding:#d6d1c1','metal:#a6aaa4','concrete:#c9b9a1',brick])
     if i in (4324,5340,8006,8007,6847,666):
         wall='concrete:#f3eddd'
+    if i==5157:
+        wall='brick:#985037'  # The separate trade layer dresses this shell.
     trim = rand.choice([IVORY,STONE,'metal:#bac2cd'])
     head = z+h
     if 'clearance' in b:
         z0=z+b['clearance']
         for ring in b['parts']:
             shell(m,ring,floor,z0,wall)
+            # Build only against the recessed, road-safe perimeter. Preserve
+            # the opening and a full 4.55 m beneath the overhang.
+            for side,q in enumerate(fronts(m,ring,z)):
+                service_side(q,b['clearance'],trim,col,rand,'industrial' if i==4900 else 'shop',
+                             side==b['front'])
         m.face([(*a,z0) for a in reversed(p)],'#494648')
         shell(m,p,z0,head,wall,SLATE)
+        for q in fronts(m,p,z):
+            q.panel(q.w*.5,b['clearance']+.067,q.w,.204,col,.027)
+            q.panel(q.w*.5,h-.137,q.w,.14,trim,.03)
+            if q.w>3.1:
+                q.panel(q.w*.5,b['clearance']+.385,q.w-.75,.45,'metal:#505a5b',.04)
+                q.panel(q.w*.5,b['clearance']+.546,q.w-.71,.072,trim,.059)
         mechanical(m,b,head)
         return
     shell(m,p,floor,head,wall)
@@ -433,21 +771,27 @@ def commercial(m, b, floor, z, rand):
     else:
         m.face([(*a,head) for a in p],'roof:#aaa497' if named else 'roof:#827f79')
     mechanical(m,b,head)
+    if i==5157:
+        return
     levels = max(1,min(5,int((h-.12)//3.35)))
+    rear=rear_wall(p,b['front'])
     for j,(a,c) in enumerate(adjacent(p)):
         q = Wall(m,a,c,z)
         if q.w<.42:
             continue
+        if j!=b['front'] or q.w<2.4:
+            service_side(q,h,trim,col,rand,use,j==rear)
+            continue
         if named:
             q.panel(q.w/2,h-.22,q.w,.21,trim)
             q.panel(q.w/2,-.62,q.w,1.23,STONE)
-        if j!=b['front'] or q.w<2.4:
-            if q.w>=6 and (named or j%2):
-                band_windows(q,levels,trim,rand,civic,18 if civic else 5)
-            continue
+            q.block(q.w/2,h-.113,q.w,.117,.173,IRON)
         center = q.w/2
         if not named:
-            # Unverified utilitarian frontage, sized to the envelope.
+            # Street elevations are authored as separate editable trade groups.
+            if q.w>=4.2:
+                continue
+            # Narrow service bays where a conventional storefront cannot fit.
             bays = min(5,max(1,int(q.w/6)))
             q.panel(center,h-.32,q.w,.25,col)
             for k in range(bays):
@@ -791,13 +1135,31 @@ def drives(m,b,floor,z,rand):
         return
     p = b['p']
     roof = '#1a4c81' if i==29 else '#ac2631'
-    shell(m,p,z+h-.72,z+h,roof,IVORY)
-    m.face([(*a,z+h-.72) for a in reversed(p)],'#e5e2d1')
+    shell(m,p,z+h-.72,z+h,'metal:'+roof,'roof:#b4afa3')
+    m.face([(*a,z+h-.72) for a in reversed(p)],'metal:#e5e2d1')
     for q in fronts(m,p,z):
         q.panel(q.w/2,h-.19,q.w,.085,IVORY)
+        q.panel(q.w/2,h-.683,q.w,.083,IRON,.038)
+        n=max(2,round(q.w/4.2))
+        for k in range(n):
+            q.block(q.w*(k+.5)/n,h-.768,.72,.054,.3,NOTICE,-.88)
     if i==4616:
-        for ring in b['parts']:
+        for k,ring in enumerate(b['parts']):
             shell(m,ring,floor,z+h-.72,'concrete:#d1c3ab')
+            for q in fronts(m,ring,z):
+                if q.w<.5:
+                    q.panel(q.w/2,-.51,q.w,1.61,'metal:#365370',.01)
+                    q.panel(q.w/2,1.11,q.w,.15,'#f5ca6a',.012)
+            if k<8 and k!=3:
+                wall=fronts(m,ring,z)[2]
+                wall.block(1.44,.84,.55,.93,.153,IRON)
+                wall.panel(1.44,1.35,.365,.239,'glass:#344f56',.171)
+                wall.panel(1.44,1.118,.185,.065,BRASS,.173)
+            if k==9:
+                office=fronts(m,ring,z)[1]
+                office.panel(office.w*.5,-.13,1.23,2.46,IRON)
+                office.panel(office.w*.5,0,1.034,2.219,'metal:#325c72',.05)
+                office.sash(office.w*.5,1.04,.625,.68,IVORY,out=.075)
         q=fronts(m,p,z)[1]
         q.sign('5TH AVENUE   CAR WASH',q.w/2,h-.41,12.92,.4,IVORY,.057)
         return
@@ -807,8 +1169,15 @@ def drives(m,b,floor,z,rand):
         m.box(u,v,z+2.28,.46,.51,4.61,IVORY)
         for s in [-1,1]:
             m.box(u,v+s*1.52,z+1.31,.85,1.16,2.24,roof)
-            m.box(u,v+s*1.52,z+1.51,.91,.95,.63,IRON)
+            m.box(u,v+s*1.52,z+1.51,.91,1.18,.63,IRON)
             m.box(u,v+s*1.52,z+2.48,1.15,1.35,.22,IVORY)
+            for side in (-1,1):
+                m.box(u+side*.462,v+s*1.52,z+1.59,.025,.55,.26,'glass:#254755')
+                m.box(u+side*.47,v+s*1.52,z+1.34,.026,.28,.06,BRASS)
+                m.box(u+side*.377,v+s*1.52,z+2.34,.165,.69,.05,NOTICE)
+                # Hose stays on the pump island, clear of vehicle paths.
+                m.beam((u+side*.47,v+s*1.96,z+2.4),(u+side*.61,v+s*1.93,z+.65),.028,IRON)
+                m.beam((u+side*.61,v+s*1.93,z+.65),(u+side*.47,v+s*1.84,z+1.31),.028,IRON)
 
 
 def north_wing(m,b,floor,z,rand):
@@ -881,14 +1250,26 @@ def one(id):
     elif id in (1642,2201,1002,3469):
         z=ground(*{1642:(271.48,58),2201:(-176.59,92),1002:(488,6.72),3469:(455.25,-115.8)}[id])
     size = abs(area(p))
+    use = classify(b)
+    height = b['h']
+    if use in ('residential','lake'):
+        # Where a grade climbs sharply along the frontage, place the entry
+        # datum at the actual door so its landing does not vanish into the hill.
+        station=mid(p[front],p[(front+1)%len(p)],entrance(b))
+        doorstep=ground(*station)
+        if abs(doorstep-z)>.47:
+            z=doorstep
     if id in SPECIAL:
         SPECIAL[id](m,b,floor,z,rand)
     elif 'facade' not in b and ('name' in b or size>375 or 'deck' in b or 'parts' in b):
         commercial(m,b,floor,z,rand)
     else:
-        residence(m,b,floor,z,size,rand)
+        height = residence(m,b,floor,z,rand,use)
     o = m.finish()
     o['outline']=id
+    o['art_use']=use
+    o['art_eave_m']=height
+    o['exterior_only']=True
     o['facade_reference']=b['status']
     if 'source' in b:
         o['reference']=b['source']
@@ -903,9 +1284,13 @@ def one(id):
 
 
 def build():
+    STOOPS.clear()
     # Fonts require evaluating the dependency graph, so do lettering first.
     order=sorted(RECORDS,key=lambda k:('name' not in RECORDS[k],k))
     for n,idx in enumerate(order):
         one(idx)
         if n%1000==0:
             print('Buildings',n,'of',len(RECORDS),flush=True)
+    pairs=[(idx,ring) for idx,parts in sorted(STOOPS.items()) for ring in parts]
+    collision=dict(outlines=[i for i,_ in pairs],obstacles=[p for _,p in pairs])
+    (ROOT/'stoops.json').write_text(json.dumps(collision,separators=(',',':'))+'\n')

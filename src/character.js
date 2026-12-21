@@ -37,7 +37,7 @@ void main() {
   gl_Position = vp * p;
 }`
 
-// Same daylight as the imported v19 meshes. Work in linear RGB with sRGB
+// Shared southwest afternoon light. Work in linear RGB with sRGB
 // albedo sampling. Only these glTF meshes receive this material treatment.
 const fragmentSource = `
 precision highp float;
@@ -54,14 +54,14 @@ void main() {
   vec4 sampleColor = texture2D(albedo, coord);
   vec3 base = tint * sampleColor.rgb;
   vec3 n = normalize(worldNormal) * (gl_FrontFacing ? 1. : -1.);
-  vec3 sun = normalize(vec3(-.69, .59, -.42));
+  vec3 sun = normalize(vec3(-.84,.48,.305));
   vec3 v = normalize(eye - worldPos);
   vec3 h = normalize(v + sun);
   float nl = max(0., dot(n, sun));
   float nv = max(0., dot(n, v));
   float nh = max(0., dot(n, h));
-  vec3 hemi = 1.63 * mix(vec3(.43415,.27889,.22323), vec3(.72306,.85499,1.), n.y * .5 + .5);
-  vec3 key = vec3(1.,.87962,.65837) * (2.45 * nl);
+  vec3 hemi = 1.39 * mix(vec3(.43,.25,.17), vec3(.64,.852,1.17), n.y * .5 + .5);
+  vec3 key = vec3(1.,.781,.515) * (3.8 * nl);
   float metal = surface.x;
   float alpha = max(.004, surface.y * surface.y);
   float a2 = alpha * alpha;
@@ -74,7 +74,9 @@ void main() {
                  + bounce.rgb + bounce.a * base;
   vec3 rgb = mix(12.92 * radiance, 1.055 * pow(radiance, vec3(1. / 2.4)) - .055,
                  step(vec3(.0031308), radiance));
-  gl_FragColor = vec4(rgb, sampleColor.a * opacity);
+  vec3 rim = vec3(.26,.183,.092)*pow(1.-clamp(nv,0.,1.),3.)*smoothstep(.0, .75, dot(n,sun));
+  vec3 displayColor = (rgb + rim - .38)*1.057 + .38;
+  gl_FragColor = vec4(mix(displayColor,vec3(.798,.862,.908),smoothstep(22.,335.,distance(eye,worldPos))), sampleColor.a * opacity);
 }`
 
 // glTF nodes are already in right-handed Y-up space. Static transforms and

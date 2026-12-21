@@ -1,0 +1,404 @@
+{
+  "version": "f58abf4d879c3e27a3c39c6ad17818a0cb34b30d",
+  "content": "b72cec16b2c3b79ffa1d6411e96d2eae3fa1efdec6aec44442ccbacfc75e044f",
+  "origin": "https://mcl.test/",
+  "browser": "156.0.8078.79",
+  "viewport": {
+    "width": 1140,
+    "height": 690
+  },
+  "touchEmulation": false,
+  "views": [
+    {
+      "name": "square",
+      "pose": [
+        16.5,
+        -18,
+        1.82
+      ],
+      "ids": [],
+      "tiles": [
+        [
+          "0_0",
+          145341
+        ]
+      ],
+      "sha256": "46280318184a3fadd721ad8ccf1a690c0df930d0080760bfe870c4980f13ec29"
+    },
+    {
+      "name": "06-pine",
+      "pose": [
+        -341,
+        -201,
+        2.45
+      ],
+      "ids": [
+        3308,
+        1814
+      ],
+      "tiles": [
+        [
+          "-1_-1",
+          5814
+        ]
+      ],
+      "sha256": "7bba59b76555a095c67152c5e3275ce77ab46ae57a3cc066c221967e649d1a8a"
+    },
+    {
+      "name": "chestnut",
+      "pose": [
+        -198,
+        79,
+        -2.43
+      ],
+      "ids": [
+        2869,
+        23
+      ],
+      "tiles": [
+        [
+          "-1_0",
+          23036
+        ]
+      ],
+      "sha256": "5ff97c643da59a13e3b417c753ba6627f25dcf07ee1796dc8fd2a7a580094e56"
+    },
+    {
+      "name": "jones",
+      "pose": [
+        -0.65,
+        -13.5,
+        0.14
+      ],
+      "ids": [],
+      "tiles": [
+        [
+          "0_0",
+          145341
+        ]
+      ],
+      "sha256": "bda76c42a7fa1b1d71f6d76a864b92fa19afa597fc41277f2460e1985d43bee9"
+    },
+    {
+      "name": "retail",
+      "pose": [
+        22,
+        1073,
+        1.38
+      ],
+      "ids": [
+        5157
+      ],
+      "tiles": [
+        [
+          "0_4",
+          6392
+        ]
+      ],
+      "sha256": "43b0021bc51ff3ecb41450b4d6b5d2729717ecf42f1682c8a2a1c773fb3de365"
+    },
+    {
+      "name": "industry",
+      "pose": [
+        562,
+        -798,
+        -1.26
+      ],
+      "ids": [
+        966
+      ],
+      "tiles": [
+        [
+          "2_-3",
+          4997
+        ]
+      ],
+      "sha256": "93b40bdb7e469d5c937d1bbb8fa67f8af8f7279cbff39a3b13aa5484e063e921"
+    },
+    {
+      "name": "marina",
+      "pose": [
+        4566.8,
+        1247.4,
+        -2.99
+      ],
+      "ids": [],
+      "tiles": [
+        [
+          "19_5",
+          11751
+        ]
+      ],
+      "sha256": "576427e12e30a3cefad9f9cb26f473d35f90a3f6834c6194c824be1065f0ecfd"
+    },
+    {
+      "name": "07-first",
+      "pose": [
+        110,
+        -411,
+        1.1
+      ],
+      "ids": [
+        901,
+        6703
+      ],
+      "tiles": [
+        [
+          "0_-2",
+          6881
+        ],
+        [
+          "1_-2",
+          3892
+        ]
+      ],
+      "sha256": "149ee5e6d61c98b90123fea3380663944f9b0b61e3a909c29cc6131936e3349b"
+    },
+    {
+      "name": "08-elm",
+      "pose": [
+        -385,
+        -73,
+        -2.56
+      ],
+      "ids": [
+        5088,
+        1573
+      ],
+      "tiles": [
+        [
+          "-2_0",
+          8435
+        ]
+      ],
+      "sha256": "751e7ca313e32c60e9267f205f8df1a4d354c47477a26c22208ddb3104cff62e"
+    },
+    {
+      "name": "09-third",
+      "pose": [
+        390,
+        167,
+        -1
+      ],
+      "ids": [
+        2010,
+        5007
+      ],
+      "tiles": [
+        [
+          "2_1",
+          12551
+        ]
+      ],
+      "sha256": "e3e512a0e1b73c680bd9aaeacf5384faf10143b3734362123b483d3f5c2f1020"
+    },
+    {
+      "name": "10-spruce",
+      "pose": [
+        -393,
+        349,
+        -0.7
+      ],
+      "ids": [
+        4115,
+        2160
+      ],
+      "tiles": [
+        [
+          "-2_1",
+          7765
+        ],
+        [
+          "-2_2",
+          6362
+        ]
+      ],
+      "sha256": "d5da3d9963331ccc9e8d7e7279b79c817db5aa3d7e19bf09c3984dc0e84b8d2f"
+    },
+    {
+      "name": "lake-breeze",
+      "pose": [
+        4698.073,
+        2103.016,
+        -1.9
+      ],
+      "ids": [],
+      "tiles": [
+        [
+          "20_9",
+          2806
+        ]
+      ],
+      "sha256": "390de118c5019211be49f656dedab4c3e08da19c0061ddfc1fd7e67019e0d7f2"
+    },
+    {
+      "name": "east-elm",
+      "pose": [
+        51,
+        -66,
+        2.58
+      ],
+      "ids": [
+        2678
+      ],
+      "tiles": [
+        [
+          "0_0",
+          145341
+        ]
+      ],
+      "sha256": "be5381093d4ec67ac87919fd36e9b9637861d1249a2436a94029863225ab7941"
+    },
+    {
+      "name": "civic",
+      "pose": [
+        25.4,
+        1322.7,
+        0.42
+      ],
+      "ids": [],
+      "tiles": [
+        [
+          "0_6",
+          19840
+        ]
+      ],
+      "sha256": "e1756164d1768956e5525231128b0ac2b6cceaa80c0cc97a3632dca001567f99"
+    },
+    {
+      "name": "wallace",
+      "pose": [
+        -949,
+        -345,
+        -2.74
+      ],
+      "ids": [],
+      "tiles": [
+        [
+          "-4_-1",
+          3588
+        ]
+      ],
+      "sha256": "a3308a2861d14b3f27619da77d9b6805c4d80fa44ec7ea9ff41c3df5b8821418"
+    },
+    {
+      "name": "lakeland",
+      "pose": [
+        -1497,
+        2312,
+        2.7
+      ],
+      "ids": [],
+      "tiles": [
+        [
+          "-6_10",
+          1816
+        ]
+      ],
+      "sha256": "1279af68c5198256ad869f9d6574ff9f3a3857010fbcb41ec12551494c93fa50"
+    },
+    {
+      "name": "drive-through",
+      "pose": [
+        72,
+        1067,
+        -1.06
+      ],
+      "ids": [
+        5157
+      ],
+      "tiles": [
+        [
+          "0_4",
+          6392
+        ]
+      ],
+      "sha256": "57b8dac09dbc0e29eed472515b1769b99de74825355f9d0fd57b59834f1c7ac2"
+    },
+    {
+      "name": "warehouse",
+      "pose": [
+        691,
+        -938,
+        -1.58
+      ],
+      "ids": [
+        1868
+      ],
+      "tiles": [
+        [
+          "3_-4",
+          3200
+        ]
+      ],
+      "sha256": "c49c80d26f4f8a8d83906befd9cc96ce9fbd206b779d03d8192e774b69921906"
+    },
+    {
+      "name": "main",
+      "pose": [
+        -23,
+        5,
+        0
+      ],
+      "ids": [],
+      "tiles": [
+        [
+          "0_0",
+          145341
+        ]
+      ],
+      "sha256": "56d623cebfccb98208d324e93ed1ce696ca80cef0f2620111fc7fcd40747825c"
+    },
+    {
+      "name": "pine-street",
+      "pose": [
+        -331,
+        -197,
+        -1.35
+      ],
+      "ids": [],
+      "tiles": [
+        [
+          "-1_-1",
+          5814
+        ]
+      ],
+      "sha256": "f3399ca99472c7b6b57b846a13f17de6ddd9a6548b63bdc993f35a3bcb3e09fe"
+    },
+    {
+      "name": "shoreline",
+      "pose": [
+        4653.1,
+        1950,
+        -2.23
+      ],
+      "ids": [],
+      "tiles": [
+        [
+          "19_8",
+          845
+        ]
+      ],
+      "sha256": "48f9fe3813c8c04a1d43c4400862ddc92fa5f9e5e4f9ed069c4ddd06b7c13be7"
+    },
+    {
+      "name": "lake-edge",
+      "pose": [
+        4657.8,
+        1954.7,
+        -1.05
+      ],
+      "ids": [],
+      "tiles": [
+        [
+          "19_8",
+          845
+        ]
+      ],
+      "sha256": "67c554cad1823be8d935773a66e48f58fe90fdf0b6120900dd250918718605f3"
+    }
+  ],
+  "movement": [],
+  "errors": [],
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+}

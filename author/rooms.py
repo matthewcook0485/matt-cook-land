@@ -12,7 +12,7 @@ INK = '#171a23'
 BOTH = (-1, 1)
 
 
-def car(m=None, color='#ad4733', parked=False):
+def car(m=None, color='#ad4733', parked=False, pickup=False):
     """A fictional two-door fastback. The origin is the ground between axles."""
     own = m is None
     m = m or Mesh('Car')
@@ -50,6 +50,10 @@ def car(m=None, color='#ad4733', parked=False):
                 (-r, y0+.19, z), (-r*.88, y0, z)]
     canopy = [roofring(-1.69, 1.06, .805, .777), roofring(-1.59, 1, .791, .868),
               roofring(-.662, .416, .686, 1.353), roofring(-.6, .375, .638, 1.385)]
+    if pickup:
+        # Short cab with a nearly upright rear window and a separate load bed.
+        canopy = [roofring(-.721, 1.16, .83, .778), roofring(-.71, 1.12, .824, .917),
+                  roofring(-.677, .592, .747, 1.602), roofring(-.623, .528, .691, 1.67)]
     loft(canopy[:2], [paint]*8, True)
     loft(canopy[1:3], [paint, window, paint, window]*2, True)
     loft(canopy[2:], [paint]*8, True)
@@ -63,9 +67,23 @@ def car(m=None, color='#ad4733', parked=False):
         for y in (-1.34, 1.36):
             def wheel(x0, x1, r, col, n):
                 m.beam((x0*s, y, .334), (x1*s, y, .334), r, col, n)
-            wheel(.705, .92, .334, rubber, 10 if parked else 28)
+            wheel(.705, .92, .334, rubber, 14 if parked else 28)
             wheel(.918, .924, .227, chrome, 8 if parked else 24)
             if parked:
+                # Stamped five-spoke rim and an arch liner. Flat inset faces
+                # avoid dozens of tiny nearly coincident cylinder walls.
+                def hub(a, radius, thickness=.926):
+                    return (s*thickness, y+cos(a)*radius, .334+sin(a)*radius)
+                f([hub(j*tau/10,.19) for j in range(10)],trim)
+                for j in range(5):
+                    a=j*tau/5
+                    f([hub(a-.69,.061,.929),hub(a-.13,.207,.929),
+                       hub(a+.11,.207,.929),hub(a+.59,.061,.929)],chrome)
+                f([hub(j*tau/6,.068,.931) for j in range(6)],chrome)
+                for j in range(7):
+                    a,beta = j*pi/7, (j+1)*pi/7
+                    f([hub(a,.33,.921),hub(a,.378,.921),
+                       hub(beta,.378,.921),hub(beta,.33,.921)],trim)
                 continue
             wheel(.923, .927, .202, trim, 24)
             wheel(.926, .947, .084, chrome, 12)
@@ -101,6 +119,26 @@ def car(m=None, color='#ad4733', parked=False):
             m.beam((s*.558, -1.991, .219), (s*.558, end, .219), radius, col, 12)
         b(s*.561, -1.912, .9, .081, .098, .145, trim)
     if not parked:
+        # Recessed lamp bridge, sculpted rear valance, vents and deck lid
+        # carry the player's car through the chase view at real driving scale.
+        b(0,-2.19,.671,.681,.033,.045,trim)
+        b(0,-2.212,.667,.257,.018,.026,chrome)
+        b(0,-2.196,.24,.95,.056,.081,rubber)
+        for n in range(-2,3):
+            b(n*.176,-2.214,.229,.028,.031,.084,trim)
+        for side in BOTH:
+            b(side*.8,-2.027,.616,.081,.172,.106,trim,-.39*side)
+            b(side*.811,-2.039,.62,.071,.162,.056,'light:#c9472d',-.39*side)
+            for y in (-1.87,-1.796,-1.722):
+                b(side*.522,y,.889,.363,.026,.025,trim)
+            # Rear-window gasket follows the actual glass slope.
+            m.beam((side*.696,-1.609,.868),(side*.606,-.672,1.36),.015,rubber,5)
+            m.beam((side*.714,-1.597,.864),(side*.622,-.664,1.357),.01,chrome,5)
+            m.beam((side*.909,-.918,.379),(side*.905,.955,.379),.018,chrome,5)
+            m.beam((side*.903,-.679,.737),(side*.872,-.731,.318),.007,rubber,4)
+            m.beam((side*.892,.817,.728),(side*.871,.725,.314),.007,rubber,4)
+        b(0,-.638,1.359,1.17,.079,.018,trim)
+        b(0,-.689,1.357,.336,.024,.02,'light:#e8412b')
         b(0, -1.937, .971, 1.66, .144, .044, trim)
         b(0, -2.015, .969, .486, .014, .027, 'light:#ec4033')
         b(0, -2.161, .348, 1.568, .092, .117, trim)
@@ -201,6 +239,28 @@ def cockpit():
     for x in (-.011,.135):
         beam((x,.388,.816),(x,.355,.816),.017,silver,10)
     m.text('LAND',.41,.425,.841,.129,.029,silver)
+    # Saddle-stitched leather and a brushed chrome fascia. Dash detail is
+    # deliberately below the view line and remains separate from the HUD.
+    for j in range(26):
+        x = -.714+j*.055
+        b(x,.438,.881,.031,.006,.0025,'#ca9765')
+    for x in (-.45,-.25):
+        for i in range(-4,5):
+            a = i*.527
+            px,pz = x+.048*sin(a), .937+.048*cos(a)
+            b(px,.407,pz,.005,.004,.005,'light:#ca9559')
+        b(x,.410,.901,.04,.004,.011,trim)
+        b(x,.406,.901,.027,.002,.003,'light:#d8b078')
+    for t in (.63,2.3,3.95,5.48):
+        for j in range(7):
+            a = t+j*.049
+            beam(rim(a,.165),rim(a+.028,.165),.0017,'#bd8350',4)
+    for j in range(4):
+        b(.025+j*.024,.363,.813,.012,.008,.004,'light:#f0cd85')
+    # Two dark wiper arms on the lower edge of the windshield.
+    for x in (-.718,.012):
+        beam((x,.935,.948),(x+.071,.913,.974),.012,INK,5)
+        beam((x+.071,.913,.974),(x+.634,.923,.972),.009,INK,5)
     m.finish()
 
 

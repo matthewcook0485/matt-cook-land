@@ -1,0 +1,1285 @@
+{
+  "version": "f58abf4d879c3e27a3c39c6ad17818a0cb34b30d",
+  "content": "b72cec16b2c3b79ffa1d6411e96d2eae3fa1efdec6aec44442ccbacfc75e044f",
+  "city": "63b32a5f37eb2b4c6c7ee972c5c428358ea1a1adbe7733b25f630f695960cc8f",
+  "profile": "desktop",
+  "viewport": {
+    "width": 1140,
+    "height": 690
+  },
+  "browser": "156.0.8078.79",
+  "args": [
+    "--enable-unsafe-swiftshader"
+  ],
+  "transport": "playwright local file responses; new process, empty browser cache",
+  "input": "W key",
+  "date": "2026-12-21T00:51:47.178Z",
+  "cold": {
+    "toReadyRafMs": 1982.0999999999767,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "backend": "software",
+    "width": 1653,
+    "height": 1000,
+    "dpr": 1,
+    "coarse": false,
+    "context": {
+      "alpha": true,
+      "antialias": false,
+      "depth": true,
+      "desynchronized": false,
+      "failIfMajorPerformanceCaveat": false,
+      "powerPreference": "high-performance",
+      "premultipliedAlpha": true,
+      "preserveDrawingBuffer": false,
+      "stencil": false,
+      "xrCompatible": false
+    }
+  },
+  "firstWalk": {
+    "startMs": 10583.2,
+    "endMs": 14192.7,
+    "durationMs": 3609.5,
+    "firstDrawMs": 129.5,
+    "renderSizes": {
+      "489x296": 57
+    },
+    "rafTimestampMs": {
+      "n": 56,
+      "mean": 62.2,
+      "p50": 66.6,
+      "p95": 100,
+      "p99": 100.1,
+      "max": 100.1,
+      "fps": 16.08,
+      "over50ms": 31,
+      "over100ms": 2
+    },
+    "rafElapsedMs": {
+      "n": 56,
+      "mean": 62.15,
+      "p50": 61.2,
+      "p95": 97.3,
+      "p99": 109,
+      "max": 109,
+      "fps": 16.09,
+      "over50ms": 40,
+      "over100ms": 1
+    },
+    "drawFrameMs": {
+      "n": 56,
+      "mean": 62.15,
+      "p50": 61.2,
+      "p95": 97.3,
+      "p99": 109,
+      "max": 109,
+      "fps": 16.09,
+      "over50ms": 40,
+      "over100ms": 1
+    },
+    "framesWithoutDraw": 0,
+    "calls": {
+      "n": 57,
+      "mean": 83.4,
+      "p50": 84,
+      "p95": 84,
+      "p99": 85,
+      "max": 85
+    },
+    "triangles": {
+      "n": 57,
+      "mean": 46750.79,
+      "p50": 46869,
+      "p95": 47586,
+      "p99": 48300,
+      "max": 48300
+    },
+    "instances": {
+      "n": 57,
+      "mean": 19.63,
+      "p50": 19,
+      "p95": 22,
+      "p99": 22,
+      "max": 22
+    },
+    "uploads": 0,
+    "tiles": [
+      "0_0"
+    ],
+    "start": [
+      -0.65,
+      -13.5,
+      0.14
+    ],
+    "end": [
+      0.5031542703618909,
+      -5.3170680973802655,
+      0.14
+    ],
+    "metres": 8.26
+  },
+  "warmWalk": {
+    "startMs": 24911.4,
+    "endMs": 31437.6,
+    "durationMs": 6526.2,
+    "firstDrawMs": 98.2,
+    "renderSizes": {
+      "489x296": 152
+    },
+    "rafTimestampMs": {
+      "n": 151,
+      "mean": 42.6,
+      "p50": 33.4,
+      "p95": 83.3,
+      "p99": 83.4,
+      "max": 166.6,
+      "fps": 23.47,
+      "over50ms": 36,
+      "over100ms": 1
+    },
+    "rafElapsedMs": {
+      "n": 151,
+      "mean": 42.57,
+      "p50": 41.5,
+      "p95": 73.4,
+      "p99": 86.6,
+      "max": 173.4,
+      "fps": 23.49,
+      "over50ms": 42,
+      "over100ms": 1
+    },
+    "drawFrameMs": {
+      "n": 151,
+      "mean": 42.57,
+      "p50": 41.5,
+      "p95": 73.4,
+      "p99": 86.6,
+      "max": 173.4,
+      "fps": 23.49,
+      "over50ms": 42,
+      "over100ms": 1
+    },
+    "framesWithoutDraw": 0,
+    "calls": {
+      "n": 152,
+      "mean": 74.24,
+      "p50": 74,
+      "p95": 77,
+      "p99": 78,
+      "max": 78
+    },
+    "triangles": {
+      "n": 152,
+      "mean": 31818.27,
+      "p50": 31595,
+      "p95": 34372,
+      "p99": 35402,
+      "max": 35779
+    },
+    "instances": {
+      "n": 152,
+      "mean": 6.99,
+      "p50": 7,
+      "p95": 9,
+      "p99": 9,
+      "max": 9
+    },
+    "uploads": 0,
+    "tiles": [
+      "0_0"
+    ],
+    "start": [
+      -23,
+      5,
+      0
+    ],
+    "end": [
+      -23,
+      20.16479214888888,
+      0
+    ],
+    "metres": 15.16
+  },
+  "repeatJones": {
+    "startMs": 42514,
+    "endMs": 46127.9,
+    "durationMs": 3613.9,
+    "firstDrawMs": 362.5,
+    "renderSizes": {
+      "489x296": 18
+    },
+    "rafTimestampMs": {
+      "n": 17,
+      "mean": 191.17,
+      "p50": 133.3,
+      "p95": 366.8,
+      "p99": 366.8,
+      "max": 366.8,
+      "fps": 5.23,
+      "over50ms": 17,
+      "over100ms": 16
+    },
+    "rafElapsedMs": {
+      "n": 17,
+      "mean": 191.31,
+      "p50": 141.4,
+      "p95": 378.5,
+      "p99": 378.5,
+      "max": 378.5,
+      "fps": 5.23,
+      "over50ms": 17,
+      "over100ms": 17
+    },
+    "drawFrameMs": {
+      "n": 17,
+      "mean": 191.31,
+      "p50": 141.4,
+      "p95": 378.5,
+      "p99": 378.5,
+      "max": 378.5,
+      "fps": 5.23,
+      "over50ms": 17,
+      "over100ms": 17
+    },
+    "framesWithoutDraw": 0,
+    "calls": {
+      "n": 18,
+      "mean": 83.39,
+      "p50": 83,
+      "p95": 85,
+      "p99": 85,
+      "max": 85
+    },
+    "triangles": {
+      "n": 18,
+      "mean": 46438.56,
+      "p50": 46432,
+      "p95": 47585,
+      "p99": 47585,
+      "max": 47585
+    },
+    "instances": {
+      "n": 18,
+      "mean": 20.11,
+      "p50": 19,
+      "p95": 22,
+      "p99": 22,
+      "max": 22
+    },
+    "uploads": 0,
+    "tiles": [
+      "0_0"
+    ],
+    "start": [
+      -0.65,
+      -13.5,
+      0.14
+    ],
+    "end": [
+      0.020050466671603994,
+      -8.745235194444891,
+      0.14
+    ],
+    "metres": 4.8
+  },
+  "chestnut": {
+    "startMs": 52826.1,
+    "endMs": 56375.2,
+    "durationMs": 3549.1,
+    "firstDrawMs": 32.3,
+    "renderSizes": {
+      "489x296": 96
+    },
+    "rafTimestampMs": {
+      "n": 95,
+      "mean": 37.02,
+      "p50": 33.3,
+      "p95": 66.6,
+      "p99": 66.7,
+      "max": 66.7,
+      "fps": 27.01,
+      "over50ms": 12,
+      "over100ms": 0
+    },
+    "rafElapsedMs": {
+      "n": 95,
+      "mean": 37.03,
+      "p50": 31.7,
+      "p95": 61.8,
+      "p99": 80.1,
+      "max": 80.1,
+      "fps": 27.01,
+      "over50ms": 17,
+      "over100ms": 0
+    },
+    "drawFrameMs": {
+      "n": 95,
+      "mean": 37.03,
+      "p50": 31.7,
+      "p95": 61.8,
+      "p99": 80.1,
+      "max": 80.1,
+      "fps": 27.01,
+      "over50ms": 17,
+      "over100ms": 0
+    },
+    "framesWithoutDraw": 0,
+    "calls": {
+      "n": 96,
+      "mean": 58.08,
+      "p50": 58,
+      "p95": 59,
+      "p99": 59,
+      "max": 59
+    },
+    "triangles": {
+      "n": 96,
+      "mean": 19262.64,
+      "p50": 19163,
+      "p95": 19643,
+      "p99": 19654,
+      "max": 19654
+    },
+    "instances": {
+      "n": 96,
+      "mean": 21.88,
+      "p50": 22,
+      "p95": 23,
+      "p99": 23,
+      "max": 23
+    },
+    "uploads": 0,
+    "tiles": [
+      "-1_0"
+    ],
+    "start": [
+      -198,
+      79,
+      -2.43
+    ],
+    "end": [
+      -203.34546223344262,
+      72.80093776434155,
+      -2.43
+    ],
+    "metres": 8.19
+  },
+  "06-pine": {
+    "startMs": 61311.1,
+    "endMs": 63357.6,
+    "durationMs": 2046.5,
+    "firstDrawMs": 56.5,
+    "renderSizes": {
+      "489x296": 41
+    },
+    "rafTimestampMs": {
+      "n": 40,
+      "mean": 49.58,
+      "p50": 50,
+      "p95": 66.7,
+      "p99": 83.2,
+      "max": 83.2,
+      "fps": 20.17,
+      "over50ms": 12,
+      "over100ms": 0
+    },
+    "rafElapsedMs": {
+      "n": 40,
+      "mean": 49.76,
+      "p50": 46.8,
+      "p95": 63.8,
+      "p99": 84.2,
+      "max": 84.2,
+      "fps": 20.1,
+      "over50ms": 20,
+      "over100ms": 0
+    },
+    "drawFrameMs": {
+      "n": 40,
+      "mean": 49.76,
+      "p50": 46.8,
+      "p95": 63.8,
+      "p99": 84.2,
+      "max": 84.2,
+      "fps": 20.1,
+      "over50ms": 20,
+      "over100ms": 0
+    },
+    "framesWithoutDraw": 0,
+    "calls": {
+      "n": 41,
+      "mean": 51,
+      "p50": 51,
+      "p95": 51,
+      "p99": 51,
+      "max": 51
+    },
+    "triangles": {
+      "n": 41,
+      "mean": 20693.66,
+      "p50": 20652,
+      "p95": 20866,
+      "p99": 20866,
+      "max": 20866
+    },
+    "instances": {
+      "n": 41,
+      "mean": 67.22,
+      "p50": 66,
+      "p95": 70,
+      "p99": 70,
+      "max": 70
+    },
+    "uploads": 0,
+    "tiles": [
+      "-1_-1"
+    ],
+    "start": [
+      -341,
+      -201,
+      2.45
+    ],
+    "end": [
+      -338.0275352832476,
+      -204.5898587970358,
+      2.45
+    ],
+    "metres": 4.66
+  },
+  "07-first": {
+    "startMs": 68792.5,
+    "endMs": 70806.1,
+    "durationMs": 2013.6,
+    "firstDrawMs": 66.6,
+    "renderSizes": {
+      "489x296": 52
+    },
+    "rafTimestampMs": {
+      "n": 51,
+      "mean": 38.23,
+      "p50": 33.4,
+      "p95": 50.1,
+      "p99": 83.3,
+      "max": 83.3,
+      "fps": 26.16,
+      "over50ms": 4,
+      "over100ms": 0
+    },
+    "rafElapsedMs": {
+      "n": 51,
+      "mean": 38.19,
+      "p50": 35,
+      "p95": 57.5,
+      "p99": 80.4,
+      "max": 80.4,
+      "fps": 26.19,
+      "over50ms": 9,
+      "over100ms": 0
+    },
+    "drawFrameMs": {
+      "n": 51,
+      "mean": 38.19,
+      "p50": 35,
+      "p95": 57.5,
+      "p99": 80.4,
+      "max": 80.4,
+      "fps": 26.19,
+      "over50ms": 9,
+      "over100ms": 0
+    },
+    "framesWithoutDraw": 0,
+    "calls": {
+      "n": 52,
+      "mean": 62.92,
+      "p50": 63,
+      "p95": 63,
+      "p99": 63,
+      "max": 63
+    },
+    "triangles": {
+      "n": 52,
+      "mean": 21846.23,
+      "p50": 21827,
+      "p95": 21913,
+      "p99": 21913,
+      "max": 21913
+    },
+    "instances": {
+      "n": 52,
+      "mean": 11.23,
+      "p50": 11,
+      "p95": 12,
+      "p99": 12,
+      "max": 12
+    },
+    "uploads": 0,
+    "tiles": [
+      "0_-2"
+    ],
+    "start": [
+      110,
+      -411,
+      1.1
+    ],
+    "end": [
+      114.11850150701295,
+      -408.90381409155384,
+      1.1
+    ],
+    "metres": 4.62
+  },
+  "08-elm": {
+    "startMs": 75370.2,
+    "endMs": 77410.6,
+    "durationMs": 2040.4,
+    "firstDrawMs": 60.9,
+    "renderSizes": {
+      "489x296": 32
+    },
+    "rafTimestampMs": {
+      "n": 31,
+      "mean": 63.97,
+      "p50": 66.7,
+      "p95": 99.9,
+      "p99": 100,
+      "max": 100,
+      "fps": 15.63,
+      "over50ms": 21,
+      "over100ms": 0
+    },
+    "rafElapsedMs": {
+      "n": 31,
+      "mean": 63.87,
+      "p50": 66,
+      "p95": 85.2,
+      "p99": 101.3,
+      "max": 101.3,
+      "fps": 15.66,
+      "over50ms": 25,
+      "over100ms": 1
+    },
+    "drawFrameMs": {
+      "n": 31,
+      "mean": 63.87,
+      "p50": 66,
+      "p95": 85.2,
+      "p99": 101.3,
+      "max": 101.3,
+      "fps": 15.66,
+      "over50ms": 25,
+      "over100ms": 1
+    },
+    "framesWithoutDraw": 0,
+    "calls": {
+      "n": 32,
+      "mean": 61.75,
+      "p50": 61,
+      "p95": 63,
+      "p99": 63,
+      "max": 63
+    },
+    "triangles": {
+      "n": 32,
+      "mean": 20912.16,
+      "p50": 20916,
+      "p95": 21007,
+      "p99": 21007,
+      "max": 21007
+    },
+    "instances": {
+      "n": 32,
+      "mean": 94.47,
+      "p50": 95,
+      "p95": 96,
+      "p99": 96,
+      "max": 96
+    },
+    "uploads": 0,
+    "tiles": [
+      "-2_0"
+    ],
+    "start": [
+      -385,
+      -73,
+      -2.56
+    ],
+    "end": [
+      -387.5388462300199,
+      -76.86167365606622,
+      -2.56
+    ],
+    "metres": 4.62
+  },
+  "09-third": {
+    "startMs": 81140.5,
+    "endMs": 83170.7,
+    "durationMs": 2030.2,
+    "firstDrawMs": 39.2,
+    "renderSizes": {
+      "489x296": 97
+    },
+    "rafTimestampMs": {
+      "n": 96,
+      "mean": 20.83,
+      "p50": 16.7,
+      "p95": 33.4,
+      "p99": 50.1,
+      "max": 50.1,
+      "fps": 48,
+      "over50ms": 1,
+      "over100ms": 0
+    },
+    "rafElapsedMs": {
+      "n": 96,
+      "mean": 20.74,
+      "p50": 16.9,
+      "p95": 36.9,
+      "p99": 41,
+      "max": 41,
+      "fps": 48.21,
+      "over50ms": 0,
+      "over100ms": 0
+    },
+    "drawFrameMs": {
+      "n": 96,
+      "mean": 20.74,
+      "p50": 16.9,
+      "p95": 36.9,
+      "p99": 41,
+      "max": 41,
+      "fps": 48.21,
+      "over50ms": 0,
+      "over100ms": 0
+    },
+    "framesWithoutDraw": 0,
+    "calls": {
+      "n": 97,
+      "mean": 63.84,
+      "p50": 64,
+      "p95": 65,
+      "p99": 65,
+      "max": 65
+    },
+    "triangles": {
+      "n": 97,
+      "mean": 21424.12,
+      "p50": 21420,
+      "p95": 21484,
+      "p99": 21484,
+      "max": 21484
+    },
+    "instances": {
+      "n": 97,
+      "mean": 11.24,
+      "p50": 11,
+      "p95": 12,
+      "p99": 12,
+      "max": 12
+    },
+    "uploads": 592512,
+    "tiles": [
+      "2_1"
+    ],
+    "start": [
+      390,
+      167,
+      -1
+    ],
+    "end": [
+      386.0452841170862,
+      169.5392938665385,
+      -1
+    ],
+    "metres": 4.7
+  },
+  "10-spruce": {
+    "startMs": 86510.5,
+    "endMs": 88522.3,
+    "durationMs": 2011.8,
+    "firstDrawMs": 49.3,
+    "renderSizes": {
+      "489x296": 55
+    },
+    "rafTimestampMs": {
+      "n": 54,
+      "mean": 36.42,
+      "p50": 33.3,
+      "p95": 66.6,
+      "p99": 66.7,
+      "max": 66.7,
+      "fps": 27.46,
+      "over50ms": 7,
+      "over100ms": 0
+    },
+    "rafElapsedMs": {
+      "n": 54,
+      "mean": 36.35,
+      "p50": 31.6,
+      "p95": 55.3,
+      "p99": 81.3,
+      "max": 81.3,
+      "fps": 27.51,
+      "over50ms": 7,
+      "over100ms": 0
+    },
+    "drawFrameMs": {
+      "n": 54,
+      "mean": 36.35,
+      "p50": 31.6,
+      "p95": 55.3,
+      "p99": 81.3,
+      "max": 81.3,
+      "fps": 27.51,
+      "over50ms": 7,
+      "over100ms": 0
+    },
+    "framesWithoutDraw": 0,
+    "calls": {
+      "n": 55,
+      "mean": 52.84,
+      "p50": 52,
+      "p95": 54,
+      "p99": 54,
+      "max": 54
+    },
+    "triangles": {
+      "n": 55,
+      "mean": 20740.75,
+      "p50": 20737,
+      "p95": 20778,
+      "p99": 20778,
+      "max": 20778
+    },
+    "instances": {
+      "n": 55,
+      "mean": 68.91,
+      "p50": 69,
+      "p95": 69,
+      "p99": 69,
+      "max": 69
+    },
+    "uploads": 0,
+    "tiles": [
+      "-2_1"
+    ],
+    "start": [
+      -393,
+      349,
+      -0.7
+    ],
+    "end": [
+      -396.0025468596645,
+      352.56474923471654,
+      -0.7
+    ],
+    "metres": 4.66
+  },
+  "retail": {
+    "startMs": 91671.8,
+    "endMs": 93678,
+    "durationMs": 2006.2,
+    "firstDrawMs": 22.1,
+    "renderSizes": {
+      "489x296": 94
+    },
+    "rafTimestampMs": {
+      "n": 93,
+      "mean": 21.51,
+      "p50": 16.7,
+      "p95": 33.4,
+      "p99": 50,
+      "max": 50,
+      "fps": 46.5,
+      "over50ms": 0,
+      "over100ms": 0
+    },
+    "rafElapsedMs": {
+      "n": 93,
+      "mean": 21.36,
+      "p50": 18.6,
+      "p95": 36.6,
+      "p99": 43.7,
+      "max": 43.7,
+      "fps": 46.81,
+      "over50ms": 0,
+      "over100ms": 0
+    },
+    "drawFrameMs": {
+      "n": 93,
+      "mean": 21.36,
+      "p50": 18.6,
+      "p95": 36.6,
+      "p99": 43.7,
+      "max": 43.7,
+      "fps": 46.81,
+      "over50ms": 0,
+      "over100ms": 0
+    },
+    "framesWithoutDraw": 0,
+    "calls": {
+      "n": 94,
+      "mean": 51.76,
+      "p50": 51,
+      "p95": 54,
+      "p99": 54,
+      "max": 54
+    },
+    "triangles": {
+      "n": 94,
+      "mean": 20752.57,
+      "p50": 20718,
+      "p95": 20840,
+      "p99": 20860,
+      "max": 20860
+    },
+    "instances": {
+      "n": 94,
+      "mean": 11.28,
+      "p50": 11,
+      "p95": 12,
+      "p99": 12,
+      "max": 12
+    },
+    "uploads": 0,
+    "tiles": [
+      "0_4"
+    ],
+    "start": [
+      22,
+      1073,
+      1.38
+    ],
+    "end": [
+      26.653013698969858,
+      1073.8987097959302,
+      1.38
+    ],
+    "metres": 4.74
+  },
+  "industry": {
+    "startMs": 96093.7,
+    "endMs": 98116.4,
+    "durationMs": 2022.7,
+    "firstDrawMs": 27.5,
+    "renderSizes": {
+      "489x296": 74
+    },
+    "rafTimestampMs": {
+      "n": 73,
+      "mean": 27.4,
+      "p50": 33.2,
+      "p95": 50,
+      "p99": 50.1,
+      "max": 50.1,
+      "fps": 36.5,
+      "over50ms": 1,
+      "over100ms": 0
+    },
+    "rafElapsedMs": {
+      "n": 73,
+      "mean": 27.33,
+      "p50": 22.8,
+      "p95": 46.8,
+      "p99": 53.7,
+      "max": 53.7,
+      "fps": 36.58,
+      "over50ms": 2,
+      "over100ms": 0
+    },
+    "drawFrameMs": {
+      "n": 73,
+      "mean": 27.33,
+      "p50": 22.8,
+      "p95": 46.8,
+      "p99": 53.7,
+      "max": 53.7,
+      "fps": 36.58,
+      "over50ms": 2,
+      "over100ms": 0
+    },
+    "framesWithoutDraw": 0,
+    "calls": {
+      "n": 74,
+      "mean": 49.39,
+      "p50": 50,
+      "p95": 50,
+      "p99": 50,
+      "max": 50
+    },
+    "triangles": {
+      "n": 74,
+      "mean": 20760.18,
+      "p50": 20798,
+      "p95": 20825,
+      "p99": 20863,
+      "max": 20863
+    },
+    "instances": {
+      "n": 74,
+      "mean": 4.93,
+      "p50": 5,
+      "p95": 6,
+      "p99": 7,
+      "max": 7
+    },
+    "uploads": 0,
+    "tiles": [
+      "2_-3"
+    ],
+    "start": [
+      562,
+      -798,
+      -1.26
+    ],
+    "end": [
+      557.4880254746962,
+      -796.5507277621372,
+      -1.26
+    ],
+    "metres": 4.74
+  },
+  "wallace": {
+    "startMs": 101460.8,
+    "endMs": 103473.4,
+    "durationMs": 2012.6,
+    "firstDrawMs": 37.7,
+    "renderSizes": {
+      "489x296": 54
+    },
+    "rafTimestampMs": {
+      "n": 53,
+      "mean": 37.11,
+      "p50": 33.4,
+      "p95": 50,
+      "p99": 66.7,
+      "max": 66.7,
+      "fps": 26.95,
+      "over50ms": 2,
+      "over100ms": 0
+    },
+    "rafElapsedMs": {
+      "n": 53,
+      "mean": 37.27,
+      "p50": 33.6,
+      "p95": 56.8,
+      "p99": 62.4,
+      "max": 62.4,
+      "fps": 26.83,
+      "over50ms": 8,
+      "over100ms": 0
+    },
+    "drawFrameMs": {
+      "n": 53,
+      "mean": 37.27,
+      "p50": 33.6,
+      "p95": 56.8,
+      "p99": 62.4,
+      "max": 62.4,
+      "fps": 26.83,
+      "over50ms": 8,
+      "over100ms": 0
+    },
+    "framesWithoutDraw": 0,
+    "calls": {
+      "n": 54,
+      "mean": 46.67,
+      "p50": 47,
+      "p95": 48,
+      "p99": 49,
+      "max": 49
+    },
+    "triangles": {
+      "n": 54,
+      "mean": 19291.76,
+      "p50": 19294,
+      "p95": 19369,
+      "p99": 19391,
+      "max": 19391
+    },
+    "instances": {
+      "n": 54,
+      "mean": 94.69,
+      "p50": 95,
+      "p95": 95,
+      "p99": 95,
+      "max": 95
+    },
+    "uploads": 0,
+    "tiles": [
+      "-4_-1"
+    ],
+    "start": [
+      -949,
+      -345,
+      -2.74
+    ],
+    "end": [
+      -950.8063796374067,
+      -349.2535894781038,
+      -2.74
+    ],
+    "metres": 4.62
+  },
+  "lakeland": {
+    "startMs": 106320.4,
+    "endMs": 108326.9,
+    "durationMs": 2006.5,
+    "firstDrawMs": 26.3,
+    "renderSizes": {
+      "489x296": 117
+    },
+    "rafTimestampMs": {
+      "n": 116,
+      "mean": 17.1,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 33.3,
+      "max": 33.3,
+      "fps": 58.49,
+      "over50ms": 0,
+      "over100ms": 0
+    },
+    "rafElapsedMs": {
+      "n": 116,
+      "mean": 17.1,
+      "p50": 16.6,
+      "p95": 24.6,
+      "p99": 32.3,
+      "max": 43.8,
+      "fps": 58.49,
+      "over50ms": 0,
+      "over100ms": 0
+    },
+    "drawFrameMs": {
+      "n": 116,
+      "mean": 17.1,
+      "p50": 16.6,
+      "p95": 24.6,
+      "p99": 32.3,
+      "max": 43.8,
+      "fps": 58.49,
+      "over50ms": 0,
+      "over100ms": 0
+    },
+    "framesWithoutDraw": 0,
+    "calls": {
+      "n": 117,
+      "mean": 43,
+      "p50": 43,
+      "p95": 43,
+      "p99": 43,
+      "max": 43
+    },
+    "triangles": {
+      "n": 117,
+      "mean": 23118.52,
+      "p50": 23147,
+      "p95": 23147,
+      "p99": 23147,
+      "max": 23147
+    },
+    "instances": {
+      "n": 117,
+      "mean": 0,
+      "p50": 0,
+      "p95": 0,
+      "p99": 0,
+      "max": 0
+    },
+    "uploads": 0,
+    "tiles": [
+      "-6_10"
+    ],
+    "start": [
+      -1497,
+      2312,
+      2.7
+    ],
+    "end": [
+      -1494.9914149971687,
+      2307.751073389469,
+      2.7
+    ],
+    "metres": 4.7
+  },
+  "marina": {
+    "startMs": 110699.1,
+    "endMs": 112726.5,
+    "durationMs": 2027.4,
+    "firstDrawMs": 34.9,
+    "renderSizes": {
+      "489x296": 83
+    },
+    "rafTimestampMs": {
+      "n": 82,
+      "mean": 24.19,
+      "p50": 16.7,
+      "p95": 33.4,
+      "p99": 50.1,
+      "max": 50.1,
+      "fps": 41.35,
+      "over50ms": 2,
+      "over100ms": 0
+    },
+    "rafElapsedMs": {
+      "n": 82,
+      "mean": 24.3,
+      "p50": 21,
+      "p95": 40.4,
+      "p99": 67.9,
+      "max": 67.9,
+      "fps": 41.15,
+      "over50ms": 1,
+      "over100ms": 0
+    },
+    "drawFrameMs": {
+      "n": 82,
+      "mean": 24.3,
+      "p50": 21,
+      "p95": 40.4,
+      "p99": 67.9,
+      "max": 67.9,
+      "fps": 41.15,
+      "over50ms": 1,
+      "over100ms": 0
+    },
+    "framesWithoutDraw": 0,
+    "calls": {
+      "n": 83,
+      "mean": 42.67,
+      "p50": 43,
+      "p95": 45,
+      "p99": 45,
+      "max": 45
+    },
+    "triangles": {
+      "n": 83,
+      "mean": 21143.05,
+      "p50": 21173,
+      "p95": 21250,
+      "p99": 21250,
+      "max": 21250
+    },
+    "instances": {
+      "n": 83,
+      "mean": 17.7,
+      "p50": 18,
+      "p95": 19,
+      "p99": 19,
+      "max": 19
+    },
+    "uploads": 0,
+    "tiles": [
+      "19_5"
+    ],
+    "start": [
+      4566.8,
+      1247.4,
+      -2.99
+    ],
+    "end": [
+      4566.090274344432,
+      1242.754123604271,
+      -2.99
+    ],
+    "metres": 4.7
+  },
+  "drive": {
+    "startMs": 117891,
+    "endMs": 122411.9,
+    "durationMs": 4520.9,
+    "firstDrawMs": 32.4,
+    "renderSizes": {
+      "489x296": 236
+    },
+    "rafTimestampMs": {
+      "n": 235,
+      "mean": 19.15,
+      "p50": 16.7,
+      "p95": 33.4,
+      "p99": 50,
+      "max": 83.3,
+      "fps": 52.22,
+      "over50ms": 2,
+      "over100ms": 0
+    },
+    "rafElapsedMs": {
+      "n": 235,
+      "mean": 19.1,
+      "p50": 16.8,
+      "p95": 31.4,
+      "p99": 48.1,
+      "max": 88.2,
+      "fps": 52.35,
+      "over50ms": 1,
+      "over100ms": 0
+    },
+    "drawFrameMs": {
+      "n": 235,
+      "mean": 19.1,
+      "p50": 16.8,
+      "p95": 31.4,
+      "p99": 48.1,
+      "max": 88.2,
+      "fps": 52.35,
+      "over50ms": 1,
+      "over100ms": 0
+    },
+    "framesWithoutDraw": 0,
+    "calls": {
+      "n": 236,
+      "mean": 67.57,
+      "p50": 68,
+      "p95": 74,
+      "p99": 74,
+      "max": 74
+    },
+    "triangles": {
+      "n": 236,
+      "mean": 28219.82,
+      "p50": 27972,
+      "p95": 30228,
+      "p99": 30650,
+      "max": 30695
+    },
+    "instances": {
+      "n": 236,
+      "mean": 1.64,
+      "p50": 1,
+      "p95": 4,
+      "p99": 4,
+      "max": 4
+    },
+    "uploads": 837888,
+    "tiles": [
+      "0_0",
+      "0_1"
+    ],
+    "start": [
+      -23.262252450567328,
+      115.00706282291543,
+      0.026924881305460203
+    ],
+    "end": [
+      -19.617240615191818,
+      250.35142832937223,
+      0.026924881305460203
+    ],
+    "metres": 135.39
+  },
+  "requests": 77,
+  "firstFullDraw": {
+    "t": 1982.0999999999767,
+    "stamp": 1950.2,
+    "draws": 285,
+    "triangles": 111599,
+    "instances": 0,
+    "buffers": 24,
+    "bytes": 3472752,
+    "width": 1653,
+    "height": 1000,
+    "mode": "full",
+    "state": "ready",
+    "tile": "0_0"
+  },
+  "errors": []
+}

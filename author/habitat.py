@@ -1,5 +1,5 @@
 """Original fictional envelope. Structural layers follow the habitat section."""
-from kit import Mesh
+from kit import Mesh, Vector
 from math import sin,cos,tau,pi
 import json
 from pathlib import Path
@@ -9,14 +9,31 @@ def build():
     h=data['hull']
     u,_,v=h['center'];R=h['radius']
     ribs=Mesh('Shell • structural glass ribs')
+    # Kilometre-scale spars subtend a pixel at eye level. A two-sided
+    # strip along the spherical tangent reads as a continuous beam without
+    # the occluded caps and side walls of thousands of individual tubes.
+    def spar(a,b,r,c,*_):
+        p,q=Vector(a),Vector(b)
+        normal=(p+q)*.5-Vector((u,v,0))
+        t=(q-p).cross(normal).normalized()*(r*1.24)
+        ribs.face([tuple(p+t),tuple(q+t),tuple(q-t),tuple(p-t)],c)
     def pt(i,j):
         q=i*tau/36;a=j*pi/36
         return (u+R*cos(a)*cos(q),v+R*cos(a)*sin(q),R*sin(a))
     for i in range(36):
         for j in range(-17,18):
             a,b=pt(i,j),pt(i,j+1)
-            ribs.beam(a,b,5.6 if i%6==0 else 2.7,'metal:#adcbd2',4)
-            if j%3==0:ribs.beam(a,pt(i+1,j),2.3,'metal:#b5d5df',4)
+            spar(a,b,5.6 if i%6==0 else 2.7,'metal:#adcbd2',4)
+            if j%3==0:spar(a,pt(i+1,j),2.3,'metal:#b5d5df',4)
+    # Six double trusses and suspended amber inspection beacons. Use
+    # the existing envelope and keep its transparent deck behind the town.
+    for i in range(0,36,6):
+        for j in range(1,17):
+            for s in (-1,1):
+                spar(pt(i+.061*s,j),pt(i+.061*s,j+1),3.2,'metal:6f8592',4)
+            spar(pt(i+.061*(-1)**j,j),pt(i-.061*(-1)**j,j+1),1.35,'metal:8099a7',4)
+            if j%3==0:
+                spar(pt(i-.062,j),pt(i+.062,j),4.8,'light:ffca83',5)
     ribs.finish()
     panels=Mesh('Shell • laminated panes')
     for i in range(36):

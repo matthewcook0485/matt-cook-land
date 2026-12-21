@@ -1,0 +1,42 @@
+{
+  "total": 7915,
+  "layers": {
+    "additions": 6,
+    "buildings": 7795,
+    "dedicated district designs": 13,
+    "frontages": 88,
+    "landmarks": 1,
+    "redcrest": 1,
+    "school": 1,
+    "square": 10
+  },
+  "designUses": {
+    "canopy": 18,
+    "civic": 23,
+    "historic house": 1,
+    "industrial": 216,
+    "lake": 272,
+    "residential": 6444,
+    "retained frontage": 38,
+    "service workshop": 2,
+    "shed": 726,
+    "shop": 175
+  },
+  "decisions": {
+    "adapt": 50,
+    "detail": 7808,
+    "retain": 57
+  },
+  "trianglesIncludingTrade": 2511325,
+  "tradeCompanions": 392,
+  "adjustedDistrictEaves": 1128,
+  "stoopOutlines": 6383,
+  "stoopObstacles": 11348,
+  "openStructures": [
+    29,
+    791,
+    3782,
+    4616
+  ],
+  "exceptions": []
+}

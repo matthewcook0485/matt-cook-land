@@ -15,7 +15,7 @@ for obj in objects:
     if 'prototype' in obj:
         assert obj.modifiers.get('Show placements') and obj.modifiers['Show placements'].node_group
         placements[obj['prototype'].split()[0]] += len(obj.data.vertices)
-assert placements == {'Tree':132341,'Parked':246}, placements
+assert placements == {'Tree':132341,'Parked':249}, placements
 assert any(i.packed_file and i.filepath.startswith('//') for i in bpy.data.images)
 assert not bpy.data.libraries[:]
 assert sum('station_m' in o for o in objects) == 1

@@ -1,4 +1,4 @@
-# Pools and front gardens
+# Yards, approaches and gardens
 
 The yard layer is an interpretation of visible ground features. Its outline IDs identify game geometry. They carry no ownership or household information.
 
@@ -6,10 +6,31 @@ The yard layer is an interpretation of visible ground features. Its outline IDs 
 | --- | ---: | --- |
 | Yard basins | 88 round, 16 oval, 14 rectangular | 2025 USDA NAIP detections, checked against obstacles and terrain |
 | Picket fences | 13 stretches at 8 outlines | Exterior notes describe yard fencing. Offset, spans, gaps and picket profiles are estimated. |
-| Hedge, evergreen and flower planting | 766 clusters at 87 outlines | The exterior studies report garden features. Individual plants, colors and locations are modeled. |
+| Hedge, evergreen and flower planting | 664 clusters at 82 outlines | The exterior studies report garden features. Individual plants, colors and locations are modeled. |
 | Lawn detail | 3,284 patches | Green samples on 2025 aerial imagery support low planting. Grass, shrub and clump shapes are illustrative. |
 
-The 4,050 plant clusters occupy 1,609 distinct frontages. Several frontages have both aerial samples and garden observations. The plant layers are visual scenery. The pools and fences add 131 persistent navigation obstacles.
+The 3,948 plant clusters occupy 1,604 distinct frontages. The current clearance pass omits 102 clusters near revised porch geometry. Several frontages have both aerial samples and garden observations. The plant layers are visual scenery. The pools and fences add 131 persistent navigation obstacles.
+
+## Art-directed grounds
+
+The separate [streetscape pass](../../author/streetscape.py) works from the game outlines, front edges, modeled entrances, porch obstacles and street sections. It uses a seed per outline. The colors, arrangements and uses are invented for the game. They imply no actual lot lines, businesses, household details or points of access. This pass uses no parcel files.
+
+The `streetscape.outlines` array in [yards.json](yards.json) stores one row per outline, with the game ID, design family and list of treatments. Repeated tags count separate pieces. Among 7,915 outlines, 7,713 receive geometry from this pass. Of these, 22 also carry the `dedicated` tag. The other 202 retain their underlying surfaces. Those comprise 81 with dedicated art, 18 canopies and 103 constrained sites. The constraints include existing paving, adjacent structures, paths, water and reserved areas. A constrained site retains its exterior model. The supplementary yard generator leaves the ground alone where even a narrow border would collide.
+
+| Tags | Pieces | Decision |
+| --- | ---: | --- |
+| `walk` | 4,612 | Link a door or outer step to a facing sidewalk or road edge. |
+| `drive`, `side` | 793 and 1,634 | Use the garage axis or a clear strip beside the house. |
+| `cut` | 130 | Add a flared apron through a grass verge between a detached walk and roadway. |
+| `landing`, `pad` | 1,902 and 951 | Provide a shorter stoop landing or vehicle pad where a continuous link would conflict. |
+| `court`, `dock`, `dispatch` | 86, 128 and 1 | Add broader shop or civic courts, industrial aprons and one fitted machine-shop loading strip. |
+| `stalls`, `caution` | 35 and 56 | Paint the larger courts and loading aprons on the same grade as their paving. |
+| `lawn`, `bed`, `sideBed`, `dripline` | 5,630, 6,221, 1,306 and 171 | Vary turf, flowering borders, low side planting at loading bays and narrow wall margins. |
+| `screen` | 674 | Build short picket or open rail fences with independent navigation obstacles. |
+
+The generator places hard surfaces first and reserves existing access, the square, landmark grounds, tree stems, frontage studies, roads and spawning points. Existing 3D porch solids set the starting edge of a new approach. Graded walks meet the sidewalk at its rendered height, with vertical sides split at the same terrain boundaries. The 50 later frontage studies have a separate [ground recipe](frontage-ground.json). Their walks and drives are excluded from this table.
+
+The supplementary layers occupy 529 tiles, with 144,129 approach triangles, 171,177 planting triangles and 120,597 screen triangles. This is citywide geometry streamed in sections. A camera sees only a subset.
 
 ## Evidence
 
@@ -21,14 +42,17 @@ The aerial sampling pass reads [the 2025 NAIP mosaic](https://github.com/matthew
 
 ## Rebuilding and editing
 
-The standard browser export reads `scenes/yards.blend`. Opening the file in Blender exposes separate pools, fencing and greenery meshes by 240 m tile. Browser foliage uses the shared [nursery cutout](life.md). If an edit moves a fence or pool, update its corresponding polygon in `yards.json` as well. The obstacle order follows the pool records followed by the fence runs. Keep the same origin, orientation and metre scale.
+The standard browser export reads `scenes/yards.blend`. Opening the file in Blender exposes separate pools, fencing, greenery, approach, planting and screen meshes by 240 m tile. Browser foliage uses the shared [nursery cutout](life.md). If an edit moves a fence or pool, update its corresponding polygon in `yards.json` as well. The obstacles follow pool records, picket runs and then the new screens in outline processing order. Keep the same origin, orientation and metre scale.
 
-The committed `yards-input.json` is sufficient for reauthoring with Blender 4.3.2. The clearance pass reads completed terrain, building, canopy, landmark, entrance, square, parked vehicle and [access](access.md) records. Rebuild the access layer before yards if those measurements change. Reauthoring replaces the saved yard scene and its collision and coverage records. Preserve hand edits first.
+The committed `yards-input.json` is sufficient for reauthoring with Blender 4.3.2. The clearance pass reads completed terrain, building, canopy, landmark, entrance, square, parked vehicle and [access](access.md) records. Regenerate changed access, building, life and frontage layers before yards. Reauthoring replaces the saved yard scene and its collision and coverage records. Preserve hand edits first.
 
 ```sh
-blender -b -t 2 --factory-startup --python-exit-code 1 -P author/main.py -- author cities/canton yards
+blender -b -Y -t 2 --factory-startup --python-exit-code 1 -P author/main.py -- author cities/canton yards
 node --test tests/yards.test.js
+blender -b -Y -t 2 --factory-startup --python-exit-code 1 -P tests/yards_scene.py
 ```
+
+After a full browser export, append `-- --chunks` to the scene check to verify each supplementary mesh occurs exactly once in its expected packet. The scene check also samples grade at every approach triangle centroid. To confirm deterministic reauthoring from the current inputs, use `-- --regenerate` to recreate the plant records, obstacle polygons and ground decisions in memory.
 
 For an independent resample, run `python author/yards_import.py /path/to/v16 /tmp/yards-input.json` with Python 3.12, Pillow 13.0.0 and a trusted checkout of [the baseline commit](https://github.com/matthewcook0485/matt-cook-land/tree/d2145707429c3a996506f121613af8501ac2f875). This samples the original USDA tiles and reads the review decisions as data. Review differences before replacing the committed inputs.
 

@@ -87,3 +87,19 @@ test('water, rail and pavement evidence are available without loading a mesh',()
   assert.equal(land.lots.length,43)
   for (const {index} of land.lots) assert.equal(land.covers[index][0],'parking')
 })
+
+test('the machine shop keeps its loading strip clear of the adjusted service lane',()=>{
+  const road=roads.find(e=>e.id==='15574435-0-0')
+  const shop=JSON.parse(source('buildings.json')).find(b=>b.id===1868)
+  const {alleyHalfWidth}=JSON.parse(source('frontage-ground.json'))
+  const w=alleyHalfWidth[road.id]
+  assert.ok(!road.fitted && w>2.4 && w<road.w)
+  const lane=new World({roads:[{...road,w}],buildings:[],obstacles:[],water:[],hull})
+  const a=shop.p[shop.front],b=shop.p[(shop.front+1)%shop.p.length]
+  for(let i=0;i<=100;i++){
+    const [x,y]=a.map((v,j)=>v+(b[j]-v)*i/100)
+    const hit=lane.road(x,y)
+    assert.ok(hit.d>hit.road.w+1.05)
+    assert.ok(hit.d<road.w)
+  }
+})

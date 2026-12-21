@@ -70,7 +70,33 @@ def roof(item):
                 g.box(u, -d/2-.112, 1.501, 1.204, .04, 1.141, 'glass:405467')
                 g.box(u, -d/2-.15, 1.501, .043, .04, 1.148, trim)
                 g.box(u, -d/2-.15, 1.501, 1.213, .04, .044, trim)
+    # Glazed ribbons face the gables, with a weather hood over the service door.
+    for turn in (-pi/2, pi/2):
+        g = f.local(0, 0, turn, f.datum)
+        count=max(1,int(d/3.2))
+        for j in range(count):
+            u=((j+.5)/count-.5)*d
+            g.box(u,-w/2,1.56,1.51,.15,1.31,trim)
+            g.box(u,-w/2-.078,1.57,1.34,.034,1.12,'glass:354758')
+            g.box(u,-w/2-.11,1.62,1.37,.056,.067,dark)
+            g.box(u,-w/2-.11,.93,1.57,.185,.09,dark)
+        g.box(0,-w/2-.034,eave+.13,.61,.092,.2,dark)
+    g=f.local(0,0,pi if wide else 0,f.datum)
+    u=-w*.285
+    if wide:
+        g.box(u,-d/2-.02,1.1,1.17,.165,2.25,trim)
+        g.box(u,-d/2-.122,1.09,.98,.074,2.18,dark)
+        g.box(u,-d/2-.164,1.58,.69,.04,.65,'glass:526677')
+    g.box(u+.36,-d/2-.216,1,.075,.12,.18,'metal:b9925c')
+    g.box(u+.84,-d/2-.08,1.86,.17,.16,.32,dark)
+    g.box(u+.84,-d/2-.165,1.86,.12,.07,.22,'light:ffd198')
+    g.box(u,-d/2-.44,2.38,2.31,.92,.14,dark)
+    g.box(u,-d/2-.48,2.46,2.36,1.05,.045,trim)
+    g.box(u,-d/2-.54,-.28,1.68,1.14,.73,'concrete:aaa196')
+    g.strip(u,-d/2-2.41,1.45,3,.046,'concrete:c6bba8')
     obj = m.finish()
+    obj['art_use']='industrial' if wide else 'lake' if x>3500 else 'residential'
+    obj['exterior_only']=True
     obj['external_id'] = key
     obj['survey_support'] = support
     return dict(id=key, p=outline, h=h, front=0, status='inferred',

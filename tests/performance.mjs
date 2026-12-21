@@ -1,4 +1,4 @@
-// Usage: MCL_DIST=dist MCL_PERF_OUT=/tmp/canton-perf node tests/performance.mjs [--mobile]
+// Usage: MCL_DIST=dist MCL_PERF_OUT=/tmp/canton-perf node tests/performance.mjs [--mobile] [--districts]
 // Use separate sequential processes per profile and revision. Each run creates
 // a new Chromium process and context. No changes to the application's clock,
 // renderer selection, camera transforms, simulation steps, or shipped files.
@@ -14,9 +14,12 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { extname, resolve, sep } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { chromium } from 'playwright-core'
+import { districts } from './districts.mjs'
+import { World } from '../src/world.js'
 
 const dir = resolve(process.env.MCL_DIST || 'dist')
 const mobile = process.argv.includes('--mobile')
+const citywide = process.argv.includes('--districts')
 const profile = mobile ? 'phone' : 'desktop'
 const out = resolve(process.env.MCL_PERF_OUT || '.cache/performance', profile)
 const viewport = mobile ? { width: 390, height: 844 } : { width: 1140, height: 690 }
@@ -217,7 +220,7 @@ try {
   const screenshot = (name) => page.screenshot({ path: resolve(out, name + '.png'), scale: 'css' })
   const write = () =>
     writeFileSync(resolve(out, 'report.json'), JSON.stringify({ ...report, errors }, null, 2) + '\n')
-  async function walk(label, duration, start) {
+  async function advance(label, duration, start, driving = false) {
     const range = await page.evaluate(() => window.perfLog.inputs.length)
     if (mobile) {
       const r = await page.locator('#stick').boundingBox()
@@ -226,10 +229,20 @@ try {
         touchPoints: [{ x: r.x + r.width / 2, y: r.y + r.height / 2 - 39 }],
       })
     } else await page.keyboard.down('w')
-    await page.waitForTimeout(duration)
+    await Promise.all([
+      page.waitForTimeout(duration),
+      page.evaluate(async () => {
+        // Slow virtual GPUs can spend an entire short input on shader compilation.
+        for (let i = 0; i < 8; i++) await new Promise((next) => requestAnimationFrame(next))
+      }),
+    ])
     if (mobile) await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
     else await page.keyboard.up('w')
     await full()
+    await page.evaluate(async () => {
+      // The sampler sees work from the previous animation callback.
+      await new Promise((next) => requestAnimationFrame(next))
+    })
     const log = await page.evaluate(() => window.perfLog)
     const stats = segment(log, range)
     await activate(page.locator('#help'))
@@ -240,8 +253,10 @@ try {
     console.log(label, JSON.stringify(report[label]))
     write()
     assert.ok(metres > 0.05, 'No movement detected')
-    assert.equal(start[2], end[2], 'Player heading changed')
-    assert.ok(end[1] > start[1], 'Player did not walk north')
+    assert.ok(Math.abs(start[2] - end[2]) < 1e-8, 'Player heading changed')
+    const forward = (end[0] - start[0]) * Math.sin(start[2]) + (end[1] - start[1]) * Math.cos(start[2])
+    assert.ok(forward > 0, 'Player did not move forward')
+    if (driving) assert.deepEqual(stats.tiles, ['0_0', '0_1'], 'Missed the northbound tile crossing')
     assert.ok(stats.drawFrameMs, 'Fewer than two WebGL submission frames')
   }
   await page.goto(origin)
@@ -274,7 +289,7 @@ try {
   await page.waitForTimeout(1800)
   await full()
   await screenshot('jones')
-  await walk('firstWalk', 3500, pkg.start)
+  await advance('firstWalk', 3500, pkg.start)
   async function visit(name) {
     await activate(page.locator('#open'))
     await activate(page.getByRole('button', { name, exact: true }))
@@ -283,9 +298,47 @@ try {
   }
   await visit('North Main Street')
   await screenshot('north-main')
-  await walk('warmWalk', 6500, main)
+  await advance('warmWalk', 6500, main)
   await visit('East Side Square')
   await screenshot('square')
+  if (citywide) {
+    // These matched starts are saved-view restores through the controls dialog.
+    // No in-page game state, delta times, camera parameters or cache flags are changed.
+    const world = new World(pkg, new Int16Array(readFileSync(resolve(dir, 'land.bin')).buffer))
+    const restore = async (pose) => {
+      assert.ok(world.clear(...pose.slice(0, 2)))
+      await page.evaluate(([k, p]) => localStorage.setItem(k, JSON.stringify(p)), ['mcl:' + pkg.id, pose])
+      await activate(page.locator('#help'))
+      await activate(page.locator('#restore'))
+      const tile = pose.slice(0, 2).map((v) => Math.floor(v / pkg.tile + 0.5)).join('_')
+      await page.locator('#scene[data-tile="' + tile + '"][data-state="ready"]').waitFor()
+      await page.waitForTimeout(650)
+      await full()
+      await page.waitForLoadState('networkidle')
+    }
+    // First repeat the original Jones Park approach using resident assets.
+    await restore(pkg.start)
+    await advance('repeatJones', 3500, pkg.start)
+    for (const name of ['chestnut', '06-pine', '07-first', '08-elm', '09-third', '10-spruce',
+      'retail', 'industry', 'wallace', 'lakeland', 'marina']) {
+      const [, pose] = districts.find(([key]) => name === key)
+      await restore(pose)
+      await advance(name, name === 'chestnut' ? 3500 : 2000, pose)
+      assert.ok(world.clear(...report[name].end.slice(0, 2)), 'Obstruction at ' + name)
+    }
+    // Real input across a 240 m tile boundary in the exterior chase camera.
+    // The car snaps to the nearest road, so save the actual start first.
+    await restore([-23, 115, 0])
+    await activate(page.locator('#drive'))
+    await page.locator('#scene[data-state="ready"][data-camera="car"]').waitFor()
+    await full()
+    await activate(page.locator('#help'))
+    await activate(page.locator('#save'))
+    const start = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), 'mcl:' + pkg.id)
+    await advance('drive', 4500, start, true)
+    assert.ok(world.driveClear(...report.drive.end))
+    await screenshot('crossing')
+  }
   const log = await page.evaluate(() => window.perfLog)
   writeFileSync(resolve(out, 'frames.json'), JSON.stringify(log))
   report.requests = served.size

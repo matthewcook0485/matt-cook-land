@@ -1,0 +1,25 @@
+{
+  "contract": "atlas.static/1",
+  "asset_id": "canton:prop:jones-finial",
+  "revision": 1,
+  "anchor": [
+    1.7,
+    4.2,
+    9.5322
+  ],
+  "anchor_note": "Center of the tip of the gazebo pin",
+  "front": [
+    0,
+    -1
+  ],
+  "collision": [],
+  "lod": "derived",
+  "tier": "fictional",
+  "evidence": [
+    {
+      "source": "https://github.com/matthewcook0485/matt-cook-land/blob/45363540f25ca6e1d8ea65db3f2b2f4953e9b3d4/author/square.py#L592",
+      "date": "2026-12-21",
+      "rights": "Project art. Pin position from gazebo() only. Weathervane designed here."
+    }
+  ]
+}

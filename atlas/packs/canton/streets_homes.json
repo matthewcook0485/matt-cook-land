@@ -1,51 +1,40 @@
 {
   "design": {
-    "Basket 0": 251,
-    "Basket 1": 250,
-    "Basket 2": 258,
-    "Box 0": 675,
-    "Box 1": 657,
-    "Box 2": 695,
-    "Enamel chair": 247,
+    "Basket 0": 247,
+    "Basket 1": 247,
+    "Basket 2": 254,
+    "Box 0": 663,
+    "Box 1": 649,
+    "Box 2": 690,
+    "Enamel chair": 245,
     "Hood 0": 197,
     "Hood 1": 213,
     "Hood 2": 191,
     "Meter": 3416,
-    "Pendant": 2657,
+    "Pendant": 2619,
     "downspouts": 7307,
-    "returnBlinds": 8477,
-    "returnCaps": 10110,
-    "sash cafe": 3073,
-    "sash lace": 2969,
-    "sash prairie": 1974,
-    "sash shade": 2985
+    "returnBlinds": 8359,
+    "returnCaps": 9912,
+    "sash cafe": 3028,
+    "sash lace": 2906,
+    "sash prairie": 1960,
+    "sash shade": 2928
   },
   "evidence": "Scenic exterior fittings",
-  "frontageParents": 78,
+  "frontageParents": 4,
   "geometry": {
-    "fullInstanceTriangles": 1242849,
-    "instances": 9707,
+    "fullInstanceTriangles": 1229337,
+    "instances": 9631,
     "meshObjects": 524,
     "prototypeTriangles": 2129,
     "prototypes": 12,
-    "staticTriangles": 573890
+    "staticTriangles": 571152
   },
-  "measured": 7469,
+  "measured": 7394,
   "overrides": [
-    23,
-    26,
     901,
-    1573,
-    1814,
-    2010,
-    2160,
-    2869,
-    3308,
-    4115,
-    5007,
-    5088,
-    6703
+    5007
   ],
   "recipeCombinations": 636,
-  "treated": 7419
+  "treated": 7345
 }

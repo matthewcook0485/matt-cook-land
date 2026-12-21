@@ -278,3 +278,4 @@ main p { color: #204241; }
 @media (min-width: 816px) {
   #hud #hint { left: calc(var(--dial) + 16px); transform: none; }
 }
+#distance { width: 100%; min-width: 0; accent-color: var(--honey); } .pins label { min-width: 0; }

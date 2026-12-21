@@ -100,12 +100,33 @@ export function createGame({ cities, switchCity, graphics, time, bubble }) {
       notice('Choose a spot on dry land inside the level.')
     } else if (stop.description) notice(stop.description, 5400)
   }
+  function center() {
+    player.look = 0
+    player.pitch = player.driving ? 0 : .075
+    player.zoom = 1
+  }
+  function zoom(factor) {
+    if (lock || !(player.driving ? !player.cockpit : player.follow)) return
+    player.zoom = clamp((player.zoom ?? 1) * factor, .8, 1.42)
+  }
   function drive() {
+    const heading = player.yaw + player.look
+    if (!player.driving) align()
     if (!player.drive()) return notice('No clear road nearby.')
+    if (player.driving && !player.cockpit)
+      player.look = Math.atan2(Math.sin(heading - player.yaw), Math.cos(heading - player.yaw))
+    if (!player.driving) player.yaw = heading
     mix.cue('gear')
     updateMode()
   }
+  function align() {
+    player.yaw += player.look
+    player.look = 0
+  }
   function camera() {
+    if (!player.driving) align()
+    player.pitch = player.driving ? 0 : .075
+    player.look = 0
     if (player.driving) {
       player.cockpit = !player.cockpit
       notice(player.cockpit ? 'Driver view' : 'Chase view', 1200)
@@ -127,6 +148,7 @@ export function createGame({ cities, switchCity, graphics, time, bubble }) {
   }
   function guide() {
     reset()
+    $('distance').value = player.zoom ?? 1
     $('controls').showModal()
   }
   function audioIcon() {
@@ -174,8 +196,15 @@ export function createGame({ cities, switchCity, graphics, time, bubble }) {
   function tick(dt, canMove = true) {
     if (!player || lock || modal() || document.hidden) return player
     const key = (...names) => Number(names.some(name => keys.has(name)))
-    if (!drag && player.driving) player.look *= Math.exp(-4 * dt)
+    if (!drag && player.driving && player.look) {
+      player.look *= Math.exp(-4.8 * Math.min(dt, .1))
+      if (Math.abs(player.look) < .001) player.look = 0
+    }
     if (canMove) {
+      // Orbit a stationary walker freely. On departure, move along the
+      // current view without rotating the camera a second time.
+      if (!player.driving && player.look && (side || move || key('KeyW', 'KeyS', 'KeyA', 'KeyD',
+        'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'))) align()
       player.step(dt, {
         move: clamp(move + key('KeyW', 'ArrowUp') - key('KeyS', 'ArrowDown'), -1, 1),
         side: clamp(side + key('KeyD') - key('KeyA'), -1, 1),
@@ -201,7 +230,7 @@ export function createGame({ cities, switchCity, graphics, time, bubble }) {
     if (e.repeat) return
     keys.add(e.code)
     const actions = {
-      KeyF: drive, KeyM: map, KeyB: () => { if (player.driving) mix.cue('horn') },
+      KeyR: center, KeyF: drive, KeyM: map, KeyB: () => { if (player.driving) mix.cue('horn') },
       KeyE: read, KeyV: audio, KeyC: camera, Slash: guide, KeyH: () => { $('hud').hidden = !$('hud').hidden },
     }
     if (actions[e.code]) {
@@ -210,6 +239,13 @@ export function createGame({ cities, switchCity, graphics, time, bubble }) {
     }
   })
   on(window, 'keyup', e => keys.delete(e.code))
+  on(scene, 'wheel', e => {
+    e.preventDefault()
+    zoom(Math.exp(clamp(e.deltaY * .001, -.2, .2)))
+  })
+  on(scene, 'dblclick', () => { if (!lock) center() })
+  click('centerView', () => { center(); close() })
+  on($('distance'), 'input', e => { player.zoom = Number(e.target.value) })
   on(scene, 'pointerdown', e => {
     if (lock || drag) return
     scene.setPointerCapture(e.pointerId)
@@ -218,9 +254,12 @@ export function createGame({ cities, switchCity, graphics, time, bubble }) {
   on(scene, 'pointermove', e => {
     if (drag?.pointerId !== e.pointerId) return
     const delta = .005 * (e.clientX - drag.clientX)
-    if (player.driving) player.look -= delta
+    if (player.driving) player.look = clamp(player.look - delta, -Math.PI, Math.PI)
+    else if (player.follow) player.look -= delta
     else player.yaw -= delta
-    player.pitch = clamp(player.pitch + .0035 * (e.clientY - drag.clientY), -1.15, 1.28)
+    const chase = player.driving ? !player.cockpit : player.follow
+    player.pitch = clamp(player.pitch + .0035 * (e.clientY - drag.clientY),
+      chase ? -.52 : -1.15, chase ? .32 : 1.28)
     drag = e
   })
   function hold(button, down, motion, release) {
@@ -277,7 +316,7 @@ export function createGame({ cities, switchCity, graphics, time, bubble }) {
   click('save', () => {
     close()
     try {
-      localStorage.setItem(storage('pin'), JSON.stringify([player.x, player.y, player.yaw]))
+      localStorage.setItem(storage('pin'), JSON.stringify([player.x, player.y, player.yaw + player.look]))
       notice('Saved this view on your device')
     } catch { notice('Local storage is unavailable.') }
   })

@@ -55,6 +55,7 @@ def scan(read):
             if not o.name.startswith("Outline ") or o.type!="MESH" or o.hide_render:
                 continue
             i=o.get("outline")
+            if o.get("art_use")=="integrated": continue
             b=ledger.get(i)
             if not b or "clearance" in b:
                 continue

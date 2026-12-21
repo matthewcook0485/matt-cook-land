@@ -1,3 +1,4 @@
+import { followCamera } from './camera.js'
 import { Scene } from '@babylonjs/core/scene.js'
 import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera.js'
 import { Mesh } from '@babylonjs/core/Meshes/mesh.js'
@@ -299,27 +300,19 @@ export class View {
       si = Math.sin(a),
       co = Math.cos(a)
     const chase = driving ? !cockpit : p.follow
-    let back = chase ? (driving ? 7.46 : 3.55) : 0
-    for (let r = 0.45; r < back; r += 0.36)
-      if (!world.clear(x - r * si, y - r * co, 0.14)) {
-        back = r - 0.4
-        break
-      }
+    const { back, height, tilt } = followCamera(this.boom ??= {}, p, world, h, dt)
     const cam = this.cam
-    cam.position.set(
-      x - si * back,
-      h + (driving ? 1.37 : 1.64) + back * (driving ? 0.194 : 0.128),
-      -y + co * back,
-    )
+    cam.position.set(x - si * back, height, -y + co * back)
+    this.hideCar = driving && chase && back < 2.65
     if (driving && cockpit)
       cam.position.set(
         x - 0.35 * Math.cos(yaw) - 0.23 * Math.sin(yaw),
         h + 1.175,
         -y - 0.35 * Math.sin(yaw) + 0.23 * Math.cos(yaw),
       )
-    cam.rotation.set(pitch - (chase ? (driving ? 0.132 : 0.284) : driving ? 0.07 : 0), -a, 0)
-    this.cast.update(p, h, !driving && back > 0.7)
-    const pose = [x, y, pitch, yaw, look, chase, driving, profile, dusk, shell, innerWidth, innerHeight].join(
+    cam.rotation.set(tilt, -a, 0)
+    this.cast.update(p, h, !driving && back > 1.45)
+    const pose = [x, y, back, height, pitch, yaw, look, chase, driving, profile, dusk, shell, innerWidth, innerHeight].join(
       ',',
     )
     if (this.pose !== pose) {
@@ -383,7 +376,7 @@ export class View {
     if (
       !this.warming &&
       this.scene.getActiveIndices() &&
-      (!chase || driving || back <= 0.7 || this.cast.available())
+      (!chase || driving || back <= 1.45 || this.cast.available())
     )
       this.opened = true
     if (!this.opened) this.dirty = true
@@ -400,7 +393,7 @@ export class View {
     const material = lite ? this.quick : this.full
     if (tile === 'base') {
       for (const { mesh: m } of groups) {
-        const visible = part === 'shell' || (driving && (part === 'cockpit') === cockpit)
+        const visible = part === 'shell' || (driving && !this.hideCar && (part === 'cockpit') === cockpit)
         m.isVisible = visible
         if (part === 'shell') m.material = this.habitat
         if (visible && part !== 'shell') {

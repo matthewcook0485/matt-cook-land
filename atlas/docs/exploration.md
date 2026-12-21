@@ -37,3 +37,10 @@ node --test tests/navigation.test.js tests/parks.test.js tests/instruments.test.
 ```
 
 The checks include matched tree markers and obstacles, the central square, West Chestnut drive, library approach, park paths, downtown-to-neighborhood trip, a thin collision barrier at speed, rejected malformed levels and heading-relative audio. [Browser checks](../tests/smoke.mjs) exercise the application separately.
+
+### Camera controls
+Drag to orbit a stationary walker. Start moving to face the view. In the car,
+release the drag to ease back behind the vehicle. Scroll to change follow
+distance or use the slider in the field guide. Press R, double-click the
+scene or choose Reset camera in the guide to restore framing. The camera
+pulls forward near walls and eases back when the view clears.

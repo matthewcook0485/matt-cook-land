@@ -1,13 +1,13 @@
 # Canton reconstruction audit
 
-**66.8 / 100** on the [declared evidence rubric](fidelity.md). The approximate sampling interval is 64.3–69.2 points. Weighting each of the 14 areas equally instead gives 63.6. The target of 75 remains unproven. This estimate measures agreement with available sources. It excludes uncertainty about source accuracy and age, artistry and recognition by local residents.
+**66.4 / 100** on the [declared evidence rubric](fidelity.md). The approximate sampling interval is 64.1–68.8 points. Weighting each of the 14 areas equally instead gives 63.5. The target of 75 remains unproven. This estimate measures agreement with available sources. It excludes uncertainty about source accuracy and age, artistry and recognition by local residents.
 
 | Measure | Observed checks | Weighted points out of 100 |
 |---|---|---:|
 | Scene coverage | 6801/6801 ID references, 1365/1365 road matches, 14470/14470 ground probes | 100.0 |
 | Placement | 233/285 outlines sampled | 82.4 ± 5.7 |
-| Massing | 203/285 outlines sampled | 72.0 ± 6.5 |
-| Coded front openings | 46/285 outlines sampled | 21.2 ± 5.7 |
+| Massing | 204/285 outlines sampled | 72.9 ± 6.5 |
+| Coded front openings | 43/285 outlines sampled | 18.5 ± 5.3 |
 | Environment | 795/1365 links with supporting aerial width and paving across section | 58.2 |
 
 Sample fractions above are unweighted. The last column corrects for different sampling rates. Each row contributes one fifth of the score. A single number cannot resolve the missing evidence.
@@ -23,7 +23,7 @@ The buffer has 1114/1114 outline references. Across both areas, 1598/1598 link I
 | Region | Outlines | Sampled | Placement | Massing | Coded front openings |
 |---|---:|---:|---:|---:|---:|
 | Downtown | 52 | 24 | 22 | 12 | 1 |
-| Square & Depot (outer) | 1465 | 24 | 18 | 13 | 8 |
+| Square & Depot (outer) | 1465 | 24 | 18 | 14 | 5 |
 | Wallace & west grid | 640 | 24 | 22 | 19 | 7 |
 | Locust works | 119 | 24 | 19 | 17 | 0 |
 | Ingersoll field | 3 | 3 | 0 | 0 | 0 |
@@ -39,7 +39,7 @@ The buffer has 1114/1114 outline references. Across both areas, 1598/1598 link I
 
 [Individual checks](fidelity-checks.csv) use 10,494 lattice positions, including 7,371 positive building returns. 52 sampled rings lack the minimum laser support for placement. A later roof or data gap can produce the same outcome as a misplaced model.
 
-173/173 coded openings in the sample align with a glass panel. The test cannot certify the identity or use of a door, its trim, or a full elevation. Across municipal outlines the source register has 1601 photo-informed entries, 1 historical drawing, 52 location-only and 5147 inferred. No complete properties, grounds, entrances or interiors are certified by these checks.
+168/173 coded openings in the sample align with a glass panel. The test cannot certify the identity or use of a door, its trim, or a full elevation. Across municipal outlines the source register has 1601 photo-informed entries, 1 historical drawing, 52 location-only and 5147 inferred. No complete properties, grounds, entrances or interiors are certified by these checks.
 
 ## Eight civic checks
 

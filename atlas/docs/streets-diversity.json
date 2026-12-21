@@ -1,0 +1,16 @@
+{
+  "fit": {
+    "classes": 2447,
+    "largestClass": 92,
+    "matchingPairs": 26
+  },
+  "homes": 6741,
+  "pairs": 4546,
+  "rhythm": {
+    "classes": 449,
+    "largestClass": 318,
+    "matchingPairs": 162
+  },
+  "sheds": 726,
+  "unreadable": 2
+}

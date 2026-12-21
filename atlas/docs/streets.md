@@ -23,6 +23,19 @@ The twelve shared prototypes serve 9,707 placements. There are 2,027 window boxe
 
 [The town scene](../packs/canton/scenes/streets_town.blend) adds 124 window graphics, 13 perpendicular shop signs, 212 workshop lights and hand-set landmark details. Its eight West Elm planters have independent [collision footprints](../packs/canton/street-obstacles.json). The older street scene supplies the existing crossings, traffic controls and gutters. The new surface pass cuts across the same terrain facets as the original road meshes. A saved generation [summary](../packs/canton/streets_town.json) counts the illustrative surface features. Their locations are artistic estimates.
 
+## Repetition check
+
+The [layout check](../tests/street_diversity.py) measures retained principal meshes before the added trim. It excludes 726 sheds and two elevations without qualifying rectangular lights. It compares the remaining 6,741 home meshes without using color, IDs or precise coordinates to make them appear distinct.
+
+The test forms 4,546 pairs of nearby, similarly oriented front walls. Their midpoints are over 3 m and at most 42 m apart. The directions have dot product at least 0.96, with no more than 6.5 m separation normal to either facade. These are pairs by proximity, so a home may be counted more than once. The matching does not verify actual addresses.
+
+| Comparison | Distinct patterns | Largest repeated group | Matching nearby pairs |
+| --- | ---: | ---: | ---: |
+| Ordered lower and upper lights, glazed doors, grouping and porch-cover class | 449 | 318 homes | 162 of 4,546 (3.56%) |
+| Also include opening centers to 5% of frontage, dimensions to 25 cm and selected side window count | 2,447 | 92 homes | 26 of 4,546 (0.57%) |
+
+[Saved results](streets-diversity.json) quantify visible layout repetition. The method can miss doors without rectangular glass and narrow or irregular windows. It groups spans over 1.55 m as wide windows and covers over 71% of wall width as full porches. The width threshold does not identify the actual window type. Similar silhouettes, color schemes, repeated trim or shared plants can make nearby buildings look alike even with different measurements. The comparisons describe the city model only.
+
 ## Editing and verification
 
 Use [the pinned Blender toolchain](geometry.md). Open scenes with scripts disabled. Always preserve manual edits to the saved scenes and compare before replacing any file. Running the application build reads these scenes directly. It never runs the street generators. To regenerate a separate study, run these commands from the repository root.
@@ -35,6 +48,8 @@ study=$(mktemp -d)
   -P atlas/author/streets.py -- --verify --output "$study"
 "$BLENDER" -b --factory-startup --disable-autoexec -t 2 --python-exit-code 1 \
   -P atlas/tests/street_assets.py
+"$BLENDER" -b --factory-startup --disable-autoexec -t 2 --python-exit-code 1 \
+  -P atlas/tests/street_diversity.py
 ```
 
 The script accepts `--layer town` or `--layer homes` for an isolated pass. A home layer reads the original exterior scenes in [the archive](../../cities/canton/scenes) or the corresponding pack override. To register a reviewed study, keep the two Blender scenes in `atlas/packs/canton/scenes/` and their three JSON records one directory above. Replace the town scene and its obstacles together. Moving a chair off a protected porch or a fixture out into a path requires another collision review.
@@ -47,10 +62,36 @@ The [asset check](../tests/street_assets.py) reopens the registered scenes, veri
 | Shared prototype triangles | 2,129 |
 | Full placement count | 9,707 |
 | Occupied 240 m cells in the two added layers | 712 |
-| Compressed GEO1 bytes in isolation, without manifests or lighting | 7,890,565 |
+| Compressed GEO1 bytes in isolation, without manifests or lighting | 8,069,638 |
 
-The standalone size is a diagnostic. Compression, lighting and batch boundaries change when these layers join the rest of the city.
+The standalone size uses the 40 m middle and 15 m near groups and is a diagnostic. Compression, lighting and batch boundaries change when these layers join the rest of the city.
+
+## Porches, pediments and shop displays
+
+The separate [joinery scene](../packs/canton/scenes/joinery.blend) takes its measurements from the saved exterior meshes. The [survey](../author/joinery_scan.py) inspected 7,876 mesh parents. Of these, 7,129 had a suitable wall, gable, porch or window for at least one new fitting. That count excludes the separate hand-set [retail and workshop ornament](../author/joinery_square.py). The same parent can also appear in the earlier street pass. These figures cannot be added together as a building count.
+
+* West Chestnut receives individually chosen porch and window treatments. For a close walk, approach from the west near local east −580 m, north 78 m. Across the city, 3,886 porches receive details. The [model library](../author/joinery_models.py) includes paired sawn brackets, fluted columns with a brick or painted base, ironwork, spindle rails and lattice skirts. The 1,025 new entry pediments fit over selected shed-roof porches. Stair rails stay within the authored step strip.
+* Window returns now have depth. 4,563 new shutter pairs have modeled slats and hinges. 128 upper windows have short projecting balconies. The gable treatment follows 5,844 triangular faces. On a subset of rectangular ridge roofs, a chimney sits between two measured opposing gables. The new crowns change the decorative skyline slightly. The original wall heights remain unchanged.
+* Look east from Jones Park, then cross to North Main for the reverse view. Twelve bays receive new casting courses, keyed window hoods, medallions or shop displays, with selected striped awnings. Small shelf arrangements in 246 additional district shop windows sit in the shallow display space in front of the original opaque glass. Scenic lamps suggest warm light. The scene contains no accessible rooms, source photographs or private property information.
+
+The [generation record](../packs/canton/joinery.json) tracks 247,898 static triangles, 2,165 shared triangles and 105,152 placements across 16 shared models. The [check](../tests/check_joinery.py) reopens the scene, checks for duplicate same-model anchors and distance to the authored walls or porches, verifies near-only instance export and compiles through the normal exporter. Its isolated compressed streams total 3,465,378 bytes before manifests and lighting. These tests cannot detect all intersections between small fittings. Lower detail settings simplify or hide some decorations.
+
+To regenerate in a new directory and compare with the registered copy, use the pinned Blender installation from the earlier section.
+
+```sh
+study=$(mktemp -d)
+"$BLENDER" -b --factory-startup --disable-autoexec -t 2 --python-exit-code 1 \
+  -P atlas/author/joinery.py -- --output "$study"
+"$BLENDER" -b --factory-startup --disable-autoexec -t 2 --python-exit-code 1 \
+  -P atlas/tests/check_joinery.py -- "$study/joinery.blend"
+"$BLENDER" -b --factory-startup --disable-autoexec -t 2 --python-exit-code 1 \
+  -P atlas/tests/check_joinery.py
+```
+
+Preserve edited copies. After review, register the Blender file under `atlas/packs/canton/scenes/` and the associated report at `atlas/packs/canton/joinery.json`. Rendering uses the saved scene.
 
 ## Source limits
 
-The [art recipes](../author/streets_square.py) and signs are original. Lettering uses Blender's built-in font converted to mesh. Source geometry is the project's [v22 exterior archive](https://github.com/matthewcook0485/matt-cook-land/tree/45363540f25ca6e1d8ea65db3f2b2f4953e9b3d4/cities/canton) and its documented [source register](../../SOURCES.md). Terrain uses USGS 3DEP. Street and outline data include US Census TIGER/Line, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and © [Microsoft Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The repository preserves normalized inputs and transformations. No private reference photographs were read for this pass.
+The West Chestnut sidewalk reaches the current Parlin-Ingersoll Library, outline 3227. Its ledger lists a 6.9 m height and a location reference. The [landmark check](fidelity-results.md) found a median absolute roof-height error of 2.81 m over 38 positive laser samples. These street layers preserve that unresolved civic massing. They do not confirm the library facade or open the building. The historic library is a different outline.
+
+This pass adds [original exterior art](../author/streets_square.py). Lettering uses Blender's built-in font converted to mesh. Source geometry is the project's [v22 exterior archive](https://github.com/matthewcook0485/matt-cook-land/tree/45363540f25ca6e1d8ea65db3f2b2f4953e9b3d4/cities/canton) and its documented [source register](../../SOURCES.md). Terrain uses USGS 3DEP. Street and outline data include US Census TIGER/Line, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and © [Microsoft Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints). The derived geographic database is available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See the [source review](fidelity.md) for distribution terms. The repository preserves normalized inputs and transformations. No private reference photographs were read for this pass.

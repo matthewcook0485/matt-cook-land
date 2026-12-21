@@ -1,0 +1,38 @@
+{
+  "applications": {
+    "Fireplace": 258,
+    "Gable": 5844,
+    "Juliet": 128,
+    "Keystone": 2960,
+    "Lamp": 2624,
+    "Pediment": 1025,
+    "Pier 0": 4885,
+    "Pier 1": 4758,
+    "Rail 0": 2262,
+    "Rail 1": 1077,
+    "Return": 58159,
+    "Reveal 0": 11580,
+    "Reveal 1": 2215,
+    "Reveal 2": 1137,
+    "Reveal 3": 1211,
+    "Underpin": 5029,
+    "eastSideBays": 5,
+    "northMainBays": 7,
+    "porchCount": 3886,
+    "shopCases": 246,
+    "shopCastings": 22,
+    "stepRails": 431,
+    "worksVents": 33
+  },
+  "evidence": "Fictional exterior ornament",
+  "geometry": {
+    "fullInstanceTriangles": 6048617,
+    "instances": 105152,
+    "meshObjects": 621,
+    "prototypeTriangles": 2165,
+    "prototypes": 16,
+    "staticTriangles": 247898
+  },
+  "measured": 7876,
+  "registeredParents": 7129
+}

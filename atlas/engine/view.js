@@ -66,7 +66,7 @@ const makeMaterial = (scene, name, fast = false, sky = false, cutout = false) =>
       samplers: sky
         ? ['grain', 'clouds', 'shoreMap']
         : fast
-          ? ['grain', 'leaves', 'depthField']
+          ? ['grain', 'leaves', 'depthField', ...(cutout ? ['barkMap'] : [])]
           : ['grain', 'leaves', 'depthField', 'contactMap', 'shoreMap', ...maps],
       defines: [...(fast ? ['FAST'] : []), ...(cutout ? ['CUTOUT'] : [])],
     },
@@ -188,6 +188,7 @@ export class View {
       t.wrapU = t.wrapV = Texture.WRAP_ADDRESSMODE
       t.anisotropicFilteringLevel = this.software ? 1 : 4
       this.full.setTexture(key, t)
+      if (key === 'barkMap') this.foliage.setTexture(key, t)
       if (key === 'clouds') for (const m of [this.air, this.habitat]) m.setTexture(key, t)
     }
     this.uploads = 0
@@ -453,7 +454,9 @@ export class View {
       m.isVisible = len > 0
       if (len) {
         m.subMeshes[0].verticesCount = len
-        const mat = g.cutout ? this.foliage : dist > 98 ? this.quick : material
+        // Terrain batches often cross the far fade distance. Water and
+        // the far bank must use the same angular profile as the sky.
+        const mat = g.cutout ? this.foliage : dist > 98 && part !== 'far' ? this.quick : material
         if (m.material !== mat) m.material = mat
       }
     }

@@ -5,7 +5,7 @@ precision highp float;
 varying vec3 p,c;
 varying float kind;
 varying vec2 uv;
-uniform sampler2D leaves,depthField,grain;
+uniform sampler2D leaves,depthField,grain,barkMap;
 uniform vec2 offset;
 uniform vec3 eye,sun;
 uniform vec4 player;
@@ -33,6 +33,10 @@ void main(){
     light=.19+light*.81;
     float mu=max(0.,dot(f,sun));
     base+=base*vec3(.71,.51,.11)*light*mu*mu*mu*mu;
+  }
+  else if(k==9) {
+    vec2 bark=vec2(abs(n.x)>abs(n.z)?p.z:p.x,p.y);
+    base*=.255+texture2D(barkMap,bark*.53).rgb*vec3(2.46,3.17,4.08);
   }
   #else
   vec2 station=abs(n.y)>.72?p.xz:vec2(abs(n.x)>abs(n.z)?p.z:p.x,p.y);
@@ -63,5 +67,8 @@ void main(){
   float fog=clamp(d/haze,0.,1.);
   rgb=rgb*(1.155-.165*rgb)-.048;
   vec3 air=mix(vec3(.79,.837,.88),vec3(.556,.467,.54),dusk);
-  gl_FragColor=vec4(mix(rgb,air,fog*(.23+.77*fog)),1.);
+  // Keep mid-distance silhouettes legible against the projected tree
+  // line. The old all-sky end colour bleached overlapping land and crowns.
+  float veil=min(fog*(.22+.78*fog),k==4?.12:.31);
+  gl_FragColor=vec4(mix(rgb,air,veil),1.);
 }`

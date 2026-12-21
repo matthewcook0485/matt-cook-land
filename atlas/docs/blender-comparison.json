@@ -1,0 +1,319 @@
+{
+  "baseline": {
+    "approved_runtime": {
+      "animation": [
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "bounds": [
+        [
+          -0.40699,
+          0.00154,
+          -0.20009
+        ],
+        [
+          0.40699,
+          1.70954,
+          0.25535
+        ]
+      ],
+      "content_sha256": "64a8bcc835dcb8861aecda6b8b4b2b99fe7b24d055e6a69bda5bf4a69d0d16db",
+      "embedded_images": 7,
+      "generator": "Khronos glTF Blender I/O v4.3.47",
+      "sha256": "20efb438be1026029613fee88b188c096b7a89321ae32601ae1384c4611a9b11",
+      "skins": 1,
+      "triangles": 32356,
+      "triangles_by_material": {
+        "Arms and legs \u2022 skin": 5978,
+        "Canton \u2022 heather knit": 3454,
+        "Canton \u2022 stretch twill": 2054,
+        "Dermis": 7274,
+        "Details": 9173,
+        "Enamel": 531,
+        "Eyes": 1057,
+        "Eyewear \u2022 photochromic": 880,
+        "Rib \u2022 socks": 300,
+        "Stitch \u2022 collar": 665,
+        "Training shoe \u2022 oxblood": 990
+      }
+    },
+    "blender": "4.3.2",
+    "build": "Unknown",
+    "character": {
+      "actions": {
+        "Idle_Matt": [
+          0.8,
+          72.8
+        ],
+        "Run_Matt": [
+          0.8,
+          16.8
+        ],
+        "Walk_Matt": [
+          0.8,
+          26.4
+        ]
+      },
+      "assignments": "2ff0db69d067158a11e6b961ba8a270ea2f83af39f5b87fb44f04f54d9b18adf",
+      "bounds": [
+        [
+          -0.40699,
+          -0.25535,
+          0.00154
+        ],
+        [
+          0.40699,
+          0.20009,
+          1.70954
+        ]
+      ],
+      "joints": 23,
+      "mesh_count": 11,
+      "modifier_count": 11,
+      "modifiers": "b8478e74a3139b3d210e755f4caedb26ccc0b1b5d945232c6513a8270912d531",
+      "objects": 12,
+      "origins": "a61f91a57e4944303ac8bbf5e2b00dba92773d304ee14d81b5915a50b8f8465e",
+      "packed_images": 7,
+      "tracks": [
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "triangles": 32356,
+      "vertices": 23011
+    },
+    "landmark": {
+      "actions": {},
+      "anchor": [
+        -689.5198364257812,
+        -42.16537857055664,
+        -3.0708422660827637
+      ],
+      "assignments": "f8c16c7614e657e91e99f157395522a6cbd2fc8e5d04653de00990b45a1ca317",
+      "bounds": [
+        [
+          -689.81982,
+          -41.51538,
+          -3.37084
+        ],
+        [
+          -657.96985,
+          -22.56538,
+          10.00465
+        ]
+      ],
+      "entry": [
+        -670.1198120117188,
+        -38.615379333496094,
+        -1.2208422422409058
+      ],
+      "mesh_count": 368,
+      "modifier_count": 0,
+      "modifiers": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "objects": 368,
+      "origins": "7284ecc09276bb1a91fcc7a488a49fb67ed7f716feb827e469daf1b8ed86f3bc",
+      "packed_images": 6,
+      "triangles": 4465,
+      "vertices": 8929
+    },
+    "runtime": {
+      "animation": [],
+      "bounds": [
+        [
+          -0.3,
+          -0.3,
+          -19.6
+        ],
+        [
+          31.55,
+          13.07549,
+          -0.65
+        ]
+      ],
+      "content_sha256": "4544c5eb861928196cc99565c16193e073a1812850f88ae4b87c12c06f0ac960",
+      "embedded_images": 6,
+      "generator": "Khronos glTF Blender I/O v4.3.47",
+      "sha256": "05b949f67053c93a41cf3e788ac949f9f7dc6398a1f37f9e4f82e28abbc6ebda",
+      "skins": 0,
+      "triangles": 4465,
+      "triangles_by_material": {
+        "Brick_Flemish": 156,
+        "Brick_Flemish.001": 72,
+        "Concrete": 48,
+        "Concrete.001": 17,
+        "Glass_Plain": 552,
+        "LeadedGlass_Diamond": 216,
+        "Limestone": 876,
+        "Shingle_RedAsphalt": 168,
+        "Stucco_Buff": 56,
+        "Stucco_Buff.001": 48,
+        "Wood_DarkTrim": 2220,
+        "Wood_Door": 36
+      }
+    },
+    "source": {
+      "matt.glb": "20efb438be1026029613fee88b188c096b7a89321ae32601ae1384c4611a9b11",
+      "redcrest.blend": "e1846ef58c1815a0a5d9a3b7aa87ba599fc160e162084b50b9268c914e70bf5c"
+    }
+  },
+  "max_joint_matrix_delta": 0.0,
+  "migrated": {
+    "approved_runtime": {
+      "animation": [
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "bounds": [
+        [
+          -0.40699,
+          0.00154,
+          -0.20009
+        ],
+        [
+          0.40699,
+          1.70954,
+          0.25535
+        ]
+      ],
+      "content_sha256": "64a8bcc835dcb8861aecda6b8b4b2b99fe7b24d055e6a69bda5bf4a69d0d16db",
+      "embedded_images": 7,
+      "generator": "Khronos glTF Blender I/O v4.3.47",
+      "sha256": "20efb438be1026029613fee88b188c096b7a89321ae32601ae1384c4611a9b11",
+      "skins": 1,
+      "triangles": 32356,
+      "triangles_by_material": {
+        "Arms and legs \u2022 skin": 5978,
+        "Canton \u2022 heather knit": 3454,
+        "Canton \u2022 stretch twill": 2054,
+        "Dermis": 7274,
+        "Details": 9173,
+        "Enamel": 531,
+        "Eyes": 1057,
+        "Eyewear \u2022 photochromic": 880,
+        "Rib \u2022 socks": 300,
+        "Stitch \u2022 collar": 665,
+        "Training shoe \u2022 oxblood": 990
+      }
+    },
+    "blender": "5.3.1",
+    "build": "6dba84d904e6",
+    "character": {
+      "actions": {
+        "Idle_Matt": [
+          0.8,
+          72.8
+        ],
+        "Run_Matt": [
+          0.8,
+          16.8
+        ],
+        "Walk_Matt": [
+          0.8,
+          26.4
+        ]
+      },
+      "assignments": "2ff0db69d067158a11e6b961ba8a270ea2f83af39f5b87fb44f04f54d9b18adf",
+      "bounds": [
+        [
+          -0.40699,
+          -0.25535,
+          0.00154
+        ],
+        [
+          0.40699,
+          0.20009,
+          1.70954
+        ]
+      ],
+      "joints": 23,
+      "mesh_count": 11,
+      "modifier_count": 11,
+      "modifiers": "b8478e74a3139b3d210e755f4caedb26ccc0b1b5d945232c6513a8270912d531",
+      "objects": 12,
+      "origins": "a61f91a57e4944303ac8bbf5e2b00dba92773d304ee14d81b5915a50b8f8465e",
+      "packed_images": 7,
+      "tracks": [
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "triangles": 32356,
+      "vertices": 23011
+    },
+    "landmark": {
+      "actions": {},
+      "anchor": [
+        -689.5198364257812,
+        -42.16537857055664,
+        -3.0708422660827637
+      ],
+      "assignments": "f8c16c7614e657e91e99f157395522a6cbd2fc8e5d04653de00990b45a1ca317",
+      "bounds": [
+        [
+          -689.81982,
+          -41.51538,
+          -3.37084
+        ],
+        [
+          -657.96985,
+          -22.56538,
+          10.00465
+        ]
+      ],
+      "entry": [
+        -670.1198120117188,
+        -38.615379333496094,
+        -1.2208422422409058
+      ],
+      "mesh_count": 368,
+      "modifier_count": 0,
+      "modifiers": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "objects": 368,
+      "origins": "7284ecc09276bb1a91fcc7a488a49fb67ed7f716feb827e469daf1b8ed86f3bc",
+      "packed_images": 6,
+      "triangles": 4465,
+      "vertices": 8929
+    },
+    "runtime": {
+      "animation": [],
+      "bounds": [
+        [
+          -0.3,
+          -0.3,
+          -19.6
+        ],
+        [
+          31.55,
+          13.07549,
+          -0.65
+        ]
+      ],
+      "content_sha256": "4544c5eb861928196cc99565c16193e073a1812850f88ae4b87c12c06f0ac960",
+      "embedded_images": 6,
+      "generator": "Khronos glTF Blender I/O v5.3.43",
+      "sha256": "933d2e9510bf9b12cc88e6dc41603b07dfd27667dc39c473210b4009c43d6f4f",
+      "skins": 0,
+      "triangles": 4465,
+      "triangles_by_material": {
+        "Brick_Flemish": 156,
+        "Brick_Flemish.001": 72,
+        "Concrete": 48,
+        "Concrete.001": 17,
+        "Glass_Plain": 552,
+        "LeadedGlass_Diamond": 216,
+        "Limestone": 876,
+        "Shingle_RedAsphalt": 168,
+        "Stucco_Buff": 56,
+        "Stucco_Buff.001": 48,
+        "Wood_DarkTrim": 2220,
+        "Wood_Door": 36
+      }
+    },
+    "source": {
+      "matt.glb": "20efb438be1026029613fee88b188c096b7a89321ae32601ae1384c4611a9b11",
+      "redcrest.blend": "e1846ef58c1815a0a5d9a3b7aa87ba599fc160e162084b50b9268c914e70bf5c"
+    }
+  }
+}

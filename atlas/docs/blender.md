@@ -1,0 +1,62 @@
+# Blender production notes
+
+[Artist handoff and working sample](artist.md) · [Editable city and compiler](geometry.md) · [Migration measurements](blender-comparison.json) · [Greenway inventory](../packs/canton/greenway.json)
+
+## Verified toolchain
+
+On 21 December 2026 the [release index](https://www.blender.org/download/releases/) identified Blender 5.3 as stable. The direct download host returned HTTP 403 in the build environment. Two [official mirrors](https://projects.blender.org/infrastructure/mirror/wiki) listed 5.3.1 and served identical SHA-256 files. The Linux x86-64 archive downloaded from [Berkeley OCF](https://mirrors.ocf.berkeley.edu/blender/release/Blender5.3/) matched the [Clarkson checksum](https://mirror.clarkson.edu/blender/release/Blender5.3/blender-5.3.1.sha256). The installed executable reported **5.3.1**, cycle `release`, branch `blender-v5.3-release`, build `6dba84d904e6` dated 8 December 2026. [The installer](../author/blender-install.sh) pins the Linux archive digest below. Other platforms require their corresponding official build.
+
+```text
+32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe  blender-5.3.1-linux-x64.tar.xz
+```
+
+Run from the repository root with a writable user cache. After installation the authoring and export commands below work offline. Automatic execution is disabled on every load.
+
+```sh
+sh atlas/author/blender-install.sh .cache
+export BLENDER="$PWD/.cache/blender-5.3.1-linux-x64/blender"
+# Only needed to reproduce the migration comparison
+export BASELINE=/usr/bin/blender  # 4.3.2 on the comparison host
+work=$(mktemp -d)
+for app in "$BASELINE" "$BLENDER"; do
+  "$app" -b --factory-startup --disable-autoexec -t 2 --python-exit-code 1 \
+    -P atlas/author/blender-migration.py -- "$work"
+done
+cat "$work/comparison.json"
+```
+
+## Preserving the authored artwork
+
+The [migration check](../author/blender-migration.py) pins the v22 Redcrest and Matt input hashes, writes new files under an empty staging directory and reopens the migrated copies. The v22 repository and authoring tools remain the rollback for these inputs. The comparison uses the v22 exporter in 4.3.2 and the Atlas exporter in 5.3.1. It compares geometry and materials without depending on native Blender save-file byte order.
+
+| Check | 4.3.2 and 5.3.1 result |
+|---|---|
+| Redcrest position | Southwest anchor (−689.51984, −42.16538, −3.07084) m. Door (−670.11981, −38.61538, −1.22084) m. World bounds and origin digests matched. |
+| Redcrest scene | 368 meshes, 8,929 vertices, 4,465 triangles, six packed images. Per-face slot assignments and material names matched. No modifiers or animation. |
+| Runtime Redcrest | 4,465 triangles, 12 materials, six embedded images. Removing the exporter name from GLB JSON produced identical canonical JSON and binary payload hashes. The original files differed only in two bytes of that version string. |
+| [Editable Matt](../author/character/matt.blend) | 11 meshes and armature modifiers, 23 joints, seven packed images and 32,356 triangles. Every origin, slot assignment, action range and modifier digest matched. Five samples per Idle, Run and Walk action gave a maximum joint matrix difference of zero. This is a sampled comparison. |
+| Runtime Matt | The production pack keeps the approved [animated GLB](../../src/matt.glb) byte-for-byte. The editable scene derives from that public export. It contains a rig helper excluded from rendering. No private photographs or new likeness sources entered the pipeline. |
+
+For future character edits, branch the **asset revision** by saving a different working file. Preserve the named actions and root transform. Export a new self-contained GLB with the skin, UVs, materials, animations and embedded images, excluding the helper. Verify it in Babylon, review animation and materials, then change the pinned input and the comparison evidence together. Regenerating the source scene is unnecessary for a release build.
+
+## Parks, walkways and collision
+
+[Greenway](../packs/canton/scenes/greenway.blend) extends the original parks with original scenic details. The copper [weathervane](../packs/canton/scenes/jones-finial.blend) sits on the Jones Park gazebo. Festoon lights hang inside the eight arches. Three park tables have checkerboards. A diagrammatic map and book box face the walk. The 17 existing approaches receive fixtures chosen for their use, including painted lending boxes, two-height drinking fountains, flip scoreboards or cedar boating racks with floats. These are fictional amenities. They provide no evidence of actual park services or safety equipment.
+
+[Collision rings](../packs/canton/park-obstacles.json) are separate from the meshes. Nineteen fixtures block movement. The overhead and tabletop work adds no duplicate ground obstacles. The placement study excludes roads, buildings, water, trees, walking lines, spawn points and known obstacles, then probes existing park geometry around each proposed fixture. The South playground fountain was moved along the path to leave standing room beside a bench. Three [estimated tree positions](../packs/canton/stem-edits.json) overlapped the Wallace walking loop after adding trunk collision. The [placement override](../packs/canton/overrides/life_-1_+0.blend) moves each about 2.5 m east and slightly south. The original 7,834 stems in this placement file retain their count, scales and rotations. The game reads the same edits into its independent navigation data.
+
+Generate optional source studies only to an empty staging folder. The [park recipe](../author/blender-parks.py) and [tree recipe](../author/blender-stems.py) do not replace any checked-in artwork. Review diffs by asset ID. Preserve approved manual changes in the saved scenes. The standard build uses only approved sources.
+
+```sh
+stage=$(mktemp -d)
+for study in parks stems; do
+  "$BLENDER" -b --factory-startup --disable-autoexec -t 2 --python-exit-code 1 \
+    -P "atlas/author/blender-$study.py" -- "$stage/$study"
+done
+# After a full city build
+node --test atlas/tests/parks.test.js
+"$BLENDER" -b --factory-startup --disable-autoexec -t 2 --python-exit-code 1 \
+  -P atlas/tests/blender-scenes.py -- atlas/.cache/geometry
+```
+
+The [walking test](../tests/parks.test.js) checks 12,747 positions on 22 lines, approach clearance and stops against the 19 fixtures. The [saved-scene check](../tests/blender-scenes.py) compares the additional park triangles by full millimetre coordinates, color and material against their exported cells, accounts for multiplicity and checks the revised stem placements, character and landmark. Millimetre rounding collapses 14 small triangles out of 33,996 across 22 new park meshes. The additive streams retain 33,982 in 17 cells.

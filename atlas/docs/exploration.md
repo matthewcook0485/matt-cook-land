@@ -1,0 +1,37 @@
+# Exploring a level
+
+Start in first person and drag to look. The compass points in the direction you are facing on a north-up map. Press **M** or tap the map icon. Search by street, landmark, business or an outline number such as `#3227`. Use the zoom controls or mouse wheel, drag to pan and tap a clear point to visit. Gold dashes show municipal boundaries. Water, trees, walls and the outer edge of the level constrain movement. A tap inside an obstacle may move the visitor up to 20 m to find a safe landing. All visits are outdoors.
+
+Open the field guide with **?** or the sliders icon. The graphics profile and saved position are local to the current browser and level. A saved position records east, north and heading. Returning puts you on foot. The optional fictional habitat is off by default. Dusk, the habitat layer and the sound switch reset when a new level opens.
+
+| Action | Keyboard and mouse | Touch |
+|---|---|---|
+| Walk or steer | W A S D | Left stick |
+| Change heading or look around | Arrow keys to turn, drag to look | Drag the scene |
+| Run or brake | Hold Shift | Hold Run or Brake |
+| Get a car or step out | F | Drive or Walk |
+| First person or follow, chase or cockpit | C | Camera |
+| Nearby place notes | E | Read place notes |
+| Sound | V | Speaker |
+| Horn with sound on | B | Keyboard only |
+| Map and level picker | M | Map |
+| Hide or restore the HUD | H | Keyboard only |
+
+## Navigation pack v1
+
+The offline compiler in [nav-build.mjs](../game/nav-build.mjs) assembles Canton from its reviewed city inputs and explicit scene overrides. [Port Aurora](../author/harbor.py) is an original, local-coordinate level with its own road graph, plots, piles and waterline. To add another level, supply a matching manifest and the following two streams through [the pack builder](../build.mjs). The renderer and game do not need city-specific code.
+
+* The navigation JSON contains a unique level ID, title, start pose, labeled spawns, roads, buildings, other obstacle rings, elevated decks, audio zones, water, parks, city limits and a circular extent. Coordinates are metres east and north. Poses append radians clockwise from north. Roads retain node IDs, polyline vertices, name and half-width. Buildings use stable IDs, outline rings and optional collision parts. Water, parks and limits use polygon arrays with an outer ring followed by any holes. Sound zones carry ID, position, radius in metres and type. The available types are park, water, rail and road. All sounds are synthesized on the device.
+* The separate ground file contains square, row-major little-endian signed 16-bit samples starting at the northwest corner. The grid supplies west, north, width, scale in metres per increment and spacing in metres. The sampled southwest to northeast diagonal must match the authored terrain triangles. The elevation source hash in Canton’s grid metadata identifies the import source. The level’s ground descriptor identifies the packed binary itself.
+
+Canton adds 132,322 stem disks to the authored polygons. Each five-byte record contains signed little-endian east and north values in 20 cm increments followed by a flag byte. Bits 0 and 1 add 10 cm to east and north respectively. Bits 2–7 hold radius in centimetres. The compiler applies the six historical placement edits and [three Wallace path adjustments](../packs/canton/stem-edits.json). Editing a visual tree position also requires updating its collision anchor. The inferred trunk radii do not model branches, foliage or actual tree dimensions.
+
+[Navigation](../game/navigation.js) builds its own spatial indexes independently of visual tile residency. Walking uses a 28 cm radius and slides on blocked steps. Five overlapping disks approximate the moving car. Maximum speed is 24 m/s and integration intervals are at most 1/120 second behind the wheel. The road network permits crossing modeled water only within the road width and between segment endpoints. This is a simplified surface simulation. It does not model full bridge structures, suspension travel, railings, every decorative fixture or public access rights.
+
+Run the offline checks from the atlas directory.
+
+```sh
+node --test tests/navigation.test.js tests/parks.test.js
+```
+
+The checks include the central square, library approach, park paths, downtown-to-neighborhood trip, a thin collision barrier at speed, rejected malformed levels and heading-relative audio. [Browser checks](../tests/smoke.mjs) exercise the application separately.

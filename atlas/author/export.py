@@ -27,6 +27,7 @@ def options():
     p.add_argument("--flat", action="store_true", help="Single-tier geometry for a small fixture")
     p.add_argument("--no-shadows", action="store_true", help="Diagnostic geometry-only output")
     p.add_argument("--editable", action="store_true", help="Write migrated copies under atlas/.cache/editable/")
+    p.add_argument("--classic-car", action="store_true", help="Use both original v22 vehicle scenes")
     args = p.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
     if not re.fullmatch("[a-z][a-z0-9_-]*", args.city):
         p.error("Invalid city ID")
@@ -148,7 +149,7 @@ def write_detail(compiler, scene):
                              "anchor":list(anchor), "triangles":count})
 
 
-def inputs(city):
+def inputs(city, classic_car=False):
     paths = {}
     # Only curated static scenes. No import of third-party handoff packages.
     pack = ATLAS / "packs" / city
@@ -161,6 +162,8 @@ def inputs(city):
                 raise ValueError("Use overrides/ to replace " + path.name)
             paths[path.stem] = path
     for path in sorted((pack / "overrides").glob("*.blend")):
+        if classic_car and city == "canton" and path.stem in {"rooms_car", "rooms_cockpit"}:
+            continue
         if path.stem not in paths:
             raise ValueError("No source for override " + path.name)
         paths[path.stem] = path
@@ -187,7 +190,7 @@ def run(args):
     if bpy.context.preferences.filepaths.use_scripts_auto_execute:
         raise RuntimeError("Disable auto-execution with -Y")
     compiler = Compiler(args.dest, pilot=args.pilot)
-    for name, source in sorted(inputs(args.city).items()):
+    for name, source in sorted(inputs(args.city, args.classic_car).items()):
         if name.startswith("rooms_") and name not in {"rooms_car","rooms_cockpit"}:
             raise ValueError("Interiors are excluded from this exporter")
         if args.pilot and re.match(r"^(land|life|buildings)_[+-]\d+_[+-]\d+$", name):

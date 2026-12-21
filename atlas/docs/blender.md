@@ -78,3 +78,30 @@ At the north shore viewpoint the water edge and road locations follow the city d
 The original dock geometry at Sebree and the marina determines the plank endpoints and the height of each section. Existing pile positions receive timber sleeves, wrapped line and mooring cleats. The Lakeland pier receives slats, rail infill and caps. These details do not change the old water limits or confer access across the water. Wet margins, stones, lilies, sedges and yellow flowers follow selected bank segments. Grade still comes from the city grid, including the approximate water level.
 
 The [inventory](../packs/canton/gardens.json) separates 100,235 added static triangles from six shared prototypes and 923 garden placements. The three ornamental trees share the established tree library. The [authoring recipe](../author/blender-gardens.py) can be run with the same staging command as the park recipe above, using `gardens` as the study name. The [saved-scene test](../tests/blender-scenes.py) checks the scene digest, shared models, placement counts per cell and ornamental tree locations.
+
+## Player sedan and original fastback
+
+The [sedan](../packs/canton/overrides/rooms_car.blend) is a fictional, unbranded four-door vehicle. A continuous panel mesh follows the wheel cutouts and rounded shoulder stations. Separate objects carry the alloy wheels, curved glazing, doors, lighting and trim. The [driver view](../packs/canton/overrides/rooms_cockpit.blend) uses the original geometry with the hood, pillars and mirrors painted to match. The nose points along local +Y, +X is right and +Z is up. The ground origin and the axles at −1.34 and +1.36 m preserve the existing rig. Wheels and lamp strips are static geometry. Speed remains in the HUD.
+
+Both vehicles use the established single exterior stream and separate cockpit stream. The alternate is selected at build time. The [original fastback](../../cities/canton/scenes/rooms_car.blend) and [original cockpit](../../cities/canton/scenes/rooms_cockpit.blend) remain unchanged. To prepare either a new study or a separate original-car build, use the commands below from the repository root. The normal build takes the checked-in sedan overrides.
+
+| Vehicle stream | Compiled triangles | Compressed bytes | SHA-256 prefix |
+|---|---:|---:|---|
+| Sedan exterior | 19,372 | 193,657 | `1a701e630054de02e8e04462` |
+| Repainted cockpit | 4,381 | 37,124 | `6823ae0bdf9d393c10d46d52` |
+
+```sh
+stage=$(mktemp -d)
+"$BLENDER" -b --factory-startup --disable-autoexec -t 2 --python-exit-code 1 \
+  -P atlas/author/blender-sedan.py -- "$stage/study"
+"$BLENDER" -b --factory-startup --disable-autoexec -t 2 --python-exit-code 1 \
+  -P atlas/tests/blender-vehicles.py -- --stage "$stage/study"
+# Compare the current production build against both editable variants
+"$BLENDER" -b --factory-startup --disable-autoexec -t 2 --python-exit-code 1 \
+  -P atlas/tests/blender-vehicles.py -- atlas/.cache/geometry
+# Optional alternate city export with the original fastback and cockpit
+"$BLENDER" -b --factory-startup --disable-autoexec -t 2 --python-exit-code 1 \
+  -P atlas/author/export.py -- --classic-car --dest "$stage/classic"
+```
+
+The [vehicle check](../tests/blender-vehicles.py) runs the production mesh compiler for each choice in a temporary folder. It compares bounds, origin, light direction, artist metadata and every cockpit vertex. With a build folder it also verifies the selected scene hashes and exact runtime asset bytes.

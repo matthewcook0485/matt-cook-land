@@ -1,0 +1,51 @@
+{
+  "design": {
+    "Basket 0": 251,
+    "Basket 1": 250,
+    "Basket 2": 258,
+    "Box 0": 675,
+    "Box 1": 657,
+    "Box 2": 695,
+    "Enamel chair": 247,
+    "Hood 0": 197,
+    "Hood 1": 213,
+    "Hood 2": 191,
+    "Meter": 3416,
+    "Pendant": 2657,
+    "downspouts": 7307,
+    "returnBlinds": 8477,
+    "returnCaps": 10110,
+    "sash cafe": 3073,
+    "sash lace": 2969,
+    "sash prairie": 1974,
+    "sash shade": 2985
+  },
+  "evidence": "Scenic exterior fittings",
+  "frontageParents": 78,
+  "geometry": {
+    "fullInstanceTriangles": 1242849,
+    "instances": 9707,
+    "meshObjects": 524,
+    "prototypeTriangles": 2129,
+    "prototypes": 12,
+    "staticTriangles": 573890
+  },
+  "measured": 7469,
+  "overrides": [
+    23,
+    26,
+    901,
+    1573,
+    1814,
+    2010,
+    2160,
+    2869,
+    3308,
+    4115,
+    5007,
+    5088,
+    6703
+  ],
+  "recipeCombinations": 636,
+  "treated": 7419
+}

@@ -26,12 +26,14 @@ The offline compiler in [nav-build.mjs](../game/nav-build.mjs) assembles Canton 
 
 Canton adds 132,322 stem disks to the authored polygons. Each five-byte record contains signed little-endian east and north values in 20 cm increments followed by a flag byte. Bits 0 and 1 add 10 cm to east and north respectively. Bits 2–7 hold radius in centimetres. The compiler applies the six historical placement edits and [three Wallace path adjustments](../packs/canton/stem-edits.json). Editing a visual tree position also requires updating its collision anchor. The inferred trunk radii do not model branches, foliage or actual tree dimensions.
 
+The 518 additional [street shade trees](../packs/canton/shade-obstacles.json) are inferred landscaping. Each ten-sided trunk footprint enters the obstacle list once. The optional `canopies` field pairs its obstacle index with an illustrative crown radius in metres, estimated at twelve times the trunk radius. The local map and the zoomed street atlas use the same trunk center, so changing a placement updates both charts and collision in a single build. The 19 existing plantings at Jones Park and Opera House Plaza use their original collision footprints and the nominal species sizes in [orchard.py](../author/orchard.py). The 132,322 stems above exclude both sets of plantings.
+
 [Navigation](../game/navigation.js) builds its own spatial indexes independently of visual tile residency. Walking uses a 28 cm radius and slides on blocked steps. Five overlapping disks approximate the moving car. Maximum speed is 24 m/s and integration intervals are at most 1/120 second behind the wheel. The road network permits crossing modeled water only within the road width and between segment endpoints. This is a simplified surface simulation. It does not model full bridge structures, suspension travel, railings, every decorative fixture or public access rights.
 
 Run the offline checks from the atlas directory.
 
 ```sh
-node --test tests/navigation.test.js tests/parks.test.js
+node --test tests/navigation.test.js tests/parks.test.js tests/instruments.test.js
 ```
 
-The checks include the central square, library approach, park paths, downtown-to-neighborhood trip, a thin collision barrier at speed, rejected malformed levels and heading-relative audio. [Browser checks](../tests/smoke.mjs) exercise the application separately.
+The checks include matched tree markers and obstacles, the central square, West Chestnut drive, library approach, park paths, downtown-to-neighborhood trip, a thin collision barrier at speed, rejected malformed levels and heading-relative audio. [Browser checks](../tests/smoke.mjs) exercise the application separately.

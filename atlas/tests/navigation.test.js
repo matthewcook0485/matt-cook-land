@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { Navigation, Traveler } from '../game/navigation.js'
 import { cantonNav, fixtureNav } from '../game/nav-build.mjs'
+import { drawCanopy } from '../game/instruments.js'
 import { soundField } from '../game/sound.js'
 
 const json = name => JSON.parse(readFileSync(new URL('../../cities/canton/' + name + '.json', import.meta.url)))
@@ -31,6 +32,52 @@ test('Canton navigation has coherent terrain, streets, static collision and name
     tested++
   }
   assert.ok(tested > 4000)
+})
+
+test('Supplemental tree crowns and solid trunks share the authored anchors', t => {
+  const rings = JSON.parse(readFileSync(new URL('../packs/canton/shade-obstacles.json', import.meta.url)))
+  assert.ok(rings.length > 0, 'Missing authored shade-tree footprints')
+  assert.equal(aurora.canopies.length, 0)
+  const gardens = Object.values(json('life-gardens')).flatMap(g => g.trees)
+  assert.equal(canton.canopies.length, gardens.length + rings.length)
+  assert.equal(new Set(nav.canopies.map(c => c[0])).size, canton.canopies.length)
+  for (const [i, [x, y]] of gardens.entries()) {
+    const [u, v] = canton.canopies[i]
+    assert.ok(Math.hypot(x - u, y - v) < .002)
+    assert.equal(canton.clear(x,y,0), false)
+  }
+  const plotted = new Set()
+  const pen = {
+    beginPath() {}, fill() {}, moveTo() {},
+    arc(x, y, radius) { plotted.add([x, y, radius].join(',')) },
+  }
+  // Isolate the new plantings from the larger sampled canopy set.
+  drawCanopy(pen, { trunks: aurora.trunks, stems: aurora.stems, canopies: canton.canopies },
+    -5000, -5000, 6000, 6000)
+  assert.equal(plotted.size, gardens.length + rings.length)
+  for (const [i, ring] of rings.entries()) {
+    assert.deepEqual(nav.obstacles[nav.canopies[gardens.length + i][0]], ring)
+    const [x, y, r] = canton.canopies[gardens.length + i]
+    assert.ok(plotted.has([x, y, r].join(',')))
+    for (const [u, v] of ring) {
+      assert.ok(Math.abs(r/12 - Math.hypot(x-u, y-v)) < .003, 'Uncentered canopy at ' + [x,y])
+    }
+    assert.equal(canton.clear(x,y,0), false)
+    assert.equal(canton.driveClear(x,y,0), false)
+  }
+  t.diagnostic(rings.length + ' inferred shade trees')
+})
+
+test('Chestnut capture road and automatic library sidewalk approach remain open', () => {
+  const car = new Traveler(canton)
+  assert.ok(car.goto([-432, 78.5, -1.57]))
+  assert.ok(car.drive())
+  for (let i = 0; i < 140; i++) car.step(.025, { move: 1 })
+  assert.ok(car.x < -470 && car.speed > 22)
+  const visitor = new Traveler(canton)
+  assert.ok(visitor.goto([-374.1, 88.1, Math.PI/2 - .004]))
+  for (let i = 0; i < 900 && visitor.x < -324.5; i++) visitor.step(.025, { move: 1 })
+  assert.ok(Math.abs(visitor.y - 88.298) < .15 && Math.abs(visitor.x + 324.13) < 1.5)
 })
 
 test('Elevation follows both terrain triangles including exact outer vertices', () => {
@@ -122,7 +169,8 @@ test('Malformed data and mismatched grids rejected before play', () => {
     n => n.version++, n => n.spawns.push(n.spawns[0]), n => n.stems = 'AAAA',
     n => n.buildings[0].p[1][0] = Infinity, n => n.grid.width++, n => n.decks.push({}),
     n => n.roads[1].w = -1, n => n.sound[0].type = 'other', n => n.obstacles.push([[0,0]]),
-    n => n.start = [3, NaN, 0],
+    n => n.start = [3, NaN, 0], n => n.canopies = [[n.obstacles.length, 3]],
+    n => n.canopies = [[0, -1]], n => n.canopies = [[.5, 5]],
   ]) {
     const level = fixtureNav()
     corrupt(level.nav)

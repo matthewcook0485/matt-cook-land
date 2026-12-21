@@ -20,6 +20,8 @@ function validate(n, elevations) {
       !list(n.roads, r => line(r.p) && r.w > 0 && r.w < 100 && typeof r.name === 'string') ||
       !list(n.buildings, b => ring(b.p) && (b.parts === undefined || b.parts.length && list(b.parts, ring))) ||
       !list(n.obstacles, ring) || ![n.city, n.water, n.park].every(layer => list(layer, rings => rings.length && list(rings, ring))) ||
+      !list(n.canopies ?? [], row => valid(row, 2) && Number.isInteger(row[0]) &&
+        row[0] >= 0 && row[0] < n.obstacles.length && row[1] > 0 && row[1] <= 50) ||
       !list(n.decks, d => Number.isFinite(d.x + d.y + d.z + d.r) && d.r > 0 &&
         list([d.ramp, ...d.steps], s => (valid(s, 5) || valid(s, 6)) && s[1] > s[0] && s[3] > s[2])) ||
       !list(n.sound, s => Number.isFinite(s.x + s.y + s.r) && s.r > 0 && ['park','water','rail','road'].includes(s.type)) ||
@@ -103,6 +105,15 @@ export class Navigation {
     this.trunks = new Index(24)
     this.segments = []
     this.stems = decodeStems(nav.stems)
+    this.canopies = (nav.canopies ?? []).map(([index, radius]) => {
+      const ring = nav.obstacles[index]
+      let x = 0, y = 0
+      for (const p of ring) {
+        x += p[0]
+        y += p[1]
+      }
+      return [x / ring.length, y / ring.length, radius]
+    })
     for (const b of nav.buildings) {
       for (const p of b.parts ?? [b.p]) this.walls.polygon(p, 4, p)
     }

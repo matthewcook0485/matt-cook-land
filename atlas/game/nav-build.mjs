@@ -78,14 +78,35 @@ export function cantonNav() {
     id, name, p, w: widths[id] ?? w, a, b, kind,
   }))
   const parkObjects = JSON.parse(readFileSync(new URL('../packs/canton/park-obstacles.json', import.meta.url)))
+  const fleet = source('life-obstacles')
   const obstacles = [
-    ...[square, landmarks, trade, ...['life-obstacles', 'parks', 'stoops', 'yards', 'access'].map(source),
+    ...[square, landmarks, trade, fleet, ...['parks', 'stoops', 'yards', 'access'].map(source),
       ...source('replacements').active].flatMap(layer => layer.obstacles ?? []),
     ...source('frontage-collision').map(item => item.p), ...parkObjects,
     ...JSON.parse(readFileSync(new URL('../packs/canton/street-obstacles.json', import.meta.url))),
     ...JSON.parse(readFileSync(new URL('../packs/canton/lake-obstacles.json', import.meta.url))),
     ...JSON.parse(readFileSync(new URL('../packs/canton/verge-obstacles.json', import.meta.url))),
   ]
+  // Park and plaza tree colliders already follow the parked cars in the fleet
+  // layer. Nominal crown radii use species 4, 5 and 6 from author/orchard.py.
+  const gardens = Object.values(source('life-gardens')).flatMap(group =>
+    group.trees.map(([x, y, size], i) => [x, y, size * [5.18, 4.62, 4.97][i % 3]]))
+  if (gardens.length !== fleet.garden) throw Error('Garden obstacle count mismatch')
+  const canopies = gardens.map(([x, y, radius], i) => {
+    const ring = fleet.obstacles[fleet.parked + i]
+    if (!ring || Math.hypot((ring[0][0] + ring[2][0])/2 - x, (ring[0][1] + ring[2][1])/2 - y) > .002)
+      throw Error('Garden obstacle alignment mismatch')
+    return [obstacles.indexOf(ring), Math.round(radius * 100) / 100]
+  })
+  // Keep each exact shade-tree footprint once. The map only needs a pointer
+  // to that collider and the illustrative crown radius supplied by the artist.
+  const shade = JSON.parse(readFileSync(new URL('../packs/canton/shade-obstacles.json', import.meta.url)))
+  for (const p of shade) {
+    if (p.length !== 10) throw Error('Expected a ten-sided shade-tree footprint')
+    const diameter = Math.hypot(p[0][0] - p[5][0], p[0][1] - p[5][1])
+    const index = obstacles.push(p) - 1
+    canopies.push([index, Math.round(diameter * 6 * 100) / 100])
+  }
   const viewpoints = [
     ...game.spawns,
     ...landmarks.spawns,
@@ -100,7 +121,7 @@ export function cantonNav() {
   const sound = source('life-sound').map(([x, y, r, type]) => ({ id: type + '-' + x + '-' + y, x, y, r, type }))
   const nav = {
     version: 1, habitat: true, id: game.id, title: game.title, start: game.start,
-    spawns, roads, buildings, obstacles, decks: square.decks, sound, stems: stems(),
+    spawns, roads, buildings, obstacles, canopies, decks: square.decks, sound, stems: stems(),
     grid: land.terrain, water: land.water, city: land.city, park: land.park,
     extent: [hull.center[0], hull.center[2], hull.deck_radius - 2],
     credit: game.credit, attribution: [

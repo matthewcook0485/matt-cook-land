@@ -4,6 +4,28 @@ const points = ['N','NE','E','SE','S','SW','W','NW']
 const full = Math.PI * 2
 const $ = id => document.getElementById(id)
 
+// Both charts use the collision anchors and draw in east/north metres.
+export function drawCanopy(g, world, l, b, r, t) {
+  const trunks = world.trunks, stems = world.stems
+  g.beginPath()
+  for (let i = Math.floor(l/trunks.size); i <= Math.floor(r/trunks.size); i++) {
+    for (let j = Math.floor(b/trunks.size); j <= Math.floor(t/trunks.size); j++) {
+      for (const id of trunks.at(i*trunks.size,j*trunks.size)) {
+        const u = stems[id]/10, v = stems[id+1]/10, reach = Math.min(7,stems[id+2]/4)
+        if (Math.floor(u/trunks.size)!==i || Math.floor(v/trunks.size)!==j) continue
+        g.moveTo(u + reach,v)
+        g.arc(u,v,reach,0,full)
+      }
+    }
+  }
+  for (const [u, v, reach] of world.canopies) {
+    if (u + reach < l || u - reach > r || v + reach < b || v - reach > t) continue
+    g.moveTo(u + reach, v)
+    g.arc(u, v, reach, 0, full)
+  }
+  g.fill()
+}
+
 function terrain(world, x, y, radius) {
   const canvas = document.createElement('canvas')
   const g = canvas.getContext('2d', { alpha: false })
@@ -34,20 +56,8 @@ function terrain(world, x, y, radius) {
   area(data.city, '#796f60', '#797960')
   area(data.park, '#79904e', '#a29d71')
   area(data.water, '#285676', '#99ae9c')
-  const trunks = world.trunks, stems = world.stems
   g.fillStyle = '#354a2b91'
-  g.beginPath()
-  for (let i = Math.floor(l/trunks.size); i <= Math.floor(r/trunks.size); i++) {
-    for (let j = Math.floor(b/trunks.size); j <= Math.floor(t/trunks.size); j++) {
-      for (const id of trunks.at(i*trunks.size,j*trunks.size)) {
-        const u = stems[id]/10, v = stems[id+1]/10, reach = Math.min(7,stems[id+2]/4)
-        if (Math.floor(u/trunks.size)!==i || Math.floor(v/trunks.size)!==j) continue
-        g.moveTo(u + reach,v)
-        g.arc(u,v,reach,0,full)
-      }
-    }
-  }
-  g.fill()
+  drawCanopy(g, world, l, b, r, t)
   g.beginPath()
   for (const {p} of data.buildings) {
     const [u,v] = p[0]

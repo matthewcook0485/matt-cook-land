@@ -1,4 +1,5 @@
 import { clamp } from './navigation.js'
+import { drawCanopy } from './instruments.js'
 
 const $ = id => document.getElementById(id)
 const compact = text => text.toLowerCase().replace(/\b(street|avenue|north|south|east|west|drive|road)\b/g,
@@ -82,6 +83,14 @@ export function createChart(visit, signal) {
     fill(nav.city, '#274547')
     fill(nav.park, '#416858')
     fill(nav.water, '#32778a')
+    if (scale >= .7) {
+      ctx.save()
+      ctx.translate(w / 2 - x * scale, h / 2 + y * scale)
+      ctx.scale(scale, -scale)
+      ctx.fillStyle = '#75a66870'
+      drawCanopy(ctx, world, left, bottom, right, top)
+      ctx.restore()
+    }
     if (scale > .22) {
       ctx.fillStyle = '#52706b'
       ctx.beginPath()

@@ -1,0 +1,537 @@
+{
+  "tag": "v22",
+  "test": "touch",
+  "digest": "39fda584a22c56cecf36d85644d2971366228eb3f7b36b4a902fe1b66e13686a",
+  "release": "2ee78cf5ceb369a4743edb3b19253ebc1af1c9c13af6fda208b4d1ebd72fc586",
+  "browser": "156.0.8078.79",
+  "args": [
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader",
+    "--enable-precise-memory-info"
+  ],
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "deviceScaleFactor": 1,
+  "touchEmulation": true,
+  "errors": [],
+  "passages": [
+    {
+      "label": "jones",
+      "from": {
+        "t": 13827.5,
+        "calls": 0,
+        "tris": 0,
+        "upload": 0,
+        "ready": true,
+        "tile": "0_0",
+        "camera": "walk",
+        "x": -0.65,
+        "y": -13.5,
+        "detail": "full",
+        "w": 565,
+        "h": 1223,
+        "heap": 57395932
+      },
+      "to": {
+        "t": 17438.80000000028,
+        "calls": 52,
+        "tris": 34190,
+        "upload": 704,
+        "ready": true,
+        "tile": "0_0",
+        "camera": "walk",
+        "x": 0.3779197116430097,
+        "y": -6.2057487294431715,
+        "detail": "moving",
+        "w": 258,
+        "h": 560,
+        "heap": 56730140
+      },
+      "metres": 7.37,
+      "inputs": [
+        {
+          "t": 13939.5,
+          "name": "pointerdown",
+          "trusted": true
+        },
+        {
+          "t": 17345.200000000186,
+          "name": "pointerup",
+          "trusted": true
+        }
+      ],
+      "raf": {
+        "n": 40,
+        "mean": 87.54,
+        "p50": 88,
+        "p95": 133.7,
+        "p99": 234.3,
+        "max": 234.3,
+        "fps": 11.42,
+        "over50": 34,
+        "over100": 15
+      },
+      "submitted": {
+        "n": 35,
+        "mean": 96.67,
+        "p50": 95.3,
+        "p95": 157.6,
+        "p99": 234.3,
+        "max": 234.3,
+        "fps": 10.34,
+        "over50": 33,
+        "over100": 15
+      },
+      "unready": 0,
+      "draws": {
+        "n": 36,
+        "mean": 51.36,
+        "p50": 52,
+        "p95": 53,
+        "p99": 53,
+        "max": 53
+      },
+      "triangles": {
+        "n": 36,
+        "mean": 33160.83,
+        "p50": 34069,
+        "p95": 34331,
+        "p99": 34331,
+        "max": 34331
+      },
+      "sizes": [
+        "258x560"
+      ],
+      "tiles": [
+        "0_0"
+      ]
+    },
+    {
+      "label": "square",
+      "from": {
+        "t": 21169.200000000186,
+        "calls": 0,
+        "tris": 0,
+        "upload": 0,
+        "ready": true,
+        "tile": "0_0",
+        "camera": "walk",
+        "x": 16.5,
+        "y": -18,
+        "detail": "full",
+        "w": 565,
+        "h": 1223,
+        "heap": 63585223
+      },
+      "to": {
+        "t": 24649.600000000093,
+        "calls": 38,
+        "tris": 16434,
+        "upload": 896,
+        "ready": true,
+        "tile": "0_0",
+        "camera": "walk",
+        "x": 24.025674737989842,
+        "y": -19.9152379122137,
+        "detail": "moving",
+        "w": 258,
+        "h": 560,
+        "heap": 66833100
+      },
+      "metres": 7.77,
+      "inputs": [
+        {
+          "t": 21208.400000000373,
+          "name": "pointerdown",
+          "trusted": true
+        },
+        {
+          "t": 24604.600000000093,
+          "name": "pointerup",
+          "trusted": true
+        }
+      ],
+      "raf": {
+        "n": 68,
+        "mean": 50.63,
+        "p50": 49.8,
+        "p95": 75.5,
+        "p99": 114.6,
+        "max": 114.6,
+        "fps": 19.75,
+        "over50": 33,
+        "over100": 2
+      },
+      "submitted": {
+        "n": 64,
+        "mean": 52.15,
+        "p50": 50.4,
+        "p95": 75.5,
+        "p99": 114.6,
+        "max": 114.6,
+        "fps": 19.17,
+        "over50": 33,
+        "over100": 2
+      },
+      "unready": 0,
+      "draws": {
+        "n": 65,
+        "mean": 40.86,
+        "p50": 41,
+        "p95": 42,
+        "p99": 43,
+        "max": 43
+      },
+      "triangles": {
+        "n": 65,
+        "mean": 17238.32,
+        "p50": 17078,
+        "p95": 18286,
+        "p99": 18290,
+        "max": 18290
+      },
+      "sizes": [
+        "258x560"
+      ],
+      "tiles": [
+        "0_0"
+      ]
+    },
+    {
+      "label": "repeat",
+      "from": {
+        "t": 26973.30000000028,
+        "calls": 0,
+        "tris": 0,
+        "upload": 0,
+        "ready": true,
+        "tile": "0_0",
+        "camera": "walk",
+        "x": -0.65,
+        "y": -13.5,
+        "detail": "full",
+        "w": 565,
+        "h": 1223,
+        "heap": 56255121
+      },
+      "to": {
+        "t": 30499.30000000028,
+        "calls": 52,
+        "tris": 34190,
+        "upload": 704,
+        "ready": true,
+        "tile": "0_0",
+        "camera": "walk",
+        "x": 0.3866064460438421,
+        "y": -6.144106538207262,
+        "detail": "moving",
+        "w": 258,
+        "h": 560,
+        "heap": 60649094
+      },
+      "metres": 7.43,
+      "inputs": [
+        {
+          "t": 27007.200000000186,
+          "name": "pointerdown",
+          "trusted": true
+        },
+        {
+          "t": 30400.400000000373,
+          "name": "pointerup",
+          "trusted": true
+        }
+      ],
+      "raf": {
+        "n": 47,
+        "mean": 74.35,
+        "p50": 79.3,
+        "p95": 123.2,
+        "p99": 231.8,
+        "max": 231.8,
+        "fps": 13.45,
+        "over50": 38,
+        "over100": 6
+      },
+      "submitted": {
+        "n": 43,
+        "mean": 79.79,
+        "p50": 82.2,
+        "p95": 123.2,
+        "p99": 231.8,
+        "max": 231.8,
+        "fps": 12.53,
+        "over50": 38,
+        "over100": 6
+      },
+      "unready": 0,
+      "draws": {
+        "n": 44,
+        "mean": 51.34,
+        "p50": 52,
+        "p95": 53,
+        "p99": 53,
+        "max": 53
+      },
+      "triangles": {
+        "n": 44,
+        "mean": 33151.34,
+        "p50": 34069,
+        "p95": 34327,
+        "p99": 34331,
+        "max": 34331
+      },
+      "sizes": [
+        "258x560"
+      ],
+      "tiles": [
+        "0_0"
+      ]
+    },
+    {
+      "label": "chestnut",
+      "from": {
+        "t": 36098.40000000037,
+        "calls": 0,
+        "tris": 0,
+        "upload": 0,
+        "ready": true,
+        "tile": "-1_0",
+        "camera": "walk",
+        "x": -198,
+        "y": 79,
+        "detail": "full",
+        "w": 565,
+        "h": 1223,
+        "heap": 61981859
+      },
+      "to": {
+        "t": 39550.200000000186,
+        "calls": 47,
+        "tris": 11135,
+        "upload": 1024,
+        "ready": true,
+        "tile": "-1_0",
+        "camera": "walk",
+        "x": -202.9688595166332,
+        "y": 73.23767898103361,
+        "detail": "moving",
+        "w": 258,
+        "h": 560,
+        "heap": 68545953
+      },
+      "metres": 7.61,
+      "inputs": [
+        {
+          "t": 36168.40000000037,
+          "name": "pointerdown",
+          "trusted": true
+        },
+        {
+          "t": 39498.10000000009,
+          "name": "pointerup",
+          "trusted": true
+        }
+      ],
+      "raf": {
+        "n": 69,
+        "mean": 49.06,
+        "p50": 48.4,
+        "p95": 68.9,
+        "p99": 79.8,
+        "max": 79.8,
+        "fps": 20.38,
+        "over50": 32,
+        "over100": 0
+      },
+      "submitted": {
+        "n": 65,
+        "mean": 51.03,
+        "p50": 49.9,
+        "p95": 68.9,
+        "p99": 79.8,
+        "max": 79.8,
+        "fps": 19.6,
+        "over50": 32,
+        "over100": 0
+      },
+      "unready": 0,
+      "draws": {
+        "n": 66,
+        "mean": 48.24,
+        "p50": 48,
+        "p95": 50,
+        "p99": 50,
+        "max": 50
+      },
+      "triangles": {
+        "n": 66,
+        "mean": 11144.14,
+        "p50": 11135,
+        "p95": 11301,
+        "p99": 11323,
+        "max": 11323
+      },
+      "sizes": [
+        "258x560"
+      ],
+      "tiles": [
+        "-1_0"
+      ]
+    },
+    {
+      "label": "pine",
+      "from": {
+        "t": 41817,
+        "calls": 0,
+        "tris": 0,
+        "upload": 0,
+        "ready": true,
+        "tile": "-1_-1",
+        "camera": "walk",
+        "x": -341,
+        "y": -201,
+        "detail": "full",
+        "w": 565,
+        "h": 1223,
+        "heap": 70095527
+      },
+      "to": {
+        "t": 45392.40000000037,
+        "calls": 41,
+        "tris": 14750,
+        "upload": 2944,
+        "ready": true,
+        "tile": "-1_-1",
+        "camera": "walk",
+        "x": -336.0126201035197,
+        "y": -207.02328077929232,
+        "detail": "moving",
+        "w": 258,
+        "h": 560,
+        "heap": 76720907
+      },
+      "metres": 7.82,
+      "inputs": [
+        {
+          "t": 41866.60000000009,
+          "name": "pointerdown",
+          "trusted": true
+        },
+        {
+          "t": 45319.90000000037,
+          "name": "pointerup",
+          "trusted": true
+        }
+      ],
+      "raf": {
+        "n": 52,
+        "mean": 67.84,
+        "p50": 71.1,
+        "p95": 126.9,
+        "p99": 135.4,
+        "max": 135.4,
+        "fps": 14.74,
+        "over50": 43,
+        "over100": 5
+      },
+      "submitted": {
+        "n": 48,
+        "mean": 71.99,
+        "p50": 72.8,
+        "p95": 126.9,
+        "p99": 135.4,
+        "max": 135.4,
+        "fps": 13.89,
+        "over50": 43,
+        "over100": 5
+      },
+      "unready": 0,
+      "draws": {
+        "n": 49,
+        "mean": 40.55,
+        "p50": 41,
+        "p95": 43,
+        "p99": 43,
+        "max": 43
+      },
+      "triangles": {
+        "n": 49,
+        "mean": 14542.61,
+        "p50": 14535,
+        "p95": 14750,
+        "p99": 14750,
+        "max": 14750
+      },
+      "sizes": [
+        "258x560"
+      ],
+      "tiles": [
+        "-1_-1"
+      ]
+    }
+  ],
+  "captures": [
+    {
+      "name": "pine",
+      "from": {
+        "t": 47064.5,
+        "calls": 0,
+        "tris": 0,
+        "upload": 0,
+        "ready": true,
+        "tile": "-1_-1",
+        "camera": "walk",
+        "x": -335.9445824112834,
+        "y": -207.10545020139773,
+        "detail": "full",
+        "w": 565,
+        "h": 1223,
+        "heap": 67820488
+      },
+      "to": {
+        "t": 47253.10000000009,
+        "calls": 0,
+        "tris": 0,
+        "upload": 0,
+        "ready": true,
+        "tile": "-1_-1",
+        "camera": "walk",
+        "x": -335.9445824112834,
+        "y": -207.10545020139773,
+        "detail": "full",
+        "w": 565,
+        "h": 1223,
+        "heap": 67915940
+      },
+      "sha256": "23804a859c0e6c44562dc8fccc0420450e11ba7526c5999db2311f05e284054e"
+    }
+  ],
+  "coldStart": {
+    "toReadyDraw": 4228.5,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "context": {
+      "alpha": true,
+      "antialias": false,
+      "depth": true,
+      "desynchronized": false,
+      "failIfMajorPerformanceCaveat": false,
+      "powerPreference": "high-performance",
+      "premultipliedAlpha": true,
+      "preserveDrawingBuffer": false,
+      "stencil": false,
+      "xrCompatible": false
+    },
+    "coarse": true,
+    "dpr": 1
+  },
+  "complete": true,
+  "peakJSHeapMiB": 74.5,
+  "peakSampledRSSMiB": {
+    "rss": 819.84,
+    "renderer": 395.54,
+    "gpu": 216.19
+  }
+}

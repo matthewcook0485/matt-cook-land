@@ -8,6 +8,8 @@ This is an outdoor reconstruction across several dates. Identifiable place detai
 
 ## What has been verified
 
+See the [visual review](atlas/docs/quality.md), [v22 comparison and gameplay captures](atlas/docs/bench-results.md), [performance findings](atlas/docs/bench-review.md) and [release pin](atlas/docs/release-lock.json). These are browser frames. The new level of detail varies by street. The measured software profiles fell below 30 FPS and used more memory than v22. Physical phone performance is unverified.
+
 The [reconstruction audit](atlas/docs/fidelity-results.md) separates mapped coverage from fidelity. Its result of **66.8 out of 100** falls below the target of 75. It examines 285 outlines across 14 areas plus the street network and terrain. See the [sampling protocol](atlas/docs/fidelity.md), [independent aerial review](atlas/docs/fidelity-aerial.md), [source notes](SOURCES.md) and [browser test method](atlas/docs/bench.md). The 7,915 registered outlines include 6,801 municipal and 1,114 buffer records. A record can describe a wing, garage or several businesses. The audit cannot certify current property appearance, lighting or experiential quality.
 
 ## Rebuild from a clean checkout

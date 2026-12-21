@@ -1,0 +1,249 @@
+{
+  "browser": "Playwright Linux WebKit 26.5",
+  "emulation": true,
+  "release": "3044ef3abb268bface3beb22f77cfb0b2ae78a021f62d766382bfd774ac171ad",
+  "pilot": false,
+  "errors": [],
+  "captures": [
+    {
+      "name": "portrait",
+      "sha256": "1df6004e06ec28820fbe6bb2c3a26f7e327499abf4eb8044ce8265d893a4947e",
+      "layout": {
+        "width": 390,
+        "height": 844,
+        "buttons": {
+          "#drive": {
+            "left": 230.671875,
+            "top": 788,
+            "width": 95.328125,
+            "height": 44
+          },
+          "#stick": {
+            "left": 12,
+            "top": 710,
+            "width": 116,
+            "height": 116
+          },
+          "#run": {
+            "left": 310,
+            "top": 705,
+            "width": 68,
+            "height": 68
+          },
+          "#audio": {
+            "left": 246,
+            "top": 53,
+            "width": 44,
+            "height": 44
+          },
+          "#cam": {
+            "left": 290,
+            "top": 53,
+            "width": 44,
+            "height": 44
+          },
+          "#help": {
+            "left": 334,
+            "top": 788,
+            "width": 44,
+            "height": 44
+          },
+          "#open": {
+            "left": 334,
+            "top": 53,
+            "width": 44,
+            "height": 44
+          }
+        }
+      }
+    },
+    {
+      "name": "switch",
+      "sha256": "fd0f6ce7a468fc0d7ba22a6b23b6e999e7f547c784fb536d0c1d7344dd104ea4",
+      "layout": {
+        "width": 844,
+        "height": 390,
+        "buttons": {
+          "#drive": {
+            "left": 687.328125,
+            "top": 334,
+            "width": 92.671875,
+            "height": 44
+          },
+          "#stick": {
+            "left": 12,
+            "top": 277,
+            "width": 95,
+            "height": 95
+          },
+          "#run": {
+            "left": 764,
+            "top": 251,
+            "width": 68,
+            "height": 68
+          },
+          "#audio": {
+            "left": 700,
+            "top": 12,
+            "width": 44,
+            "height": 44
+          },
+          "#cam": {
+            "left": 744,
+            "top": 12,
+            "width": 44,
+            "height": 44
+          },
+          "#help": {
+            "left": 788,
+            "top": 334,
+            "width": 44,
+            "height": 44
+          },
+          "#open": {
+            "left": 788,
+            "top": 12,
+            "width": 44,
+            "height": 44
+          }
+        }
+      }
+    },
+    {
+      "name": "landscape",
+      "sha256": "5923978eeb89509d92939c720ddb51e306df86170f41edaf513e55bc8b5d8a9a",
+      "layout": {
+        "width": 844,
+        "height": 390,
+        "buttons": {
+          "#drive": {
+            "left": 687.328125,
+            "top": 334,
+            "width": 92.671875,
+            "height": 44
+          },
+          "#stick": {
+            "left": 12,
+            "top": 277,
+            "width": 95,
+            "height": 95
+          },
+          "#run": {
+            "left": 764,
+            "top": 251,
+            "width": 68,
+            "height": 68
+          },
+          "#audio": {
+            "left": 700,
+            "top": 12,
+            "width": 44,
+            "height": 44
+          },
+          "#cam": {
+            "left": 744,
+            "top": 12,
+            "width": 44,
+            "height": 44
+          },
+          "#help": {
+            "left": 788,
+            "top": 334,
+            "width": 44,
+            "height": 44
+          },
+          "#open": {
+            "left": 788,
+            "top": 12,
+            "width": 44,
+            "height": 44
+          }
+        }
+      }
+    },
+    {
+      "name": "settled",
+      "sha256": "28a0b10d5632056ba5f88e56aba8258dffaac0249f1c92627b1c3175f32c587a",
+      "layout": {
+        "width": 844,
+        "height": 390,
+        "buttons": {
+          "#drive": {
+            "left": 687.328125,
+            "top": 334,
+            "width": 92.671875,
+            "height": 44
+          },
+          "#stick": {
+            "left": 12,
+            "top": 277,
+            "width": 95,
+            "height": 95
+          },
+          "#run": {
+            "left": 764,
+            "top": 251,
+            "width": 68,
+            "height": 68
+          },
+          "#audio": {
+            "left": 700,
+            "top": 12,
+            "width": 44,
+            "height": 44
+          },
+          "#cam": {
+            "left": 744,
+            "top": 12,
+            "width": 44,
+            "height": 44
+          },
+          "#help": {
+            "left": 788,
+            "top": 334,
+            "width": 44,
+            "height": 44
+          },
+          "#open": {
+            "left": 788,
+            "top": 12,
+            "width": 44,
+            "height": 44
+          }
+        }
+      }
+    }
+  ],
+  "backend": {
+    "coarse": true,
+    "version": "WebGL 2.0",
+    "renderer": "WebKit WebGL",
+    "dpr": 1
+  },
+  "initialCamera": "follow",
+  "camera": "foot",
+  "audioRMS": 0.012172261552501422,
+  "final": {
+    "id": "canton",
+    "ready": true,
+    "failed": false,
+    "tile": "-1_-1",
+    "active": [
+      "-1_-1",
+      "-2_-1"
+    ],
+    "draws": 66,
+    "triangles": 65178,
+    "bytes": 10119744,
+    "width": 743,
+    "height": 343,
+    "rendered": 128,
+    "software": false,
+    "pending": 0,
+    "meshes": 793,
+    "scenes": 1,
+    "actor": "Idle",
+    "details": []
+  },
+  "complete": true
+}

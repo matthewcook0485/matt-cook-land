@@ -1,0 +1,53 @@
+{
+  "schema": "atlas.evidence/1",
+  "source": "6c155cd614e91d7b05f5743af332acfc6109770e",
+  "rollback": "45363540f25ca6e1d8ea65db3f2b2f4953e9b3d4",
+  "blender": {
+    "version": "5.3.1",
+    "officialBuild": "6dba84d904e6"
+  },
+  "babylon": "9.40.0",
+  "filesExcludingManifest": 6883,
+  "bytesExcludingManifest": 136341579,
+  "releaseContent": "3044ef3abb268bface3beb22f77cfb0b2ae78a021f62d766382bfd774ac171ad",
+  "releaseFileSHA256": "37929c0acbef6a683cffce5c21029aebc8c7527f9ce2093d29fe75f368da9f9d",
+  "entryFiles": {
+    "levels.json": "2052547f0699d2899f92bad5fb3de69ed716221806b038e99535cf3f3c617aa0",
+    "index.html": "cc563c5b218fbc28697b12f7b2e5209708e35e1ab58f660740f09419d767c962",
+    "game.css": "bc00d62060a8ef91902ac5bf8c9459a7c3f6b3099c94dcd086913b0c295f3e5e",
+    "credits.html": "76c16dc511356359c9e940e799b59a7a00fbdf3986e1f60fd5f052d58592cf79",
+    "cdla.txt": "4531a67d443284d93ffed0803df5b10634aff21c3d77e381f2d48af01d875868",
+    "BABYLON.txt": "9362ea9ea17cb221a20cbbd63f404710834cc273d2a9a7b60314fd68ab702cd6",
+    "game.js": "0f08dd5ec7d95fcee36f806eb25321abf65407aaa21f835d630cc1122e8e6e33",
+    "worker.js": "525e8cc3208f0a6b8e86ef4a59c810e9e90c8f3cf0025de6a30cebdb8cf6229a"
+  },
+  "levels": [
+    {
+      "id": "canton",
+      "title": "Canton, Illinois",
+      "file": "assets/85c33976b506d239f186142e.pack",
+      "sha256": "85c33976b506d239f186142e58a13b81c237b991b69daca9e44ab7864afd5465",
+      "bytes": 397884
+    },
+    {
+      "id": "harbor",
+      "title": "Port Aurora",
+      "file": "assets/662cccfb05e500b0f646b62c.pack",
+      "sha256": "662cccfb05e500b0f646b62c1cfee23a7c87fc41c802d364305064f7c3699c39",
+      "bytes": 1909
+    }
+  ],
+  "canton": {
+    "savedSceneInputs": 153,
+    "tileCount": 1591,
+    "registeredOutlines": 7915,
+    "prototypes": 66,
+    "discardedZeroAreaTriangles": 562,
+    "trianglesByPass": {
+      "far": 960017,
+      "mid": 2445143,
+      "near": 2740416,
+      "canopy": 324148
+    }
+  }
+}

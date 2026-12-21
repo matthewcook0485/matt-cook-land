@@ -1,0 +1,42 @@
+portrait 390 844
+switch 844 390
+rotation {
+  id: 'canton',
+  ready: true,
+  failed: false,
+  tile: '-1_-1',
+  active: [ '-1_-1' ],
+  draws: 85,
+  triangles: 77278,
+  bytes: 7126976,
+  width: 844,
+  height: 390,
+  rendered: 105,
+  software: false,
+  pending: 9,
+  meshes: 499,
+  scenes: 1,
+  actor: 'Idle',
+  details: []
+}
+landscape 844 390
+resized {
+  id: 'canton',
+  ready: true,
+  failed: false,
+  tile: '-1_-1',
+  active: [ '-1_-1' ],
+  draws: 97,
+  triangles: 87240,
+  bytes: 7269584,
+  width: 844,
+  height: 390,
+  rendered: 111,
+  software: false,
+  pending: 8,
+  meshes: 539,
+  scenes: 1,
+  actor: 'Idle',
+  details: []
+}
+settled 844 390

@@ -1,21 +1,21 @@
 {
   "name": "matt-cook-land",
+  "version": "23.0.0",
   "type": "module",
-  "version": "22.0.0",
   "private": true,
   "scripts": {
-    "author": "blender -b -Y -t 3 --factory-startup --python-exit-code 1 -P author/main.py -- author",
     "build": "node build.mjs",
-    "test": "node --test tests/*.test.js",
-    "check": "npm run build && npm test",
-    "browser": "node tests/browser.mjs"
+    "test": "node --test atlas/tests/*.test.js",
+    "verify": "node atlas/tests/geometry.mjs --release && node atlas/tests/geometry.mjs atlas/.cache/harbor --release && node atlas/tests/release.mjs",
+    "check": "npm run build && npm test && npm run verify",
+    "browser": "cd atlas && node tests/smoke.mjs"
   },
   "dependencies": {
     "@babylonjs/core": "9.40.0",
-    "esbuild": "0.25.10",
-    "three": "0.180.0"
+    "@babylonjs/loaders": "9.40.0"
   },
   "devDependencies": {
+    "esbuild": "0.25.10",
     "playwright-core": "1.62.1"
   }
 }

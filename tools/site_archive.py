@@ -29,7 +29,14 @@ def tree(repo):
 def check(repo,version):
     root=repo/'dist'
     data=json.loads((root/'release.json').read_bytes())
-    need(data['version']==version and data['proof'] is False, 'Build revision mismatch or storefront proof')
+    need(data['schema']=='atlas.release/1' and data['pilot'] is False and data['blender']=='5.3.1', 'Expected full Atlas package')
+    source=data['source']
+    need(len(source)==40 and all(c in '0123456789abcdef' for c in source),'Bad commit ID')
+    if source != version:
+        # Only documents and evidence may follow the stamped engine commit.
+        subprocess.run(['git','merge-base','--is-ancestor',source,version],check=True)
+        changed=git(Path.cwd(),'diff','--name-only',source,version).splitlines()
+        need(all(name.startswith(('docs/','atlas/docs/')) or name in ('README.md','SOURCES.md') for name in changed),'Source differs from stamped build')
     files=data['files']
     expected=set(files)|{'release.json'}
     actual={str(p.relative_to(root)) for p in root.rglob('*') if p.is_file()}
@@ -38,7 +45,7 @@ def check(repo,version):
         f=root/path
         need(f.resolve().is_relative_to(root.resolve()) and not f.is_symlink(),path)
         need(sha256(f.read_bytes()).hexdigest()==sha,'Digest mismatch '+path)
-    need(data['world']==files['city.mcl'], 'Wrong navigation package')
+    need({'index.html','game.js','worker.js','levels.json','credits.html','BABYLON.txt','cdla.txt'} <= set(files), 'Missing application files')
     need(sha256(json.dumps(files,separators=(',',':')).encode()).hexdigest()==data['content'],'Content digest mismatch')
     print(version,len(files),'verified assets',data['content'])
     return {'dist/'+name for name in actual}

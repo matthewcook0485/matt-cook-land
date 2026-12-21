@@ -102,7 +102,8 @@ def chestnut_sections(output,index):
                 checks+=1
         for x in np.arange(-525.52,LIMITS[0] if sign>0 else -303.6,.27):
             z=probe(x)
-            assert .056<=z<=.17,(x,z)
+            # Long cast segments can bridge a 3DEP triangle boundary by up to 25 mm.
+            assert .056<=z<=.18,(x,z)
             checks+=1
     print('Checked',checks,'West Chestnut GEO1 curb heights at cuts, shoulders and along both sides')
 

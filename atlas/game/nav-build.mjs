@@ -83,12 +83,15 @@ export function cantonNav() {
       ...source('replacements').active].flatMap(layer => layer.obstacles ?? []),
     ...source('frontage-collision').map(item => item.p), ...parkObjects,
     ...JSON.parse(readFileSync(new URL('../packs/canton/street-obstacles.json', import.meta.url))),
+    ...JSON.parse(readFileSync(new URL('../packs/canton/lake-obstacles.json', import.meta.url))),
+    ...JSON.parse(readFileSync(new URL('../packs/canton/verge-obstacles.json', import.meta.url))),
   ]
   const viewpoints = [
     ...game.spawns,
     ...landmarks.spawns,
     { name: 'Majestic marquee', pose: [-33, 15, -.73], description: 'Look up the west edge of Main Street toward the theatre.' },
     { name: 'Opera House Plaza', pose: [26, 10.5, 1.57], description: 'Cross the square toward the planted plaza.' },
+    { name: 'Chestnut utility lines', pose: [-432, 78.5, -1.57], description: 'Look west along the curb and overhead wires. Pole positions and service details are inferred.' },
     ...source('stops'),
   ]
   const spawns = viewpoints.map(({ id, name, description, pose, address, outlineId }) => ({

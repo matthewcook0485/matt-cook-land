@@ -228,7 +228,7 @@ export class Navigation {
 export class Traveler {
   constructor(world) {
     this.world = world
-    this.follow = false
+    this.follow = true
     this.cockpit = false
     if (!this.goto(world.data.start)) throw Error('Start point is obstructed')
   }

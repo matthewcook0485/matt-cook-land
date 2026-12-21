@@ -54,3 +54,24 @@ test('all park approaches, Wallace loop and Jones entries retain a walking line'
   }
   t.diagnostic(Object.keys(routes).length + ' routes, ' + samples + ' samples')
 })
+
+test('the north shore viewpoint has a continuous walk between wood rails and lake furniture', () => {
+  const rings = pack('lake-obstacles')
+  assert.equal(rings.length, pack('gardens').inventory.newCollisionRings)
+  const colliders = new Set(nav.obstacles.map(p => JSON.stringify(p)))
+  for (const p of rings) {
+    assert.ok(colliders.has(JSON.stringify(p)))
+    const x = p.reduce((s,v) => s+v[0], 0)/p.length
+    const y = p.reduce((s,v) => s+v[1], 0)/p.length
+    assert.ok(!world.clear(x,y), 'unregistered furnishing at '+x+','+y)
+  }
+  const { pose: [east,north] } = nav.spawns.find(s=>s.name==='Lake Canton shoreline')
+  const a = -.58689
+  for (let i=-164; i<=75; i++) {
+    for (const lateral of [-.56, 0, .56]) {
+      const x = east + i/10*Math.cos(a) - lateral*Math.sin(a)
+      const y = north + i/10*Math.sin(a) + lateral*Math.cos(a)
+      assert.ok(world.clear(x,y), 'shore path at '+x+','+y)
+    }
+  }
+})

@@ -68,3 +68,13 @@ node --test atlas/tests/parks.test.js
 ```
 
 The [walking test](../tests/parks.test.js) checks 12,747 positions on 22 lines, approach clearance and stops against the 19 fixtures. The [saved-scene check](../tests/blender-scenes.py) compares the additional park triangles by full millimetre coordinates, color and material against their exported cells, accounts for multiplicity and checks the revised stem placements, character and landmark. Millimetre rounding collapses 14 small triangles out of 33,996 across 22 new park meshes. The additive streams retain 33,982 in 17 cells.
+
+## Jones gardens and Canton lakefront
+
+The additional [gardens scene](../packs/canton/scenes/gardens.blend) adds new design work at walking height. It follows the concepts’ use of layered plant silhouettes, warm wood and ironwork. The artwork is modeled from scratch. The gazebo retains its geometry and registration, with new corbels, post collars and an open spindle band. Twelve existing benches gain scrollwork and fasteners. Staggered hydrangeas, coneflowers and folded leaves occupy the planted edges. No second bench replaces a Jones Park seat.
+
+At the north shore viewpoint the water edge and road locations follow the city data. A fictional gravel lookout has three hardwood seats, three additional ornamental trees, a slatted litter bin and timber rails. These use [14 separate collision polygons](../packs/canton/lake-obstacles.json). A 23.9 m promenade check probes three lines across the walking surface every 10 cm. The lookout does not imply a real facility, right of way or new lakeside road.
+
+The original dock geometry at Sebree and the marina determines the plank endpoints and the height of each section. Existing pile positions receive timber sleeves, wrapped line and mooring cleats. The Lakeland pier receives slats, rail infill and caps. These details do not change the old water limits or confer access across the water. Wet margins, stones, lilies, sedges and yellow flowers follow selected bank segments. Grade still comes from the city grid, including the approximate water level.
+
+The [inventory](../packs/canton/gardens.json) separates 100,235 added static triangles from six shared prototypes and 923 garden placements. The three ornamental trees share the established tree library. The [authoring recipe](../author/blender-gardens.py) can be run with the same staging command as the park recipe above, using `gardens` as the study name. The [saved-scene test](../tests/blender-scenes.py) checks the scene digest, shared models, placement counts per cell and ornamental tree locations.

@@ -1,3 +1,4 @@
+import { instruments } from './instruments.js'
 import { Navigation, Traveler, clamp } from './navigation.js'
 import { Landscape } from './sound.js'
 import { createChart } from './chart.js'
@@ -14,6 +15,7 @@ export function createGame({ cities, switchCity, graphics, time, bubble }) {
   const storage = suffix => 'atlas:' + world.data.id + ':' + suffix
   let world, player, mix = new Landscape(), drag, stick, fast, toast, hint, lock = true
   let side = 0, move = 0, lastLabel = -Infinity, currentPlace
+  const dials = instruments(controller.signal)
   const chart = createChart(visit, controller.signal)
   for (const { id, title } of cities) $('city').append(new Option(title, id))
   $('city').disabled = cities.length <= 1
@@ -67,6 +69,7 @@ export function createGame({ cities, switchCity, graphics, time, bubble }) {
   }
   function refresh() {
     const p = player, a = p.yaw + p.look
+    dials.show(world, p)
     scene.dataset.x = String(p.x)
     scene.dataset.y = String(p.y)
     scene.dataset.yaw = String(p.yaw)
@@ -146,6 +149,7 @@ export function createGame({ cities, switchCity, graphics, time, bubble }) {
   function enter(nav, heights) {
     const nextWorld = new Navigation(nav, heights), nextPlayer = new Traveler(nextWorld)
     close()
+    dials.reset()
     chart.reset()
     mix.dispose()
     mix = new Landscape()
@@ -179,6 +183,7 @@ export function createGame({ cities, switchCity, graphics, time, bubble }) {
         fast: fast !== undefined || key('ShiftLeft', 'ShiftRight', 'Space') > 0,
       })
     } else player.stride = 0
+    $('hud').classList.toggle('moving', player.stride > .12 || !!drag)
     mix.tick(player, world.data.sound, Math.min(.2, dt))
     refresh()
     return player
@@ -258,6 +263,7 @@ export function createGame({ cities, switchCity, graphics, time, bubble }) {
     fast = undefined
     $('run').classList.remove('active')
   })
+  click('localMap', map)
   click('where', map)
   click('open', map)
   click('help', guide)
@@ -318,6 +324,7 @@ export function createGame({ cities, switchCity, graphics, time, bubble }) {
       controller.abort()
       mix.dispose()
       close()
+      dials.reset()
       chart.reset()
       clearTimeout(toast)
       clearTimeout(hint)

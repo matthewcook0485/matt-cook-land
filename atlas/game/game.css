@@ -185,3 +185,96 @@ input[type=checkbox] { accent-color: var(--honey); width: 22px; height: 22px; cu
 }
 main a, main small { color: #17646b; }
 main p { color: #204241; }
+
+/* Street instruments. The heading tape and local chart stay visible in motion.
+   The secondary controls recede as the scene takes focus. */
+#hud {
+  --dial: clamp(120px, min(15vw, 23vmin), 211px);
+  --shade: drop-shadow(0 1px 2px #091615) drop-shadow(0 1px 6px #0c17189c);
+}
+#bearing {
+  position: absolute; top: max(9px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  width: clamp(245px, 35vw, 610px); height: 42px;
+  background: radial-gradient(ellipse, #0c151b55, transparent 73%);
+  filter: var(--shade);
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 9%, black 91%, transparent);
+  mask-image: linear-gradient(90deg, transparent, black 9%, black 91%, transparent);
+}
+#localMap {
+  display: grid; place-items: center; position: absolute; bottom: var(--bottom); left: var(--left);
+  padding: 0; width: var(--dial); height: var(--dial); border-radius: 50%;
+  border: 3px solid #162021; background: #263130; color: #fff;
+  box-shadow: 0 0 0 1px #e6e3d498, 0 2px 12px #141817a8;
+}
+#localMap:hover { box-shadow: 0 0 0 2px var(--honey), 0 2px 12px #141817a8; }
+#localMap::before, #localMap::after {
+  content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 50%; pointer-events: none;
+}
+#localMap::before { border: 1px solid #e0ddce99; box-shadow: inset 0 0 15px #13170fab; }
+#localMap::after {
+  background: repeating-conic-gradient(#fffce3bb 0deg 1deg, transparent 1deg 45deg);
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent calc(100% - 5px), black calc(100% - 4px));
+  mask-image: radial-gradient(circle closest-side, transparent calc(100% - 5px), black calc(100% - 4px));
+}
+#radar { position: absolute; width: 100%; height: 100%; border-radius: 50%; }
+#pointer { position: absolute; z-index: 2; width: 17%; height: 17%; filter: drop-shadow(0 1px 2px #0b1414); }
+#north { position: absolute; inset: -1px; z-index: 2; }
+#north b {
+  position: absolute; top: -10px; left: calc(50% - 10px); width: 20px; height: 20px; border-radius: 50%;
+  font-size: 12px; line-height: 20px; font-weight: 800; background: #151e1ecf; text-shadow: 0 1px 3px #111;
+}
+#hud header, #hud footer, #interact { transition: opacity .45s; }
+#hud header .glass, #hud footer .glass, #hud #interact, #hud #speed {
+  background: #0e191d54; box-shadow: 0 2px 12px #081b191c; border: none;
+  border-radius: 13px; text-shadow: 0 1px 3px #061519, 0 0 8px #0b181a;
+}
+#hud header svg, #hud footer svg { filter: drop-shadow(0 1px 2px #101616); }
+#hud button.glass:hover, #hud .actions:hover { background: #11262cc4; }
+#hud .position { padding: 0 11px; height: 44px; }
+#hud .position svg, #hud .position small, #hud .word, #hud #open::before { display: none; }
+#hud #location { font-size: 15px; font-weight: 550; }
+#hud .actions { padding: 0; }
+#hud #open { margin: 0; }
+#hud #interact { top: calc(var(--top) + 49px); min-height: 35px; font-size: 12px; }
+#hud footer { justify-content: flex-end; }
+#hud #drive, #hud #help { min-height: 44px; }
+#hud #help { width: 44px; }
+#hud #hint { font-size: 12px; padding: 5px 10px; bottom: -2px; color: #fff; }
+#hud #hint kbd { border: 0; color: #ffe6b9; padding: 0; }
+#hud #speed { bottom: calc(var(--bottom) + 51px); left: auto; right: var(--right); transform: none; color: #fff; }
+@media (pointer: fine) {
+  #hud.moving header:not(:hover), #hud.moving footer:not(:hover), #hud.moving #interact:not(:hover) { opacity: .18; }
+  #hud.moving #hint { opacity: 0; }
+}
+@media (max-width: 815px) { #hud #hint { display: none; } }
+@media (max-width: 550px) {
+  #bearing { width: min(76vw, 300px); }
+  #hud header { top: calc(var(--top) + 41px); }
+  #hud #interact { top: calc(var(--top) + 89px); }
+}
+@media (pointer: coarse), (any-pointer: coarse) {
+  #hud { --dial: clamp(94px, 28vw, 145px); }
+  #hud #localMap { bottom: calc(var(--bottom) + 145px); left: calc(var(--left) + 4px); }
+  #hud #stick { bottom: calc(var(--bottom) + 6px); }
+  #hud #interact { min-height: 42px; }
+  #hud #speed { bottom: calc(var(--bottom) + 145px); }
+  #hud #run { bottom: calc(var(--bottom) + 59px); }
+  #hud .position { max-width: calc(100% - 142px); }
+  #hud #location { max-width: 100%; }
+  #hud #toast { top: 33%; }
+}
+@media (max-height: 520px) and (pointer: coarse), (max-height: 520px) and (any-pointer: coarse) {
+  #hud { --dial: clamp(78px, 24vh, 110px); }
+  #hud #localMap { bottom: calc(var(--bottom) + 119px); }
+  #hud #interact { min-height: 39px; }
+  #hud #location { max-width: 23vw; }
+  #bearing { width: 36vw; }
+}
+@media (max-height: 346px) and (pointer: coarse) {
+  #hud #localMap { bottom: calc(var(--bottom) + 12px); left: calc(var(--left) + 112px); }
+}
+#scene[data-camera="follow"] + #hud #hint,
+#scene[data-mode="car"] + #hud #hint { display: none; }
+@media (min-width: 816px) {
+  #hud #hint { left: calc(var(--dial) + 16px); transform: none; }
+}

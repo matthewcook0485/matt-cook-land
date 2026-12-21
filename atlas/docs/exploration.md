@@ -1,6 +1,6 @@
 # Exploring a level
 
-Start in first person and drag to look. The compass points in the direction you are facing on a north-up map. Press **M** or tap the map icon. Search by street, landmark, business or an outline number such as `#3227`. Use the zoom controls or mouse wheel, drag to pan and tap a clear point to visit. Gold dashes show municipal boundaries. Water, trees, walls and the outer edge of the level constrain movement. A tap inside an obstacle may move the visitor up to 20 m to find a safe landing. All visits are outdoors.
+Drag to look around. Use **C** to switch between first person and follow view. The compass follows the camera. The round local map turns with you, keeping its N marker toward north. Tap it to open the north-up street atlas. Press **M** or tap the map icon. Search by street, landmark, business or an outline number such as `#3227`. Use the zoom controls or mouse wheel, drag to pan and tap a clear point to visit. Gold dashes show municipal boundaries. Water, trees, walls and the outer edge of the level constrain movement. A tap inside an obstacle may move the visitor up to 20 m to find a safe landing. All visits are outdoors.
 
 Open the field guide with **?** or the sliders icon. The graphics profile and saved position are local to the current browser and level. A saved position records east, north and heading. Returning puts you on foot. The optional fictional habitat is off by default. Dusk, the habitat layer and the sound switch reset when a new level opens.
 

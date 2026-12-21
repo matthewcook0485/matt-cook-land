@@ -12,6 +12,12 @@
   <canvas id="scene" tabindex="0" aria-label="City view. Use WASD to move and drag to look around."></canvas>
 
   <div id="hud">
+    <canvas id="bearing" aria-hidden="true"></canvas>
+    <button id="localMap" title="Open city map (M)" aria-label="Local map, open destinations">
+      <canvas id="radar" width="360" height="360"></canvas>
+      <span id="north"><b>N</b></span>
+      <svg id="pointer" viewBox="0 0 26 30"><path fill="#fffbed" stroke="#151f21" stroke-width="2" d="M13 2 23 27 13 22 3 27Z"/></svg>
+    </button>
     <header>
       <button class="position glass" id="where" aria-label="Open city map">
         <svg class="compass" viewBox="0 0 44 44" aria-hidden="true">

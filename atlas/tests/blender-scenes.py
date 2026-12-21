@@ -91,3 +91,47 @@ for key in sorted(set(wanted)|{cell(x,y) for x,y,_,_ in moved}):
 for x,y,u,v in moved:
     assert locations[x,y]==0 and locations[u,v]==1
 print(f'Verified {len(ids)} park meshes, {retained}/{raw} triangles after quantization, {len(wanted)} cells, {len(moved)} replanted stems')
+
+# Check the additional shore scene against the shipping cell layout. The
+# botanic families have their own names so no unrelated extras can enter.
+scene=open_scene(pack/'scenes/gardens.blend')
+inventory=json.loads((pack/'gardens.json').read_text())['inventory']
+prototypes={}
+points=Counter()
+ornament=Counter()
+static=0
+for o in scene.objects:
+    if 'model' in o:
+        name=o['model']
+        assert name in index['models'] and name.startswith('Street Garden ')
+        prototypes[name]=len(o.data.loop_triangles)
+        assert 0<index['models'][name]['triangles']<=prototypes[name]
+    elif 'prototype' in o:
+        name=o['prototype']
+        for vertex in o.data.vertices:
+            x,y,z=vertex.co
+            points[cell(x,y),name]+=1
+            if name.startswith('Tree '):
+                ornament[cell(x,y),name,round(x,2),round(y,2)]+=1
+    else:
+        static+=len(o.data.loop_triangles)
+assert static==inventory['staticTriangles'] and sum(prototypes.values())==inventory['prototypeTriangles']
+assert sum(ornament.values())==inventory['ornamentalTrees']
+for key,tile in index['tiles'].items():
+    supplied=tile.get('near',{}).get('instances',{})
+    for name in prototypes:
+        assert supplied.get(name,0)==points[key,name],(key,name)
+for key in {k for k,_,_,_ in ornament}:
+    item=index['tiles'][key]['mid']
+    body=gzip.decompress((folder/item['file']).read_bytes())
+    _,triangles,groups,_=struct.unpack_from('<4sIII',body)
+    offset=16+groups*32+triangles*40
+    for model,n in item['instances'].items():
+        if model.startswith('Tree '):
+            for j in range(n):
+                x,_,z=struct.unpack_from('<3f',body,offset+28*j)
+                record=(key,model,round(x,2),round(-z,2))
+                if record in ornament:ornament[record]-=1
+        offset+=28*n
+assert not any(ornament.values())
+print('Verified',len(prototypes),'botanical and shore prototypes and',sum(points.values()),'additional placements')

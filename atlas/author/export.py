@@ -220,7 +220,7 @@ def run(args):
     compiler.write()
     if not args.no_shadows:
         from geometry_sun import bake_shadows
-        bake_shadows(args.dest, ROOT / "cities/canton/life.webp")
+        bake_shadows(args.dest, ATLAS / "packs/canton/crown.webp")
 
 
 if __name__ == "__main__":

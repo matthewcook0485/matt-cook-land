@@ -80,7 +80,8 @@ def bake_shadows(dest, leaf):
         raise ValueError("Need a square RGBA cutout")
     rgba = np.empty(len(image.pixels), dtype=np.float32)
     image.pixels.foreach_get(rgba)
-    alpha = np.rint(rgba[3::4]*255).astype(np.uint8)
+    # Blender's first scanline is the bottom; the browser uploads without a flip.
+    alpha = np.rint(rgba[3::4].reshape(image.size[1],-1)[::-1]*255).astype(np.uint8, order="C")
     bake.sun_mask(alpha.ctypes.data, image.size[0])
     maps = {}
     density = Counter(index["outlines"].values())
@@ -139,4 +140,4 @@ def bake_shadows(dest, leaf):
 
 if __name__ == "__main__":
     target = Path(sys.argv[sys.argv.index("--")+1]).resolve()
-    bake_shadows(target, HERE.parents[1]/"cities/canton/life.webp")
+    bake_shadows(target, HERE.parent/"packs/canton/crown.webp")

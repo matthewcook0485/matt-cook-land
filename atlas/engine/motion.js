@@ -70,5 +70,13 @@ void main(){
   // Keep mid-distance silhouettes legible against the projected tree
   // line. The old all-sky end colour bleached overlapping land and crowns.
   float veil=min(fog*(.22+.78*fog),k==4?.12:.31);
-  gl_FragColor=vec4(mix(rgb,air,veil),1.);
+  vec3 display=mix(rgb,air,veil);
+  #ifdef CUTOUT
+  // Resolve distant crossed crowns into the same shaded woodland palette
+  // as the projected skyline, even on the sun-facing side of a leaf fan.
+  vec3 distant=mix(vec3(.172,.228,.155),vec3(.31,.358,.211),frond.g);
+  distant*=mix(vec3(1.),vec3(.48,.43,.57),dusk);
+  display=mix(display,distant,smoothstep(89.,180.,d)*.89);
+  #endif
+  gl_FragColor=vec4(display,1.);
 }`

@@ -27,8 +27,14 @@ The Sites source remote accepted the initial transition in two fast-forward push
 
 Version 19 used GitHub ffb56ebd83c91cfd08e27202541fd86907e8b210 and Sites source 6362474f285d3dad5cab811d1f59e2c89fe7349d. Preserve its history. It predates the restriction on inferred rooms. A recovery deployment must also pass the current eligibility gate. Rebuild any earlier code with the current closed-room policy before serving it again.
 
-## Current rollback for the neighborhood pass
+## Earlier rollback for the neighborhood pass
 
 Keep [v20 source](https://github.com/matthewcook0485/matt-cook-land/tree/4ae10d5adfcda23602b419f33102c1150da6174d) with the public Sites version 20 at source `df36b5a0368fc3656ffc49a0270cfb3fa80e7151`. The release manifest SHA-256 is `b9a513d480b38fbca5179667e99549021cc03eeee1ae4699ea7c6910d61a7f08`. The 1,623-member archive SHA-256 is `9851d66f86de43829147475e8e29c257ba83f7659c9b6ab063ab315c0af62c08`. The six former rooms must stay closed.
 
 Run the [corridor and clearance checks](frontages.md) before advancing. The saved viewing positions make it possible to compare the same camera on each release.
+
+## Rollback for the citywide exterior pass
+
+Preserve public Sites **version 21**, Sites source `f3eb0a7ef1b81ee7bff1871fd808a033e9749da3` and [GitHub f58abf4](https://github.com/matthewcook0485/matt-cook-land/tree/f58abf4d879c3e27a3c39c6ad17818a0cb34b30d). The manifest SHA-256 is `069335627e4e35132260c7be7ba0872b0f7fb1a7b766543e2a6287cdda8cea50`. The 1,623-member archive SHA-256 is `eb1eb29e31323097536d511f15f0444f8e4b1ece13842841366e1cdafc4f35ae`. The six former interiors remain closed.
+
+If recovery is necessary, redeploy that saved version to the same public site and verify its manifest and browser routes against the clean v21 build. Keep both Git histories intact. A temporary staging push to the Sites source is never a deployment target.

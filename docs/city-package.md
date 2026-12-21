@@ -17,10 +17,15 @@ All lengths are metres. In Blender, +X points east, +Y points north and +Z point
 | rooms.json | Use an empty list or omit the file when there are no approved public visits. Canton uses an empty list. |
 | interior-audit.json | Decisions by room ID. Required for indoor access. A closed record may have a matching outdoor information point. |
 | square.json, life-obstacles.json, landmarks.json, yards.json, access.json | Optional obstacle polygons. The square file can include raised octagonal decks with absolute heights, step boxes and ramps. Landmarks can add spawns. |
+| parks.json, stoops.json, trade.json | Optional `obstacles` arrays containing independent rings in city coordinates. Trade `names` maps outline IDs to invented display names and sets the fictional flag on those records. Route and design ledgers can remain in source. |
 | life-sound.json | Optional [east, north, radius, kind] zones. Supported environments are park, rail, water and road. Other procedural cues cover footfalls, the engine and the horn. |
 | Map image, life.webp | North-up map image and RGBA foliage card for leaf materials. Use cleared imagery. Provide the map as a single local JPEG, PNG or WebP. The avatar defaults to matt.glb. A replacement GLB must have Idle, Walk and Run clips. Supply the new city’s credits.html and update the source register. The package test stages a second city with a different map, avatar name, obstacle, spawn and outdoor interaction. |
 | scenes/*.blend | Production mesh libraries. The compiler opens each source in turn with script auto-execution disabled. One active scene per file. Apply modifiers and convert curves to meshes before saving. |
 | square-walk.json, drive-check.json | Optional replay path and fixed-time driving phases. The sample city's checkStart faces its QA landmark and checkTiles holds the crossing IDs. Omit these for a new city without a recorded route. |
+
+## Streaming additions
+
+The optional `skyline` field is a base64 square raster with two cells per terrain interval. The high bit indicates canopy. Seven lower bits hold height above grade in half metres. The compiler derives it from the outline table and the emitted tree placements. Unsupported grid sizes omit it. Window pane indices 16 through 19 are worker-side corner markers on decoded glass. The shared triangle files retain the original paint IDs and 40-byte stride.
 
 ## Art conventions
 

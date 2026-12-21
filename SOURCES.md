@@ -2,6 +2,10 @@
 
 Canton is a reconstruction spanning multiple dates. It uses the Canton World Design package, the street atlas, habitat sheets, aligned data, 2025 aerial imagery and the project's block studies through [the v16 source](https://github.com/matthewcook0485/matt-cook-land/tree/d2145707429c3a996506f121613af8501ac2f875). The design archive SHA-256 is `b2356e9fca4032c29fb09d8a0b6c73ccff1b9b970dea14051878aebe8fdee4e7`. The complete archive and private delivery links are unnecessary to rebuild. The original [source register](docs/v16/SOURCES.md) and [field notes](docs/v16/) describe earlier releases. Their interface directions and measurements refer to those releases.
 
+## Release 22 exterior art
+
+Sebastian supplied Blender batches 06–10. The [50 inferred studies](docs/v22/frontages.md) were adapted against existing game outlines. The [normalized design records](cities/canton/frontages.json) include batch hashes. This pass excludes source parcel geometry, county slabs, the misaligned 2019 imagery, private images and interiors. Grounds, park treatments, fictional businesses and assignments to commercial or domestic styles are original exterior design work. See [the class inventory](docs/v22/art-direction.md) and [trade decisions](cities/canton/trade.md). The older evidence statistics below describe input coverage and remain separate from the new design choices.
+
 ## Geographic data
 
 - [US Census Bureau TIGER/Line 2026](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html) supplied municipal outlines for GEOID 1711007 and road topology. The two parts and seven exclusion rings cover about 23.06 km². The game carries additional land within the 5.25 km deck. Its 1,598 connected road links span about 231.08 km including surroundings and game connections. Widths, access, turn rules, signs and fixtures vary in confidence. The separate Lake Breeze Drive area includes road and terrain. No source building centroid lies in that component.

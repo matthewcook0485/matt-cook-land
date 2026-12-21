@@ -181,7 +181,10 @@ def build():
     for rings in data['water']:add(rings[0])
     landings=[rectangle(*s['pose'],1.46,1.46) for s in sites['spawns']]
     for x,y,*_ in sites['diamonds']:add(rectangle(x,y,0,6,6))
-    result=dict(obstacles=[],parks={})
+    result=dict(obstacles=[],parks={},routes=ROUTES)
+    # Fixtures at the end of the approach must clear the existing track too.
+    loop_way = Index()
+    for p in segments(sites['wallace'],2.55): loop_way.add(p,p)
     jones(rng)
     result['parks']['Jones Park']=dict(beds=6,baskets=12)
     for name,route in {**ROUTES,'Wallace loop':sites['wallace']}.items():
@@ -202,10 +205,13 @@ def build():
                 if loop and i%3: continue
                 for k,kind in enumerate(('bench','bed','lamp') if side==1 else ('bed','lamp')):
                     u=length*(.29+.31*k)
+                    # Pull the final bed upslope to keep the brick edging off the track.
+                    if name=='Wallace entrance' and i==1 and kind=='bed' and side==1:u-=.33
                     v=side*(width/2+(.91 if kind=='bed' else .66))
                     f=g.local(u,v,0 if side==1 else pi)
                     w,d={'bench':(1.97,.7),'lamp':(.38,.38),'bed':(2.03,1.0)}[kind]
                     p=rectangle(f.x,f.y,-f.a,w/2,d/2)
+                    if name=='Wallace entrance' and loop_way.occupied(p):continue
                     if blocks.occupied(p) or any(crosses(p,q) for q in landings) or abs(ground(*p[0])-ground(*p[2]))>.23:continue
                     add(p)
                     stats[kind]+=1

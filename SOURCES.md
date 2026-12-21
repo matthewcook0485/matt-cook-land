@@ -2,6 +2,12 @@
 
 Canton is a reconstruction spanning multiple dates. It uses the Canton World Design package, the street atlas, habitat sheets, aligned data, 2025 aerial imagery and the project's block studies through [the v16 source](https://github.com/matthewcook0485/matt-cook-land/tree/d2145707429c3a996506f121613af8501ac2f875). The design archive SHA-256 is `b2356e9fca4032c29fb09d8a0b6c73ccff1b9b970dea14051878aebe8fdee4e7`. The complete archive and private delivery links are unnecessary to rebuild. The original [source register](docs/v16/SOURCES.md) and [field notes](docs/v16/) describe earlier releases. Their interface directions and measurements refer to those releases.
 
+## Atlas materials and additions
+
+The current application bundles Babylon.js and its glTF loader under Apache-2.0. The license is included in the package. Material photographs of asphalt, concrete, grassy ground, bark, bricks and slates, the associated normal maps and an upper sky sample come from [Poly Haven](https://polyhaven.com/license) under CC0. [The asset catalog](atlas/packs/shared/surfaces.json) records creator credits, asset URLs, retrieval dates, license links and SHA-256 values. Runtime WebP files are included. Recheck conversion using [the optional converter](atlas/author/surfaces.mjs) and matching source JPEGs with FFmpeg 7.1.5 and libwebp.
+
+These materials document no Canton property. The garden beds, original deciduous crowns, roadside fittings, porch ornament, shop furnishings, utility poles, graphite sedan, shore overlook and Port Aurora are authored interpretations. A visual goal does not establish local geography. Illustrative references, private photographs, parcel extracts and source interiors are excluded from the application. Exterior measurements and source support are reported separately in the [audit](atlas/docs/fidelity.md). Existing public data attributions below still apply.
+
 ## Release 22 exterior art
 
 Sebastian supplied Blender batches 06–10. The [50 inferred studies](docs/v22/frontages.md) were adapted against existing game outlines. The [normalized design records](cities/canton/frontages.json) include batch hashes. This pass excludes source parcel geometry, county slabs, the misaligned 2019 imagery, private images and interiors. Grounds, park treatments, fictional businesses and assignments to commercial or domestic styles are original exterior design work. See [the class inventory](docs/v22/art-direction.md) and [trade decisions](cities/canton/trade.md). The older evidence statistics below describe input coverage and remain separate from the new design choices.
@@ -25,7 +31,7 @@ The [access register](cities/canton/interior-audit.json) records the evidence, c
 
 The game includes original modeling, synthetic audio and the project's existing approved rigged Matt export. Original private photographs are excluded. Reference photographs and property listings remain with their publishers. No commercial street imagery, private parcel exports, contact lists or protected reference files are bundled. Later material should be checked by feature, capture date, confidence and rights before changing the source record. A research index or a historic address alone does not establish a contemporary facade.
 
-The 11 km envelope, ribs, deck collar and lock geometry follow the fictional design package. The car, speed behavior, interactive scenes and sounds are illustrative. Three.js is distributed with its MIT notice as THREE.txt in the site build.
+The 11 km envelope, ribs, deck collar and lock geometry follow the fictional design package. The car, speed behavior, interactive scenes and sounds are illustrative. The archived v22 distribution included Three.js under the MIT license.
 
 The two files in Sebastian’s v16 audit matched the earlier review byte for byte. The 348-row candidate and mismatch table has SHA-256 `3e2ddb7b32e088c2b0e7d257b88ace8413f1d8ff065f7cf443638022d60c5c4e`. The district summary has 15 rows and SHA-256 `646e09a0ee5e0ef327332dda71f27f99bf990d4dcc418512f8e6ac8b9fd35ef3`. The tables use different matching relationships and have empty cells. Neither row count establishes a count of missing buildings. Historical imagery and plans can supply earlier context. For the school placement the aligned 2025 orthophoto and the 2022 height study supersede the unregistered 2019 interpretation.
 

@@ -1,0 +1,5 @@
+first ms 987.6000000000931
+walk median and p95 for interval ms, calls, triangles, callback ms [(108.5, 250), (82.0, 84), (127090.0, 130726), (7.7, 18)]
+{"x":-19.910130111524165,"z":29.343198943832984,"name":"North Main Street","dist":6.141455590151185,"yaw":3.141592653589793,"driving":false}
+drive median and p95 for interval ms, calls, triangles, callback ms [(83.0, 233), (75.0, 84), (88356.0, 95524), (10.95, 18.8)]
+{"x":-28.512927975883546,"z":-1.8996708904026685,"name":"North Main Street","dist":1.2734020426296968,"yaw":3.379083305012764,"driving":true}

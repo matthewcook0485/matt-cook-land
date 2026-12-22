@@ -1,0 +1,8 @@
+East Walnut · cottages motion m 7.52
+East Walnut · porches motion m 0.0
+Eastern works motion m 5.47
+West open ground motion m 4.45
+Main · looking west motion m 0.0
+Theater wall x -41.19558710917026
+City Hall · east entrance motion m 0.0
+Depot · Fourth Avenue motion m 0.0

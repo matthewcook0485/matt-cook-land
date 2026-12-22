@@ -1,21 +1,27 @@
 {
-  "name": "matt-cook-land",
-  "version": "23.0.0",
-  "type": "module",
-  "private": true,
+  "name": "city",
+  "version": "1.0.0",
+  "description": "",
+  "directories": {
+    "test": "tests"
+  },
   "scripts": {
-    "build": "node build.mjs",
-    "test": "node --test atlas/tests/*.test.js",
-    "verify": "node atlas/tests/geometry.mjs --release && node atlas/tests/geometry.mjs atlas/.cache/harbor --release && node atlas/tests/release.mjs",
-    "check": "npm run build && npm test && npm run verify",
-    "browser": "cd atlas && node tests/smoke.mjs"
+    "test": "node --test",
+    "build": "vite build"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matthewcook0485/matt-cook-land.git"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/matthewcook0485/matt-cook-land/issues"
+  },
+  "homepage": "https://github.com/matthewcook0485/matt-cook-land#readme",
   "dependencies": {
-    "@babylonjs/core": "9.40.0",
-    "@babylonjs/loaders": "9.40.0"
-  },
-  "devDependencies": {
-    "esbuild": "0.25.10",
-    "playwright-core": "1.62.1"
+    "three": "^0.188.0",
+    "vite": "^8.4.5"
   }
 }

@@ -1,0 +1,16 @@
+TIGER samples, p50/p90, fraction within 10 m 6342 [0.38680625 3.31603941] 0.9224219489120151
+ordinary total, lidar, road centerline intersects, invalid 6943 [6514    0    0]
+industrial total, lidar, road centerline intersects, invalid 58 [58  0  0]
+downtown total, lidar, road centerline intersects, invalid 99 [89  0  0]
+named total, lidar, road centerline intersects, invalid 56 [55  0  0]
+water polygons, reference ha, mapped ha, area IoU 5 132.7 146.3 0.682
+TIGER samples, p50/p90, fraction within 10 m 632 [0.45004025 1.9996205 ] 0.9604430379746836
+downtown total, lidar, road centerline intersects, invalid 99 [89  0  0]
+named total, lidar, road centerline intersects, invalid 24 [23  0  0]
+ordinary total, lidar, road centerline intersects, invalid 354 [323   0   0]
+industrial total, lidar, road centerline intersects, invalid 8 [8 0 0]
+TIGER samples, p50/p90, fraction within 10 m 916 [0.02846491 1.51519842] 0.962882096069869
+downtown total, lidar, road centerline intersects, invalid 138 [0 0 0]
+ordinary total, lidar, road centerline intersects, invalid 647 [0 0 0]
+industrial total, lidar, road centerline intersects, invalid 6 [0 0 0]
+named total, lidar, road centerline intersects, invalid 1 [0 0 0]

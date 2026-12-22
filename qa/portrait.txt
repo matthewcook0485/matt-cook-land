@@ -1,0 +1,4 @@
+first render ms 896.5 12 frames 2.605581820999987
+mobile North Main Street {"survey.1.canton":"{\"x\":-19.910130111524165,\"z\":34.205669144981414,\"name\":\"North Main Street\",\"dist\":6.141455590151185,\"yaw\":3.141592653589793,\"driving\":false}"}
+[17, 33, 50, 50, 50, 50, 50, 50, 50, 50, 50, 67, 67, 67, 67, 67, 67, 67, 83, 83, 117, 117, 133]
+touch North Main Street · 0 mph {"visited.canton":"[\"Jones Park|0.3260803749897532|-0.3720155482062921\"]","survey.1.canton":"{\"x\":-19.910130111524165,\"z\":34.205669144981414,\"name\":\"North Main Street\",\"dist\":0,\"yaw\":3.2712951907457053,\"driving\":true}"}

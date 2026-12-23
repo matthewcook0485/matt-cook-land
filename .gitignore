@@ -1,11 +1,8 @@
 node_modules/
-.venv/
-data/raw/
-assets/trim/
-public/city/
 dist/
-__pycache__/
+public/decoders/
 qa/
-data/cache/
-stage/
-*.zip
+*.log
+.env
+.env.*
+!.env.example

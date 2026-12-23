@@ -1,61 +1,100 @@
-# Matt Cook Land | Canton, Illinois
+# Canton, Illinois — open-world explorer
 
-A browser driving game and GIS compiler for Canton, Illinois. See verification notes for measured performance and remaining limitations.
+Walk or fly through the whole municipality of Canton, IL (about 9.8 km × 7.7 km) in a
+desktop or mobile browser. It streams **Google Photorealistic 3D Tiles** (real photogrammetry) through
+[`3d-tiles-renderer`](https://github.com/NASA-AMMOS/3DTilesRendererJS) on Three.js/WebGL2, so the entire
+town is reachable and nothing is baked into the repository.
 
-## Run the included build
+Exploration only: no traffic, missions or NPCs. Walking collides with the streamed geometry (walls, ground,
+steps); flying keeps a minimum altitude and stops at walls.
 
-The downloadable archive contains the compiled game. For a Git checkout with release/SHA256SUMS run python3 scripts/artifact.py to restore dist from the checksummed release parts. You can also rebuild from source below. Use Python 3 and serve the contents of dist at the root of a local HTTP server.
+## Run it
 
-    python3 -m http.server 8181 --bind 127.0.0.1 --directory dist
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # production bundle in dist/
+```
 
-Open http://127.0.0.1:8181/ in a modern desktop browser with WebGPU or WebGL2. The car starts on North Main Street, west of Jones Park, facing south along the one-way street. WASD or arrows drive, Space is the handbrake, T changes lighting, C changes distance, R resets and dragging the view orbits. Stats opens the telemetry overlay. Photo followed by Save photo exports a frame. Use ?seamtest to run the browser crossing test. Reload without the query to drive normally.
+Node 24 or newer. On first launch choose a source:
 
-## Rebuild the downtown slice, then the city
+| Source | Needs | Quality |
+| --- | --- | --- |
+| **Google Photorealistic 3D Tiles** | A Google Maps Platform API key with the **Map Tiles API** enabled and billing on | Best: textured photogrammetry |
+| **Cesium ion · Google Photorealistic** | A free Cesium ion token with access to asset `2275207` | Same imagery via ion |
+| **Open aerial** | Nothing | USGS aerial imagery over AWS terrain tiles; no buildings, so it looks like a satellite map |
 
-Use Linux x86-64, Python 3.12, Node 24 and curl. The npm Basis compressor includes a native Linux executable. Install only from trusted registries.
+Keys live only in the browser (`sessionStorage`, or `localStorage` if you tick *Remember*), are sent only to
+Google or Cesium, and never appear in the URL. **Menu → Forget saved keys** clears them. Restrict the Google
+key to your site's address (HTTP referrers) in the Cloud console. For a private deployment you can bake keys in
+with `VITE_GOOGLE_MAPS_API_KEY` / `VITE_ION_TOKEN` (see `.env.example`); anything built into a public bundle is
+visible to visitors, so only do that with a referrer-restricted key.
 
-    python3 -m venv .venv
-    .venv/bin/pip install -r requirements.txt
-    npm ci
-    npm run fetch:gis
-    npm run build:textures
-    npm run build:city -- --slice=downtown
-    npm run build
-    npm test
+## Controls
 
-For the expanded full build, run these after the downtown checks.
+| | Desktop | Touch |
+| --- | --- | --- |
+| Move / look | `W A S D` + mouse (click to capture) | left thumb moves, right thumb looks |
+| Sprint / jump / descend | `Shift` / `Space` / `C` | on-screen buttons |
+| Walk ↔ fly | `F` | top button |
+| Overview / city tour | `O` / `T` | menu |
+| Street View here | `V` | menu |
+| Menu, minimap zoom | `Tab`, `M` | menu, tap minimap |
 
-    npm run fetch:gis -- --full
-    npm run build:city -- --slice=full
-    npm run build
-    npm test
-    python3 scripts/audit.py
+The menu also has a street search (266 named streets), time of day (open-aerial source), field of view,
+quality and a performance overlay.
 
-Production code, build scripts and regression tests are in this directory. The standalone ZIP includes the generated dist folder and cached public vector inputs. The GitHub source checkout fetches its own inputs. Place the four archived public vector files in data/raw before fetching for the recorded data vintage. Public feeds change. Without the optional DNR copy, the statewide Microsoft layer supplies the fallback. To force a clean build, use an empty output and cache directory. Per-cell resume metadata is stored under data/cache. Keep the output and cache paired.
+## Street View
 
-The GIS snapshots are public source extracts. SHA-256 values are in evidence/sources.txt. USGS n41w091 is fetched separately, roughly 454 MB. The full build also requires n41w090, about 441 MB. The upstream current elevation URL is mutable. Recheck its hash when reproducing. With no cache, fetch tries Overture Maps first. If unavailable, it uses Microsoft US Building Footprints from the Illinois archive. For the recorded run the Microsoft clip from Illinois DNR had priority over the statewide archive. OSM has priority for shared footprints. For a different city update the ENU origin in gis.py, fetch bounds, elevation tiles and city-specific landmark positions before running. Geometry uses metres and negative Z points north.
+Google does not permit scraping Street View imagery, so the game does not copy it into the world. Instead
+**Street View here** opens Google's own panorama at your exact position and heading: embedded in-page when you
+use a Google key (Maps Embed API), otherwise as a keyless link to Google Maps.
 
-The packer emits meshopt GLBs with shared KTX2 references in material extras. The tailored worker reads this non-indexed layout only. Generic viewers can show vertex colors without the runtime material assignments. The collision format starts with MCL1, signed chunk coordinates, unsigned grid dimension and hull count, followed by row-major float32 grid heights. Each hull stores float32 bottom and top, uint32 vertex count and float32 XZ pairs. All fields are little endian.
+## Performance
 
-## Data and licensing
+* Tiles stream by screen-space error, so the whole town can be seen from the overview while only nearby
+  detail is loaded. Draco/KTX2 decoding runs in workers.
+* Quality level (Low → Ultra) is chosen from device class and memory and sets tile detail, cache size and
+  download concurrency. The default *Auto* adds a frame-time governor that first lowers render resolution (down
+  to 50 %), then tile detail, and restores both only after sustained headroom.
+* Mobile uses smaller caches, unloads tiles aggressively and skips mipmaps.
+* The shipped bundle is about 1.2 MB of JavaScript (≈340 KB gzip) plus the decoders; all city data is streamed.
 
-- © OpenStreetMap contributors, ODbL 1.0. https://www.openstreetmap.org/copyright . Overpass JSON snapshot retrieved via overpass.private.coffee. The cached downtown data reports 2026-06-01.
-- Microsoft US Building Footprints under ODbL 1.0. https://github.com/microsoft/USBuildingFootprints . Includes the 2021 Illinois archive extract and the public Illinois DNR statewide building footprint service extract, recorded in the Canton archive on 2026-12-20. No assessor or personal ownership records are used.
-- The merged database, including road graph and derived spatial data, is available under ODbL 1.0. https://opendatacommons.org/licenses/odbl/1-0/
-- USGS 3D Elevation Program, 1/3 arc-second DEM, n41w091 and n41w090, public domain. Native CRS NAD83 geographic. The sample lookup treats WGS84 as NAD83 at DEM resolution. Absolute sampled elevation at the gazebo is 201.3564 m. Graded terrain is rebased at that point.
-- US Census Bureau TIGER/Line 2025 Illinois places, public domain. Canton bounds are west -90.085797, south 40.531437, east -89.969763, north 40.600745. The requested rectangle misses part of the municipality. The expanded input envelope runs from -90.10 to -89.955 and 40.50 to 40.615. The 63 by 53 compiled cells include the municipality and the requested rectangle. OSM placed the airport as far west as -90.0854271 and Lakeland Park as far north as 40.596914. See the coverage notes below.
-- Original code and generated trim sheets are MIT licensed. Third party software retains its own license. Three.js and Vite use MIT. Rapier and Basis Universal use Apache 2.0. meshoptimizer and glTF Transform use MIT.
+## Honest limits
 
-## Verification and limitations
+* **Photorealism comes from Google's tiles, not from this code.** Canton is a small town; Google's coverage
+  there is photogrammetry from aerial imagery, which is detailed from the air and softer at street level
+  (flat facades, melted trees and vehicles). It is not GTA V-class modelled art, and this project does not claim
+  to be.
+* **What has been verified.** Type-checking, unit tests, and an end-to-end suite in headless Chrome
+  (`npm run test:e2e`) that runs the real bundle against *mocked* Google, Terrarium and USGS services: key flow,
+  tile streaming through the auth plugin, ground calibration, walking, wall collision, jumping, flying,
+  Street View URLs, bad-key handling, the keyless source and touch controls. The mock uses SwiftShader (software
+  WebGL), so there are no real frame-rate measurements.
+* **What has not been verified.** The real Google tile coverage and look of Canton, real-device frame rates, and
+  the USGS imagery's maximum zoom for Canton were not checkable without network access and a key.
+* The street names come from the OpenStreetMap-derived road data kept from the earlier version of this
+  repository; landmarks beyond the central park are not hard-coded.
 
-All 6,678 GLBs in the full build passed glTF Validator and meshopt round-trip checks. The compiler emits up to seven material groups. The full grid contains 677 field cells. See evidence/full-stats.txt and evidence/full-checks.txt for counts, bytes and automated results. The archived first downtown proof used 256 footprints and 644 road or path segments. The final downtown slice occupies 6,375,588 detail GLB bytes, 346,908 HLOD bytes and 84,640 collider bytes. The full city uses 195,892,457 bytes including metadata and shared textures.
+## Attribution and terms
 
-The Overture CLI reached the release catalog but failed on S3 DNS. The full merge used 543 OSM footprints, 7,205 additions from the DNR-hosted Microsoft clip and 43 more from the state archive. Only one height was present. The others are inferred. These counts include structures intersecting a tile boundary, deduplicated across tiles. The input OSM export covers nodes and ways. Relation holes and grade-separated intersections need further work. Neighborhood names outside downtown are directional estimates.
+Using Google tiles requires keeping Google's attribution visible (the credits line shows what the tileset
+reports) and following the [Map Tiles API policies](https://developers.google.com/maps/documentation/tile/policies),
+including showing the Google logo where your product's terms require it. Open mode credits the USGS National
+Map, AWS Terrain Tiles (USGS 3DEP, SRTM, and others) and OpenStreetMap contributors (ODbL) for street names.
 
-Jones Park has an approximate gazebo, paths and lamps. Big Creek Park and Wallace Park are present in the input. The expanded area includes Lakeland Park, the airport runways and rail corridor. Athletic Park is not named in the downloaded OSM ways. The park district lists 900 North First Avenue at https://cantonpark.org/athletic-park/ and the local OSM extract has several baseball pitches near that street. The individual park boundary is unverified. No unlicensed parcel or imagery data is bundled.
+## Development
 
-Three downtown return trips registered 12, 24 and 36 evictions. Each return had 57 live streamed geometries and 12,025,260 attribute bytes. The full-city test loaded 49 cells including nine collider sets. The cloud browser selected WebGL2 and reported 60 to 70 draws at spawn and about 1 to 3 FPS at 1363 by 936. This misses the performance target. Tracked GPU assets measured 31.5 MiB. The streamer restricts geometry allocations to 64 MiB, which does not bound all browser memory. The 390 by 844 test verified touch layout and Gas input in an iframe. Physical mobile devices, iOS Safari, WebGPU, full memory and long-session timing remain unverified.
+```
+src/world.ts     tile sources, frame placement, ground/wall probes
+src/player.ts    walk/fly physics against a Terrain interface, scripted tour flights
+src/quality.ts   quality levels and the frame-time governor
+src/main.ts      boot, render loop, height calibration
+tests/unit       node:test (npm test)
+tests/e2e        headless-Chrome suite with mocked services (npm run test:e2e)
+tools            street extraction and decoder copy scripts
+```
 
-The 36 traffic cars follow directed segments with basic stop logic. Within 30 metres, moving vehicles use Rapier dynamic bodies with velocity control. Parked cars use kinematic bodies. Traffic can jump at lane transitions and only mapped control nodes have rules. Rooflines, sidewalks, porches, trim, parking, the theatre and City Hall are approximations. Some details can intersect. The airport has marked strips and the generic industrial generator applies to mapped hangars. A surveyed hangar inventory is unavailable. Traffic signs and lamps use simplified models. The TSL window shader approximates room walls, curtains and blinds. The wet road uses roughness variation with no screen-space reflection pass. WebGPU uses a tinted neutral PMREM and bloom, with a cheaper WebGL2 lighting path. Height-dependent fog and the sky tint blend continuously. Full-quality reflections, complete prop coverage and 30–60 FPS on target hardware are outstanding.
+The previous low-poly GIS-compiler/driving game is preserved in git history at commit `ba4adac`.
 
-Run the full validation from a clean source build. For release reproduction, python3 scripts/artifact.py pack 480000 creates ZIP volumes from dist. Use python3 scripts/artifact.py player to refresh the browser bundle without repacking city data. The restore script uses only dist/city from the volumes when player.zip is present. The ZIP download already contains dist directly.
+MIT licensed.

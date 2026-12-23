@@ -1,0 +1,11 @@
+
+> canton@1.0.0 fetch:gis
+> .venv/bin/python scripts/build-city/fetch.py
+
+3DEP gazebo elevation 201.3564
+Microsoft US Building Footprints fallback
+baf7ad2808a5d87b90e66677496771fa368e6fa6d5cc28170b6e1f241f23c956 data/raw/canton-osm.json
+575c148c86653f17daa95bb1b89c3df628584faf29849d28d038f35d90516c17 data/raw/n41w091.tif
+674631b609432764177df6ea6c6ca2d13b0fd00a86ee46d66dd77e73e0b07b47 data/raw/microsoft.geojson
+896a56d631341e4a08f3220c2138d69649d50e171997db74a915c47f421aad3e data/raw/drive-footprints.geojson
+2026-06-01T08:52:28Z 8126 OSM records

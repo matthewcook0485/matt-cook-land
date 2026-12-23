@@ -1,0 +1,127 @@
+import * as T from 'three/webgpu'
+import {time,mx_noise_float,texture,positionWorld,positionViewDirection,normalWorld,uniform,vec3,fract,sin,cos,uv,smoothstep,mix,abs,dot,cross,cameraPosition,normalize} from 'three/tsl'
+import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js'
+import {props} from './trees'
+export const night=uniform(0)
+const names=['water','solid','windows','trim_roads_urban','trim_residential','trim_commercial_ind','trim_downtown_brick']
+async function materials(renderer:T.WebGPURenderer){
+ const loader=new KTX2Loader().setTranscoderPath('/basis/').detectSupport(renderer).setWorkerLimit(2)
+ const map=new Map<string,T.MeshStandardNodeMaterial>()
+ await Promise.all(names.map(async name=>{
+  const m=new T.MeshStandardNodeMaterial({vertexColors:true,side:T.DoubleSide})
+  if(name.startsWith('trim')){
+   const textures=await Promise.all(['','_normal','_orm'].map(s=>loader.loadAsync('/city/trim/'+name+s+'.ktx2')))
+   for(const t of textures)t.wrapS=t.wrapT=T.RepeatWrapping
+   m.map=textures[0];m.map.colorSpace=T.SRGBColorSpace
+   m.normalMap=textures[1];m.roughnessMap=textures[2];m.metalnessMap=textures[2];m.metalness=1
+  }
+  if(name==='trim_roads_urban'){
+   const p=positionWorld.xz
+   const coords=p.div(8).fract().mul(vec3(1,.44,0).xy).add(.02)
+   m.colorNode=texture(m.map!,coords).rgb
+   m.normalMap=null
+   const ripple=mx_noise_float(p.mul(.22)).add(mx_noise_float(p.mul(1.4)).mul(.4)).add(mx_noise_float(p.mul(7)).mul(.12))
+   m.roughnessNode=mix(.88,.34,smoothstep(.12,.55,ripple))
+  }
+  if(name==='water'){
+   const p=positionWorld.xz
+   const waves=sin(p.x.mul(7).add(p.y.mul(5)).add(time.mul(1.7))).mul(.08).add(.5)
+   m.colorNode=mix(vec3(.02,.09,.12),vec3(.08,.29,.31),waves)
+   m.roughness=.17
+  }
+  if(name==='windows'){
+   const view=normalize(cameraPosition.sub(positionWorld))
+   const lateral=dot(view,cross(normalWorld,vec3(0,1,0))).div(abs(dot(normalWorld,view)).max(.18))
+   const x=fract(uv().x.add(lateral.mul(.12)).add(.23))
+   const blind=sin(positionWorld.y.mul(43).add(view.y.mul(12))).mul(.13).add(.78)
+   const shade=smoothstep(.06,.21,x).mul(smoothstep(.06,.21,x.oneMinus())).mul(blind)
+   const lit=smoothstep(.15,.4,sin(positionWorld.x.div(4).floor().add(positionWorld.z.div(4).floor()).mul(21)))
+   m.colorNode=mix(vec3(.025,.045,.053),vec3(.17,.23,.27),shade)
+   m.emissiveNode=vec3(2.7,1.15,.37).mul(night).mul(shade).mul(lit)
+   m.roughness=.18
+  }
+  map.set(name,m)
+ }))
+ loader.dispose()
+ return map
+}
+export async function streamer(scene:T.Scene,renderer:T.WebGPURenderer,physics:Worker){
+ const manifest=await (await fetch('/city/manifest.json')).json()
+ const revision=manifest.chunksBytes+'-'+manifest.hlodsBytes
+ const valid=new Set<string>(manifest.chunks.map((c:{id:string})=>c.id))
+ const populate=props(scene)
+ const placements=new Float32Array(await(await fetch('/city/props.bin')).arrayBuffer())
+ const catalog=new Map<string,{props:number[]}>(manifest.chunks.map((c:any)=>[c.id,c]))
+ const mats=await materials(renderer)
+ const worker=new Worker(new URL('./cache.ts',import.meta.url),{type:'module'})
+ const pending=new Map<number,{resolve:(a:any)=>void,reject:(e:Error)=>void}>()
+ let uid=0
+ worker.onmessage=({data})=>{
+  const req=pending.get(data.id)!
+  pending.delete(data.id)
+  if(data.error)req.reject(Error(data.error));else req.resolve(data)
+ }
+ const get=(path:string)=>new Promise<any>((resolve,reject)=>{
+  pending.set(++uid,{resolve,reject});worker.postMessage({id:uid,path:'/city/'+path+'?v='+revision})
+ })
+ const heights=new Map<string,Float32Array>()
+ function height(x:number,z:number){
+  const a=Math.floor(x/160),b=Math.floor(z/160)
+  const grid=heights.get(a+'_'+b)
+  if(!grid)return undefined
+  const u=(x-a*160)/5,v=(z-b*160)/5,i=Math.floor(u),j=Math.floor(v),n=j*33+i
+  return T.MathUtils.lerp(T.MathUtils.lerp(grid[n],grid[n+1],u-i),T.MathUtils.lerp(grid[n+33],grid[n+34],u-i),v-j)
+ }
+ const active=new Map<string,T.Group>()
+ let allocated=0,disposed=0,liveBytes=0,evicted=0,center='',busy=false
+ async function update(x:number,z:number){
+  const cx=Math.floor(x/160),cz=Math.floor(z/160),key=cx+'_'+cz
+  if(busy||key===center)return
+  busy=true
+  const want=new Set<string>()
+  for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){
+   const id=(cx+a)+'_'+(cz+b)
+   if(valid.has(id))want.add((Math.max(Math.abs(a),Math.abs(b))<=1?'D':'L')+id)
+  }
+  await Promise.all([...want].filter(k=>!active.has(k)).map(async k=>{
+   const high=k[0]==='D',id=k.slice(1)
+   const {json,arrays}=await get((high?'chunks/chunk_':'hlods/hlod_')+id+'.glb')
+   const group=new T.Group()
+   const node=json.nodes[0]
+   group.position.fromArray(node.translation);group.scale.fromArray(node.scale)
+   for(const prim of json.meshes[0].primitives){
+    const geom=new T.BufferGeometry()
+    for(const [semantic,attr] of Object.entries({POSITION:'position',NORMAL:'normal',COLOR_0:'color',TEXCOORD_0:'uv'})){
+     const acc=json.accessors[prim.attributes[semantic]],buf=arrays[acc.bufferView]
+     const data=acc.componentType===5126?new Float32Array(buf):acc.componentType===5122?new Int16Array(buf):new Uint8Array(buf)
+     const stride=json.bufferViews[acc.bufferView].byteStride/data.BYTES_PER_ELEMENT
+     geom.setAttribute(attr,new T.InterleavedBufferAttribute(new T.InterleavedBuffer(data,stride),attr==='uv'?2:3,0,acc.normalized))
+    }
+    const bytes=Object.values(geom.attributes).reduce((n,a)=>n+a.array.byteLength,0)
+    allocated++;liveBytes+=bytes
+    geom.addEventListener('dispose',()=>{disposed++;liveBytes-=bytes})
+    const name=json.materials[prim.material].name
+    const mesh=new T.Mesh(geom,mats.get(name))
+    mesh.receiveShadow=high;mesh.castShadow=high&&name.startsWith('trim_')&&name!=='trim_roads_urban'
+    group.add(mesh)
+   }
+   if(high){
+    const {buf}=await get('colliders/col_'+id+'.bin')
+    heights.set(id,new Float32Array(buf,20,1089).slice())
+    physics.postMessage({add:id,buf},[buf])
+   }
+   active.set(k,group);scene.add(group)
+  }))
+  for(const [k,g] of active)if(!want.has(k)){
+   if(k[0]==='D'){heights.delete(k.slice(1));physics.postMessage({remove:k.slice(1)})}
+   scene.remove(g);g.children.forEach(o=>(o as T.Mesh).geometry.dispose());active.delete(k);evicted++
+  }
+  populate([...want].filter(k=>k[0]==='D').map(k=>{
+   const [start,trees,lamps]=catalog.get(k.slice(1))!.props
+   const at=(i:number)=>Array.from(placements.subarray(4*(start+i),4*(start+i+1)))
+   return {trees:Array.from({length:trees},(_,i)=>at(i)),lamps:Array.from({length:lamps},(_,i)=>at(i+trees))}
+  }))
+  center=key;busy=false
+ }
+ return {update,height,active,get audit(){return [allocated-disposed,liveBytes,disposed].join(' / ')},get evictions(){return evicted}}
+}

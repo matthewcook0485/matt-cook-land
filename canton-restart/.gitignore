@@ -1,0 +1,11 @@
+node_modules/
+.venv/
+data/raw/
+assets/trim/
+public/city/
+dist/
+__pycache__/
+qa/
+data/cache/
+stage/
+*.zip

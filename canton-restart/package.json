@@ -1,0 +1,40 @@
+{
+  "name": "canton",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": ".venv/bin/python -m unittest discover tests && node --test tests/*.mjs",
+    "fetch:gis": ".venv/bin/python scripts/build-city/fetch.py",
+    "build:textures": ".venv/bin/python scripts/build-city/trim.py",
+    "build:city": ".venv/bin/python scripts/build-city/city.py",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "dev": "vite",
+    "prebuild": "node scripts/basis.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@dimforge/rapier3d-simd": "^0.21.0",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@types/three": "^0.188.0",
+    "basis_universal": "^1.16.4-1",
+    "meshoptimizer": "^1.3.0",
+    "three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "gltf-validator": "^2.0.0-dev.3.10",
+    "vite-plugin-wasm": "^3.6.0"
+  }
+}

@@ -1,0 +1,8 @@
+Grid bounds XZ -4480 -4960 5600 3520
+Types Counter({'city': 2662, 'field': 677})
+Draw groups Counter({3: 1281, 2: 1115, 4: 451, 5: 293, 6: 175, 7: 24})
+Tree instances 128838
+{'origin': [40.556415, -90.034846], 'size': 160, 'sources': {'osm': 543, 'drive-footprints': 7205, 'drive-footprints duplicate': 438, 'microsoft duplicate': 7641, 'microsoft': 43}, 'buildings': 7791, 'segments': 9975, 'lanes': 18020, 'inferred': 7790, 'chunksBytes': 132397896, 'hlodsBytes': 32491152, 'collidersBytes': 15042580}
+City bytes 195892457 bytes/cell 58668.00149745433
+Total build bytes 201805324
+Detail + proxies + collision bytes/cell 53887.87900569032

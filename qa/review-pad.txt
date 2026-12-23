@@ -1,1 +1,0 @@
-Start and after pad {'x': -19.910130111524165, 'z': 34.205669144981414, 'name': 'North Main Street', 'dist': 6.141455590151185, 'yaw': 3.141592653589793, 'driving': False} {'x': -19.910130111524165, 'z': 31.688637882258444, 'name': 'North Main Street', 'dist': 6.141455590151185, 'yaw': 3.141592653589793, 'driving': False}

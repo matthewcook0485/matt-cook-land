@@ -37,7 +37,7 @@ function describe(b, extra = {}) {
     z: b[2],
     height: b[3],
     kind: b[4],
-    label: b[6] || undefined,
+    label: b[6] || b[8]?.n || undefined, evidence: b[8] || undefined,
     area: Math.round(area(b[5])),
     street: r.name + " (" + Math.round(r.d) + " m)",
     addresses: (byBuilding.get(b[0]) || []).slice(0, 12),
@@ -73,7 +73,7 @@ if (mode === "address") {
 } else if (mode === "name") {
   const q = rest.join(" ").toLowerCase();
   out = [...buildings.values()]
-    .filter((b) => b[6].toLowerCase().includes(q))
+    .filter((b) => (b[6] || b[8]?.n || "").toLowerCase().includes(q))
     .map((b) => describe(b));
 } else {
   console.error("Usage: lookup.mjs address|id|at|name ...");

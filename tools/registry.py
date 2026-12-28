@@ -37,7 +37,7 @@ from shapely.geometry import Polygon
 
 ROOT = Path(__file__).resolve().parent.parent
 CELLS = ROOT / "public/canton"
-REF = "origin/work/canton-receiving"
+REF = "4ae10d5adfcda23602b419f33102c1150da6174d"
 MIN_IOU = 0.5
 
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -203,7 +203,10 @@ for key, cell in cells.items():
                     fa["g"] = round(bearing(*edge(v)[3])) % 360
                 elif k in ("wall", "trim", "roof", "door", "detail", "shutters", "lowerWall"):
                     fa[k] = hexint(v) if isinstance(v, str) else v
-                else:
+                elif k in {"levels","material","peak","porch","front","frontAt","frontWidths","upper","upperAt","upperWidths","columns","floor","lowerHeight","porchWidth","porchDepth","gableRange","crossRange","rails","chimney","glazed","pediment","dormers","rise","eaves","carport"}:
+                    # Never pass through nested source ledgers or unreviewed fields.
+                    if isinstance(v, dict) or (isinstance(v,list) and any(isinstance(t,(list,dict)) for t in v)):
+                        raise ValueError(k)
                     fa[k] = v
             a["F"] = fa
             stats["facade descriptors"] += 1
@@ -212,7 +215,7 @@ for key, cell in cells.items():
         place, _, rest = (part.strip() for part in name.partition("·"))
         if ADDRESS.match(place):
             place, rest = "", place
-        if place:
+        if place and not f:
             a["n"] = place if ADDRESS.match(rest) or not rest else name
             entry["name"] = a["n"]
             stats["named places"] += 1
@@ -220,8 +223,7 @@ for key, cell in cells.items():
             entry.update(old=o["id"], evidence=status, iou=round(score, 2))
             if f:
                 entry["confidence"] = f["confidence"]
-            if o.get("note"):
-                entry["note"] = o["note"]
+
             if ADDRESS.match(rest):
                 want = norm_address(rest)
                 have = street.get(row[0])

@@ -20,8 +20,9 @@ for (let dir of ["public", "dist"])
       throw Error(p);
     if (p.endsWith(".json") || p.endsWith(".html")) {
       const s = read(p, "utf8");
+      if (/\/canton\/.*json$/.test(p) && (/https?:|"(?:row|east|match|photoUrl|listing|owner)"\s*:/i.test(s))) throw Error("Unapproved registry reference "+p);
       if (
-        /P\d{12,15}-[a-f0-9]{10}|drive\.google|Fulton site label|owner_name|parcel_count|private_service|taxpayer|mailing_address|OAI-Sites-Authorization|Bearer |github_pat_/i.test(
+        /P\d{12,15}-[a-f0-9]{10}|realtor\.com|redfin\.com|zillow\.com|trulia\.com|drive\.google|Fulton site label|owner_name|parcel_count|private_service|taxpayer|mailing_address|OAI-Sites-Authorization|Bearer |github_pat_/i.test(
           s,
         )
       )

@@ -1,3 +1,4 @@
+import { shop } from "./shops.ts";
 import { businesses, homeStyle, observed } from "./places.ts";
 import earcut from "earcut";
 import type { Batch } from "./batch.ts";
@@ -25,6 +26,8 @@ export type Sign = (
   a: number,
   w: number,
   h: number,
+  ink?: number,
+  backing?: number,
 ) => void;
 export type Context = {
   g: Batch;
@@ -42,9 +45,11 @@ const palette = [
 const accents = [0x20454a, 0x743b39, 0x2a3b48, 0x384c40, 0x53352d, 0x4c5260];
 const cream = 0xf3e7cf;
 export function building(
-  [id, x, z, height, kind, p, label, , evidence]: Structure,
+  row: Structure,
   { g, near, prop, sign, H, road, neighbors }: Context,
 ) {
+  if (shop(row, { g, near, prop, sign, H, road, neighbors })) return;
+  let [id, x, z, height, kind, p, label, , evidence] = row;
   const meta = evidence || undefined,
     facade = meta?.F,
     survey = meta?.r,

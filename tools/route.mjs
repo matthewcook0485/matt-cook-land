@@ -40,7 +40,7 @@ const setup = `
 const log:any[]=[]
 const views=opt.has("views")
 if(opt.has("night")){const input=document.querySelector("#sun") as HTMLInputElement;input.value="0";input.dispatchEvent(new Event("input"))}
-const fixed=opt.has("arrivals")?${JSON.stringify(JSON.parse(readFileSync("tools/qa/arrivals.json")))}.slice(0,Number(opt.get("to")||28)):opt.has("tour")?${JSON.stringify(tour)}.slice(Number(opt.get('from')||0),Number(opt.get('to')||42)):opt.has("focus")?[[-365,335,Math.PI,.21],[116,-1228,-1.57,.107],[-346,74,-.09,.28],[-352,334,-3,.215]]:opt.has("homes")?${JSON.stringify(cameras)}:opt.has("extra")?[[-13,42,-1.72,.127],[-20,-27,-1.58,.125],[-23,-146,-1.38,.18],[-345,74,-.03,.26],[-352,334,-3,.215],[303,69,0,.082],[109,-1218,-1.541,.087],[-414,74,-3.14,.10],[-540,-718,1.589,.086],[119,-795,1.57,.08],[239,-367,-1.599,.129],[-94,-2068,1.498,.11],[756,-1096,1.56,.1],[-45,1790,3.14,.085],[229,-2830,0,.095]]:[[2.8,14.5,-.19,.125],[-28,73.51,-1.55,.075],[-297.54,73.51,-1.56,.075],[-320,74,-.22,.095],[-109,74,1.56,.09],[-4,14,-1.92,.105]]
+const fixed=opt.has("shops")?${JSON.stringify(JSON.parse(readFileSync("tools/qa/shops.json")))}.slice(Number(opt.get("from")||0),Number(opt.get("to")||100)):opt.has("arrivals")?${JSON.stringify(JSON.parse(readFileSync("tools/qa/arrivals.json")))}.slice(0,Number(opt.get("to")||28)):opt.has("tour")?${JSON.stringify(tour)}.slice(Number(opt.get('from')||0),Number(opt.get('to')||42)):opt.has("focus")?[[-365,335,Math.PI,.21],[116,-1228,-1.57,.107],[-346,74,-.09,.28],[-352,334,-3,.215]]:opt.has("homes")?${JSON.stringify(cameras)}:opt.has("extra")?[[-13,42,-1.72,.127],[-20,-27,-1.58,.125],[-23,-146,-1.38,.18],[-345,74,-.03,.26],[-352,334,-3,.215],[303,69,0,.082],[109,-1218,-1.541,.087],[-414,74,-3.14,.10],[-540,-718,1.589,.086],[119,-795,1.57,.08],[239,-367,-1.599,.129],[-94,-2068,1.498,.11],[756,-1096,1.56,.1],[-45,1790,3.14,.085],[229,-2830,0,.095]]:[[2.8,14.5,-.19,.125],[-28,73.51,-1.55,.075],[-297.54,73.51,-1.56,.075],[-320,74,-.22,.095],[-109,74,1.56,.09],[-4,14,-1.92,.105]]
 const startHeap=(performance as any).memory?.usedJSHeapSize
 let sim=0,collision=0,drawBreakdown:any={},shadowDraws=0,shadowPass=false
 const orig=city.blocked
@@ -91,11 +91,26 @@ const after = `
 const endDraw=performance.now()
 if(views&&!done&&rendered&&city.ready(x,z)&&city.stats()[0]===city.stats()[1]&&!city.pending.size){
  waitFrames++
+ if(opt.has('sample')){
+ if(waitFrames>14){
+ if(waitFrames>15)log.push({pose:fixed[point][5],ms:endDraw-prev,draws:engine._drawCalls.current,loaded:city.stats()[0],meshes:scene.getActiveMeshes().length,triangles:scene.getActiveIndices()/3})
+ prev=endDraw
+ if(waitFrames===55){
+ point++;waitFrames=0
+ if(point===fixed.length){
+ done=true
+ report={adapter:engine.isWebGPU?engine.adapterInfo:engine.getGlInfo(),quality:q,viewport:[innerWidth,innerHeight],canvas:[engine.getRenderWidth(),engine.getRenderHeight()],failed:[...city.failed],errors:performance.getEntriesByType("resource").filter((r:any)=>r.responseStatus>=400).map(r=>r.name)}
+ button.textContent="Download timings"
+ }
+ }
+ }
+ }else{
  if(waitFrames===8)engine.setHardwareScalingLevel(1)
  if(waitFrames>10){
  snapshot(fixed[point][5]||'view '+point);button.textContent='Captured '+(point+1)
  point++;waitFrames=0;engine.setHardwareScalingLevel(2.2)
  if(point>=fixed.length){done=true;button.textContent="Download views"}
+ }
  }
 }else if(!views&&!done&&rendered&&(!started?city.stats()[0]===city.stats()[1]:true)){
  const now=performance.now()

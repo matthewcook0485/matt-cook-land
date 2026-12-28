@@ -100,7 +100,15 @@ export class Batch {
       1,
     );
   }
-  face(v: Point[], m: number, color = 0xffffff, reverse = false, shade = 1) {
+  face(
+    v: Point[],
+    m: number,
+    color = 0xffffff,
+    reverse = false,
+    shade = 1,
+    reflectionSpan?: number,
+    horizon = 0,
+  ) {
     const [a, b, c] = v,
       A = b[0] - a[0],
       B = b[1] - a[1],
@@ -116,7 +124,7 @@ export class Batch {
     y /= l;
     z /= l;
     const start = this.p.length / 3,
-      scale = scales[m] || 1;
+      scale = reflectionSpan || scales[m] || 1;
     for (let i = 0; i < v.length; i++) {
       let [u, h, w] = v[i],
         s = Math.abs(y) > 0.5 || Math.abs(z) > Math.abs(x) ? u : w,
@@ -138,7 +146,11 @@ export class Batch {
                     ? a[0]
                     : a[2]) / scale,
                 )),
-        m === -1 ? +(i >= 2) : t / scale,
+        m === -1
+          ? +(i >= 2)
+          : reflectionSpan
+            ? 0.5 + (horizon - h) / reflectionSpan
+            : t / scale,
         color,
         i < 2 ? shade : 1,
       );

@@ -27,6 +27,7 @@ export const observed: Record<string, string> = {
   "B45636654-cc90-467a-b53e-47e703d30f51": "sunroom",
 };
 export const businesses: Record<string, [string, number, number]> = {
+  "Bfd2e50df-1623-4ab2-87ca-0b3abd998d5c": ["Burger King", 67.03, -251.56],
   "B8c28f840-b1d0-4570-b73a-44e67c94c888": ["Farm King", 203.58, -4368.82],
   "B85713ee1-9a4b-447c-af76-c71fe59907db": [
     "Heritage Grand Inn",

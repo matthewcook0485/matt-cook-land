@@ -1,5 +1,7 @@
 # Matt Cook Land
 
+See [Canton business exteriors](docs/BUSINESSES.md) for v31 coverage, model authoring, measurements and known limits.
+
 A mission-free walking and aerial exploration of Canton, Illinois. This branch replaces the old application from a clean tree. It runs locally in the browser. There is no server, login or external tile service.
 
 ## Run

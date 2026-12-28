@@ -236,7 +236,7 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
           console.warn(e);
         });
     };
-    const sign: Sign = (text, x, y, z, a, w, h) => {
+    const sign: Sign = (text, x, y, z, a, w, h, ink, backing) => {
       const mesh = CreatePlane(
         text,
         { width: w, height: h, sideOrientation: Mesh.DOUBLESIDE },
@@ -263,18 +263,46 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
               : street
                 ? "#17634f"
                 : "#263b3d";
-      ctx.fillStyle = paint;
-      ctx.fillRect(0, 0, 1024, 96);
-      ctx.fillStyle = "#fff2ce";
-      ctx.strokeStyle = "#efdaac";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(6, 5, 1012, 86);
-      ctx.font =
-        !street && /majestic|church|inn|hall|cafe|library|heritage/i.test(text)
-          ? "bold 68px Georgia"
-          : "bold 68px Arial";
-      ctx.textAlign = "center";
-      ctx.fillText(text.toUpperCase(), 512, 73, 954);
+      if (ink === undefined) {
+        ctx.fillStyle = paint;
+        ctx.fillRect(0, 0, 1024, 96);
+        ctx.fillStyle = "#fff2ce";
+        ctx.strokeStyle = "#efdaac";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(6, 5, 1012, 86);
+        ctx.font =
+          !street &&
+          /majestic|church|inn|hall|cafe|library|heritage/i.test(text)
+            ? "bold 68px Georgia"
+            : "bold 68px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(text.toUpperCase(), 512, 73, 954);
+      } else {
+        const hex = (n: number) => "#" + n.toString(16).padStart(6, "0");
+        if (backing) {
+          ctx.fillStyle = hex(backing);
+          ctx.fillRect(0, 0, 1024, 96);
+        } else {
+          tex.hasAlpha = true;
+          m.useAlphaFromDiffuseTexture = true;
+        }
+        const italic =
+          /Walgreens|Arby|Hardee|Pizza|AutoZone|Tim[e]|Jimmy|Hannam/i.test(
+            text,
+          );
+        const serif = /Cafe|Inn|Bank|Salon|Jewel|Grille|Bistro/i.test(text);
+        ctx.font =
+          (italic ? "italic " : "") +
+          "900 85px " +
+          (serif ? "Georgia" : "Arial");
+        ctx.scale(953 / Math.max(1, ctx.measureText(text).width), 1);
+        ctx.textAlign = "left";
+        const start = ctx.measureText(text).width * 0.036;
+        ctx.fillStyle = "#251810";
+        ctx.fillText(text, start + 1, 81);
+        ctx.fillStyle = hex(ink);
+        ctx.fillText(text, start, 77);
+      }
       tex.update();
       m.diffuseTexture = tex;
       m.emissiveColor = new Color3(0.34, 0.3, 0.25);
@@ -472,6 +500,24 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
           if (!sections.has(k)) sections.set(k, []);
           sections.get(k)!.push(b);
         } else building(b, { g, neighbors, near: false, road, H, prop, sign });
+        // At the Fifth Avenue forecourt only the pump islands block walkers.
+        if (b[0] === "Bc91fd0f3-e4c7-415a-89d8-cf3d52ccb7da") {
+          for (const offset of [-12, -4, 4, 12]) {
+            const x = b[1] + offset,
+              z = b[2] + offset * 0.016;
+            blocks.push([
+              x - 1.69,
+              z - 0.44,
+              x + 1.69,
+              z - 0.44,
+              x + 1.69,
+              z + 0.44,
+              x - 1.69,
+              z + 0.44,
+            ]);
+          }
+          continue;
+        }
         const parts = b[8] && b[8].P;
         if (b[8] && /canopy/i.test(b[8].n || "") && !parts) continue;
         if (parts && parts.length) blocks.push(...parts);

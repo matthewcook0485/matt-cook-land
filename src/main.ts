@@ -1,3 +1,4 @@
+import { register } from "./register.ts";
 import { businesses } from "./places.ts";
 import { Engine } from "@babylonjs/core/Engines/engine";
 import { Scene } from "@babylonjs/core/scene";
@@ -120,6 +121,9 @@ async function start() {
   for (const row of [
     ...Object.values(businesses),
     ...(await get("/directory.json")),
+    ...Object.values(register).flatMap(([name, , , , east, south]) =>
+      east !== undefined && south !== undefined ? [[name, east, south]] : [],
+    ),
   ])
     if (!places.some((p: string[]) => normalize(p[0]) === normalize(row[0])))
       places.push(row);
@@ -248,13 +252,26 @@ async function start() {
       yaw = -1.5;
     }
     const arrivals: Record<string, number[]> = {
+      "Burger King": [70, -222, -0.1],
+      "McDonald’s": [17, -1078, 1.59],
+      "210 N 1ST AVE": [70, -222, -0.1],
+      "10 E SYCAMORE ST": [17, -1078, 1.59],
+      "825 N MAIN ST": [48, -1176, -0.12],
+      "T-Mobile": [-10, -1179, 0],
+      "Dollar Tree": [4, -1176, 0.46],
+      "Rancho Nuevo": [20, -1030, 1.6],
+      "Taco Bell": [-27, -162, 1.54],
+      Goodwill: [-27, -85, 2.04],
+      "Arby’s": [-44, -301, -0.72],
+      "Billy’s Tap": [250, 68, -2.35],
       Walmart: [58, -3952, 1.57],
       "Farm King": [124, -4344, 1.57],
       "Parlin-Ingersoll Public Library": [-326, -73, 0],
       "Wesley United Methodist Church": [-143, -112, -1.17],
       "Eastview Elementary School": [1906, -713, 0],
-      Walgreens: [39, -740, 3.14],
-      "Hardee’s": [-68, -839, 3.14],
+      Walgreens: [1, -733, 2.27],
+      "Hardee’s": [-39, -810, -1.558],
+      "Casey’s Fifth Avenue": [667, -108, 0.26],
       "Dairy Queen": [-27, -1051, -1.57],
       "Lakeland Community Church": [70, -4077, 1.57],
     };
@@ -271,9 +288,9 @@ async function start() {
       yaw = -1.58;
     }
     if (name === "Hy-Vee") {
-      x = 116;
-      z = -1228;
-      yaw = -1.57;
+      x = 48;
+      z = -1176;
+      yaw = -0.12;
     }
     if (name === "First Christian Church") {
       x = -346;

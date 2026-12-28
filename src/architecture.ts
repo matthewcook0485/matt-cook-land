@@ -676,6 +676,23 @@ export function building(
           panel(t, (y + top) / 2, 0.052, 0.057, top - y, 9, 0xbcc2be);
         box(l * 0.5, top - 0.26, 0.21, l, 0.39, 0.52, 15, 0x40576a);
       }
+      if (top - y > 7) {
+        for (let j = 1.44; j < l - 1; j += 4.01) {
+          panel(j, top - 2, 0.17, 3.47, 1.62, 10, 0xabe4eb);
+          for (const s of [-1, 0, 1])
+            panel(j + 0.84 * s, top - 2, 0.18, 0.093, 1.62, 9, cream);
+          if (near) box(j, top - 2.9, 0.22, 3.79, 0.19, 0.54, 8, cream);
+        }
+        if (near && top - y > 13) {
+          box(l / 2, y + 6, 0.37, l, 0.32, 0.93, 9, 0x465361);
+          for (let t = 0.7; t < l; t += 3.5)
+            box(t, (y + top) / 2, 0.25, 0.21, top - y, 0.56, 9, 0x40505d);
+          for (const s of [1.1, 2.04])
+            box(s, y + (top - y) / 2, 0.65, 0.089, top - y, 0.092, 9, cream);
+          for (let h = y + 0.54; h < top; h += 0.41)
+            panel(1.57, h, 0.69, 0.94, 0.078, 9, cream);
+        }
+      }
       const n = hangar ? 1 : Math.min(6, Math.max(1, Math.floor(l / 7)));
       for (let j = 0; j < n; j++) {
         const t = ((j + 0.5) * l) / n;
@@ -715,6 +732,61 @@ export function building(
           0.53,
         );
       continue;
+    }
+    if (label === "Lakeland Community Church" && near && l > 20) {
+      const c = l * 0.5;
+      box(c, y + 2.04, 0.32, 14, 4.22, 0.7, 15, 0xe7e1d4);
+      panel(c, y + 1.57, 0.69, 12.5, 3.13, 10, 0x668199);
+      for (let i = -4; i <= 4; i++)
+        panel(c + i * 1.4, y + 1.59, 0.71, 0.12, 3.18, 9, 0x494236);
+      for (const s of [-1, 1]) {
+        for (let i = 0; i < 12; i++) {
+          const v = (i: number, h: number) =>
+            at(
+              c + 5 * s + Math.sin((i * Math.PI) / 6) * 0.51,
+              h,
+              2.8 + 0.51 * Math.cos((i * Math.PI) / 6),
+            );
+          g.face(
+            [v(i, y), v(i + 1, y), v(i + 1, y + 3.57), v(i, y + 3.57)],
+            1,
+            0xffbda5,
+          );
+        }
+      }
+      for (let k = -8; k < 8; k++) {
+        const v = (k: number, h: number) =>
+          at(c + k * 0.92, y + h, 3.94 - 0.024 * k * k);
+        g.face(
+          [v(k, 3.23), v(k + 1, 3.23), v(k + 1, 4.56), v(k, 4.56)],
+          15,
+          cream,
+        );
+        g.face(
+          [
+            v(k, 3.21),
+            v(k + 1, 3.21),
+            at(c + (k + 1) * 0.92, y + 3.21, 0),
+            at(c + k * 0.92, y + 3.21, 0),
+          ],
+          15,
+          0x234066,
+        );
+      }
+      sign(label, ...at(c, y + 3.91, 4.01), A, 10.5, 0.72);
+      continue;
+    }
+    if (near && l > 8 && label.includes("Monical")) {
+      box(l / 2, y + 2.98, 0.91, l, 0.44, 1.95, 15, 0x5e3850);
+      sign(
+        "Monical’s Pizza",
+        ...at(l / 2, y + 3, 1.94),
+        A,
+        Math.min(l * 0.91, 7.81),
+        0.49,
+      );
+      for (let k = 0.5; k < l; k += 2.93)
+        box(k, y + 1.41, 1.65, 0.16, 2.89, 0.16, 15, cream);
     }
     if (depot && l > 3 && near) {
       box(l / 2, top - 0.23, 0.93, l + 0.64, 0.19, 2.31, 15, 0x523524);

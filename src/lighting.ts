@@ -1,3 +1,6 @@
+import { RawTexture2DArray } from "@babylonjs/core/Materials/Textures/rawTexture2DArray";
+import { Constants } from "@babylonjs/core/Engines/constants";
+import type { Scene } from "@babylonjs/core/scene";
 import { ShaderMaterial } from "@babylonjs/core/Materials/shaderMaterial";
 import type { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
 import type { DirectionalLight } from "@babylonjs/core/Lights/directionalLight";
@@ -5,7 +8,54 @@ import type { DirectionalLight } from "@babylonjs/core/Lights/directionalLight";
 // Static world batches are already in world space. Move diffuse light,
 // fog and tile decoding out of the per-pixel path. Keep the standard
 // pipeline for WebGPU and for the shadow-receiving cinematic tier.
-export function daylight(source: StandardMaterial) {
+// Native repeat filtering per layer without derivatives across atlas borders.
+export async function layers(scene: Scene) {
+  if (
+    scene.getEngine().isWebGPU ||
+    !scene.getEngine().getCaps().texture2DArrayMaxLayerCount
+  )
+    return;
+  try {
+    const image = new Image();
+    image.src = "/art/surfaces.jpg";
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+    const bytes = new Uint8Array(16 * 512 * 512 * 4);
+    for (let j = 0; j < 16; j++) {
+      ctx.drawImage(
+        image,
+        (j % 4) * 512,
+        (j >> 2) * 512,
+        512,
+        512,
+        0,
+        0,
+        512,
+        512,
+      );
+      bytes.set(ctx.getImageData(0, 0, 512, 512).data, j * 512 * 512 * 4);
+    }
+    const tex = new RawTexture2DArray(
+      bytes,
+      512,
+      512,
+      16,
+      Constants.TEXTUREFORMAT_RGBA,
+      scene,
+      true,
+      false,
+      Constants.TEXTURE_TRILINEAR_SAMPLINGMODE,
+    );
+    tex.anisotropicFilteringLevel = 1;
+    return tex;
+  } catch (err) {
+    console.warn("Using atlas filtering", err);
+  }
+}
+export function daylight(source: StandardMaterial, tiles?: RawTexture2DArray) {
   const scene = source.getScene();
   if (scene.getEngine().isWebGPU) return source;
   const contact = source.ambientTexture;
@@ -52,14 +102,23 @@ export function daylight(source: StandardMaterial) {
    #endif
  }`,
       fragmentSource: `precision highp float;
- uniform sampler2D paint; uniform vec3 horizon;
+ #ifdef LAYERS
+ uniform highp sampler2DArray layers;
+ #else
+ uniform sampler2D paint;
+ #endif
+ uniform vec3 horizon;
  varying vec4 surface,lit;
  #ifdef CONTACT
  varying vec2 ao; uniform sampler2D shade;
  #endif
  void main(){
     vec2 p=surface.xy;
+    #ifdef LAYERS
+    vec3 rgb=texture(layers,vec3(p,surface.z+4.*surface.w)).rgb*lit.rgb;
+    #else
     vec3 rgb=textureGrad(paint,(surface.zw+fract(p)*.99+.005)*.25,dFdx(p)*.25,dFdy(p)*.25).rgb*lit.rgb;
+    #endif
     #ifdef CONTACT
     rgb*=texture2D(shade,ao).rgb;
     #endif
@@ -79,14 +138,17 @@ export function daylight(source: StandardMaterial) {
         "day",
         "sunColor",
       ],
-      samplers: contact ? ["paint", "shade"] : ["paint"],
-      defines: contact ? ["#define CONTACT"] : [],
+      samplers: [tiles ? "layers" : "paint", ...(contact ? ["shade"] : [])],
+      defines: [
+        ...(tiles ? ["#define LAYERS"] : []),
+        ...(contact ? ["#define CONTACT"] : []),
+      ],
     },
   );
   mat.backFaceCulling = false;
   const paint = source.diffuseTexture!;
 
-  mat.setTexture("paint", paint);
+  mat.setTexture(tiles ? "layers" : "paint", tiles || paint);
   if (contact) mat.setTexture("shade", contact);
   const sun = scene.getLightByName("Afternoon") as DirectionalLight;
   const sync = () => {

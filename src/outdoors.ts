@@ -17,16 +17,16 @@ export function commons(
     wood = 0x75553e,
     iron = 0x344648;
   for (const [x, z, name, a] of [
-    [-842, 610, "Wallace Park", 1.57],
-    [-833, -1821, "Big Creek Park", 1.44],
-    [487, -1141, "Athletic Park", 1.57],
-    [-1509, -2716, "Lakeland Park", 0],
+    [-842, 610, "Wallace Park", -1.57],
+    [-833, -1821, "Big Creek Park", -1.52],
+    [487, -1141, "Athletic Park", -1.57],
+    [-1548, -2665, "Lakeland Park", 0],
     [4743, -1719, "Canton Lake", 3.05],
     [-3552, -1252, "Ingersoll Airport", 0],
     [53, -1421, "Canton High School", Math.PI],
-    [1983, -791, "Eastview Elementary", 1.57],
+    [1983, -791, "Eastview Elementary", -1.57],
     [106, -4371, "Farm King", 1.57],
-    [95, -4083, "Walmart", Math.PI],
+    [74, -4009, "Walmart", 1.57],
   ] as [number, number, string, number][]) {
     if (!here(x, z)) continue;
     const y = H(x, z),
@@ -200,7 +200,34 @@ export function commons(
       );
     }
   }
+  // Banded apron safety markings on the airport hardstand.
   if (here(-3549, -1244)) {
+    for (let k = 0; k < 5; k++) {
+      const x = -3594 + k * 13;
+      for (const [w, d, off] of [
+        [0.12, 10, 0],
+        [7, 0.12, 4.9],
+      ]) {
+        const z = -1266 + off;
+        g.ground(
+          [
+            x - w / 2,
+            z - d / 2,
+            x + w / 2,
+            z - d / 2,
+            x + w / 2,
+            z + d / 2,
+            x - w / 2,
+            z + d / 2,
+          ],
+          [0, 1, 2, 0, 2, 3],
+          15,
+          0xffbe42,
+          H,
+          0.131,
+        );
+      }
+    }
     const x = -3549,
       z = -1244,
       y = H(x, z);

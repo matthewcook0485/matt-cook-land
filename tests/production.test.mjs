@@ -161,3 +161,23 @@ test("Recovered cameras span all districts and walk returns to the starting wayp
   assert.equal(route.length, 17);
   assert.deepEqual(route[0], route.at(-1));
 });
+
+import { packShells } from "../src/clusters.ts";
+test("Changing detail keeps civic geometry before and after the shell spans", () => {
+  for (const array of [Uint16Array, Uint32Array]) {
+    const input = new array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+      dest = input.slice(),
+      a = { start: 3, end: 6, on: true },
+      b = { start: 6, end: 9, on: false };
+    function active() {
+      return Array.from(dest.slice(0, packShells(input, dest, [a, b])));
+    }
+    assert.deepEqual(active(), [1, 2, 3, 4, 5, 6, 10, 11, 12]);
+    a.on = false;
+    assert.deepEqual(active(), [1, 2, 3, 10, 11, 12]);
+    b.on = true;
+    assert.deepEqual(active(), [1, 2, 3, 7, 8, 9, 10, 11, 12]);
+    a.on = true;
+    assert.deepEqual(active(), Array.from(input));
+  }
+});

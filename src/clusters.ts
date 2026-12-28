@@ -60,3 +60,22 @@ export function clusters(
     visible: true,
   }));
 }
+
+// Keep public space and props on either side of the variable shell ranges.
+// Ranges are contiguous and ordered in the source batch.
+export function packShells(
+  source: Uint16Array | Uint32Array,
+  packed: Uint16Array | Uint32Array,
+  spans: { start: number; end: number; on: boolean }[],
+) {
+  let end = 0,
+    cursor = 0;
+  for (const span of spans) {
+    if (span.on) continue;
+    packed.set(source.subarray(cursor, span.start), end);
+    end += span.start - cursor;
+    cursor = span.end;
+  }
+  packed.set(source.subarray(cursor), end);
+  return end + source.length - cursor;
+}

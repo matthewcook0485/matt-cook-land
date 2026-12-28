@@ -228,8 +228,8 @@ async function start() {
     if (name === "North Main Street") yaw = Math.PI + 0.07;
     if (name === "Ingersoll Airport") yaw = -0.14;
     if (name === "Lakeland Park") {
-      x = -1530;
-      z = -2685;
+      x = -1540;
+      z = -2652;
       yaw = -0.21;
     }
     if (name === "Canton Lake") {
@@ -243,10 +243,22 @@ async function start() {
       yaw = 2.97;
     }
     if (name === "Historic Depot") {
-      x = 527;
+      x = 521;
       z = -7;
       yaw = -1.5;
     }
+    const arrivals: Record<string, number[]> = {
+      Walmart: [58, -3952, 1.57],
+      "Farm King": [124, -4344, 1.57],
+      "Parlin-Ingersoll Public Library": [-326, -73, 0],
+      "Wesley United Methodist Church": [-143, -112, -1.17],
+      "Eastview Elementary School": [1906, -713, 0],
+      Walgreens: [39, -740, 3.14],
+      "Hardee’s": [-68, -839, 3.14],
+      "Dairy Queen": [-27, -1051, -1.57],
+      "Lakeland Community Church": [70, -4077, 1.57],
+    };
+    if (arrivals[name]) [x, z, yaw] = arrivals[name];
     if (name === "East Sycamore Street") yaw += 0.16;
     if (name === "City Hall") {
       x = -13;

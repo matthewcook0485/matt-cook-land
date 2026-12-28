@@ -1,5 +1,6 @@
+import { packShells } from "./clusters.ts";
 import { commons, edges } from "./outdoors.ts";
-import { daylight, leaves } from "./lighting.ts";
+import { daylight, leaves, layers } from "./lighting.ts";
 import type { AbstractMesh } from "@babylonjs/core/Meshes/abstractMesh";
 import { Scene } from "@babylonjs/core/scene";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
@@ -42,12 +43,13 @@ type Tile = {
   blocks: ReturnType<typeof colliderIndex>;
 };
 export async function world(scene: Scene, shadows: ShadowGenerator) {
-  const [heights, roads, coverage, rc, overrides] = await Promise.all([
+  const [heights, roads, coverage, rc, overrides, tiles] = await Promise.all([
     fetch("/canton/height.bin").then((r) => r.arrayBuffer()),
     get("/roads/index.json"),
     get("/canton/coverage.json"),
     get("/roads/cells.json"),
     get("/overrides.json"),
+    layers(scene),
   ]);
   const dem = new Int16Array(heights),
     road = roadLookup(roads as Road[]),
@@ -90,13 +92,13 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
   oak.specularColor = Color3.Black();
   oak.backFaceCulling = false;
   oak.emissiveColor = new Color3(0.18, 0.19, 0.19);
-  const fast = daylight(mat),
+  const fast = daylight(mat, tiles),
     foliage = leaves(oak);
   type Block = {
     x: number;
     z: number;
     radius: number;
-    proxy: Mesh | null;
+    proxy: { setEnabled: (v: boolean) => void } | null;
     parts: AbstractMesh[];
     active: boolean;
     make: () => void;
@@ -476,6 +478,8 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
         else blocks.push(b[5]);
       }
     }
+    const spans: { start: number; end: number; on: boolean }[] = [];
+    let lodDirty = false;
     for (const [k, rows] of sections) {
       const shell = new Batch();
       const bx = x0 + Math.floor(k / 4) * 50 + 25,
@@ -495,9 +499,24 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
         for (let i = 0; i < p.length; i += 2)
           radius = Math.max(radius, Math.hypot(p[i] - bx, p[i + 1] - bz));
       }
-      const proxy = shell.finish("Envelope", mat);
-      bind(proxy);
-      own(proxy);
+      const offset = g.p.length / 3,
+        span = {
+          start: g.ix.length,
+          end: g.ix.length + shell.ix.length,
+          on: true,
+        };
+      for (const k of shell.ix) g.ix.push(k + offset);
+      for (const k of ["p", "uv", "n", "c"] as const)
+        for (const value of shell[k]) g[k].push(value);
+      spans.push(span);
+      const proxy = {
+        setEnabled(on: boolean) {
+          if (span.on !== on) {
+            span.on = on;
+            lodDirty = true;
+          }
+        },
+      };
       const block: Block = {
         x: bx,
         z: bz,
@@ -687,10 +706,28 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
       land.setVerticesData("uv2", uv2);
     }
     own(land);
-    const simple = contact ? daylight(groundMat) : fast;
+    const simple = contact ? daylight(groundMat, tiles) : fast;
     bind(land, groundMat, simple);
     if (contact && simple !== groundMat) disposers.push(() => simple.dispose());
     const cityMesh = near ? g.finish("Architecture", mat) : null;
+    if (cityMesh && spans.length) {
+      const all = cityMesh.getIndices()!,
+        packed =
+          cityMesh.getTotalVertices() > 65535
+            ? new Uint32Array(all)
+            : new Uint16Array(all);
+      const source = packed.slice();
+      cityMesh.setIndices(source, null, true);
+      const sync = scene.onBeforeRenderObservable.add(() => {
+        if (!lodDirty) return;
+        lodDirty = false;
+        const end = packShells(source, packed, spans);
+        if (end) cityMesh.updateIndices(packed, 0, true);
+        cityMesh.subMeshes[0].indexCount = end;
+        cityMesh.isVisible = end > 0;
+      });
+      disposers.push(() => sync.remove());
+    }
     bind(cityMesh);
     own(cityMesh, near);
     if (foliage !== oak)

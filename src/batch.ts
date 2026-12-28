@@ -1,3 +1,4 @@
+import { clusters } from "./clusters.ts";
 import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { VertexData } from "@babylonjs/core/Meshes/mesh.vertexData";
 import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
@@ -28,12 +29,23 @@ export function atlas(scene: Scene, shared?: Texture) {
  let idx=floor(uvTile.x/512.);
  let suv=uvTile-vec2f(idx*512.,0.);
  let offsetTile=vec2f(idx-floor(idx/4.)*4.,floor(idx/4.));
- baseColor=textureSampleGrad(diffuseSampler,diffuseSamplerSampler,(offsetTile+fract(suv)*.99+vec2f(.005))*.25,dpdx(suv)*.25,dpdy(suv)*.25);`
+ baseColor=textureSampleGrad(diffuseSampler,diffuseSamplerSampler,(offsetTile+fract(suv)*.99+vec2f(.005))*.25,dpdx(suv)*.25,dpdy(suv)*.25);
+ let grit=textureSampleGrad(diffuseSampler,diffuseSamplerSampler,(vec2f(.005,1.005)+fract(suv*5.)*.99)*.25,dpdx(suv)*1.25,dpdy(suv)*1.25).r;
+ let detail=select(.24,.59,idx==3.||idx==4.||idx==5.);
+ let fres=.04+.96*pow(clamp(1.-abs(dot(viewDirectionW,normalW)),0.,1.),5.);
+ var surfaceColor=baseColor.rgb*(1.+(grit-.3)*detail);
+ if(idx==10. || idx==12.){surfaceColor=mix(surfaceColor,vec3f(.58,.71,.83),fres*.6);}
+ baseColor=vec4f(surfaceColor,baseColor.a);`
             : `vec2 uvTile=vDiffuseUV;
  float idx=floor(uvTile.x/512.);
  vec2 suv=uvTile-vec2(idx*512.,0.);
  vec2 offsetTile=vec2(mod(idx,4.),floor(idx/4.));
- baseColor=textureGrad(diffuseSampler,(offsetTile+fract(suv)*.99+.005)*.25,dFdx(suv)*.25,dFdy(suv)*.25);`,
+ baseColor=textureGrad(diffuseSampler,(offsetTile+fract(suv)*.99+.005)*.25,dFdx(suv)*.25,dFdy(suv)*.25);
+ float grit=textureGrad(diffuseSampler,(vec2(.005,1.005)+fract(suv*5.)*.99)*.25,dFdx(suv)*1.25,dFdy(suv)*1.25).r;
+ float detail=(idx==3.||idx==4.||idx==5.)?.59:.24;
+ float fres=.04+.96*pow(clamp(1.-abs(dot(viewDirectionW,normalW)),0.,1.),5.);
+ baseColor.rgb*=1.+(grit-.3)*detail;
+ if(idx==10.||idx==12.)baseColor.rgb=mix(baseColor.rgb,vec3(.58,.71,.83),fres*.6);`,
       };
     }
   }
@@ -103,11 +115,12 @@ export class Batch {
           ? +(i === 1 || i === 2)
           : m * 512 +
               256 +
-              (s -
-                (Math.abs(y) > 0.5 || Math.abs(z) > Math.abs(x)
-                  ? a[0]
-                  : a[2])) /
-                scale,
+              (s / scale -
+                Math.floor(
+                  (Math.abs(y) > 0.5 || Math.abs(z) > Math.abs(x)
+                    ? a[0]
+                    : a[2]) / scale,
+                )),
         m === -1 ? +(i >= 2) : t / scale,
         color,
         i < 2 ? shade : 1,
@@ -189,6 +202,61 @@ export class Batch {
     data.uvs = new Float32Array(this.uv);
     data.colors = new Float32Array(this.c);
     data.applyToMesh(mesh);
+    if (
+      this.ix.length > 6000 &&
+      name === "Ground" &&
+      !mat.getScene().getEngine().isWebGPU
+    ) {
+      const scene = mat.getScene(),
+        parts = clusters(data.positions, data.indices, 32),
+        packed = data.indices.slice();
+      mesh.setIndices(data.indices, null, true);
+      const watch = scene.onBeforeActiveMeshesEvaluationObservable.add(() => {
+        if (!mesh.isEnabled() || !scene.frustumPlanes) return;
+        const camera = scene.activeCamera!.position;
+        const radius = scene.fogDensity > 0.005 ? 222 : 363;
+        let dirty = false;
+        for (const part of parts) {
+          const { x0, x1, y0, y1, z0, z1 } = part;
+          const dx = Math.max(x0 - camera.x, camera.x - x1, 0),
+            dz = Math.max(z0 - camera.z, camera.z - z1, 0);
+          let show =
+            scene.shadowsEnabled || dx * dx + dz * dz < radius * radius;
+          if (show && !scene.shadowsEnabled)
+            for (const {
+              normal: { x, y, z },
+              d,
+            } of scene.frustumPlanes) {
+              if (
+                x * (x > 0 ? x1 : x0) +
+                  y * (y > 0 ? y1 : y0) +
+                  z * (z > 0 ? z1 : z0) +
+                  d <
+                -2
+              ) {
+                show = false;
+                break;
+              }
+            }
+          if (part.visible !== show) {
+            dirty = true;
+            part.visible = show;
+          }
+        }
+        if (!dirty) return;
+        let cursor = 0;
+        for (const part of parts)
+          if (part.visible) {
+            packed.set(part.indices, cursor);
+            cursor += part.indices.length;
+          }
+        // Keep allocation fixed and restore the complete batch for shadow views.
+        if (cursor) mesh.updateIndices(packed, 0, true);
+        mesh.subMeshes[0].indexCount = cursor;
+        mesh.isVisible = cursor > 0;
+      });
+      mesh.onDisposeObservable.addOnce(() => watch.remove());
+    }
     mesh.material = mat;
     mesh.isPickable = false;
     mesh.receiveShadows = true;

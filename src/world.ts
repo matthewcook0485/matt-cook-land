@@ -1,4 +1,5 @@
-import { daylight } from "./lighting.ts";
+import { commons, edges } from "./outdoors.ts";
+import { daylight, leaves } from "./lighting.ts";
 import type { AbstractMesh } from "@babylonjs/core/Meshes/abstractMesh";
 import { Scene } from "@babylonjs/core/scene";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
@@ -64,6 +65,22 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
       elevation(dem, a, b + 5) * Math.max(0, v - u)
     );
   }
+  let daylightFactor = 1;
+  const fixtures = new Set<StandardMaterial>();
+  function time(day: number) {
+    daylightFactor = day;
+    oak.emissiveColor.set(
+      0.04 + 0.13 * day,
+      0.06 + 0.13 * day,
+      0.08 + 0.11 * day,
+    );
+    for (const m of fixtures)
+      m.emissiveColor.set(
+        0.98 - day * 0.67,
+        0.76 - day * 0.48,
+        0.5 - day * 0.28,
+      );
+  }
   const mat = atlas(scene),
     oak = new StandardMaterial("Summer oak", scene);
   oak.diffuseTexture = new Texture("/art/oak.webp", scene, false, false);
@@ -73,7 +90,8 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
   oak.specularColor = Color3.Black();
   oak.backFaceCulling = false;
   oak.emissiveColor = new Color3(0.18, 0.19, 0.19);
-  const fast = daylight(mat);
+  const fast = daylight(mat),
+    foliage = leaves(oak);
   type Block = {
     x: number;
     z: number;
@@ -91,13 +109,17 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
     for (const lamp of tiny) {
       const dx = lamp.position.x - c.x,
         dz = lamp.position.z - c.z;
-      lamp.isVisible = dx * dx + dz * dz < [68, 132, 230][level] ** 2;
+      const major =
+        lamp.name === "arch" || lamp.name === "stage" || lamp.name === "gazebo";
+      lamp.isVisible =
+        dx * dx + dz * dz <
+        (major ? [120, 205, 315] : [54, 110, 190])[level] ** 2;
     }
     let candidate: Block | undefined,
       distance = Infinity;
     for (let group of blocksLOD) {
       const d = Math.hypot(c.x - group.x, c.z - group.z) - group.radius;
-      const close = d < [42, 89, 149][level] + (group.active ? 12 : 0);
+      const close = d < [39, 82, 144][level] + (group.active ? 9 : 0);
       if (close && !group.parts.length) {
         if (d < distance) {
           distance = d;
@@ -194,7 +216,14 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
             holder.parts.push(ins);
             ins.setEnabled(holder.active);
           }
-          if (name === "lamp" || name === "bench") {
+          if (
+            name === "lamp" ||
+            name === "bench" ||
+            name === "arch" ||
+            name === "stage" ||
+            name === "clock" ||
+            name === "gazebo"
+          ) {
             tiny.add(ins);
             disposers.push(() => tiny.delete(ins));
           }
@@ -219,16 +248,42 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
           false,
         );
       const ctx = tex.getContext() as unknown as CanvasRenderingContext2D;
-      ctx.fillStyle = "#1c3037";
+      const street = / (St|Ave|Rd|Dr|Blvd|Ln|Ct|Pl)$/i.test(text);
+      const paint =
+        /walgreens|farm king|autoZone|high school|hy-vee|hardee|casey|dairy queen/i.test(
+          text,
+        )
+          ? "#992d20"
+          : /walmart|goodwill|medical|hospital|sherwin/i.test(text)
+            ? "#184674"
+            : /majestic/i.test(text)
+              ? "#191c20"
+              : street
+                ? "#17634f"
+                : "#263b3d";
+      ctx.fillStyle = paint;
       ctx.fillRect(0, 0, 1024, 96);
       ctx.fillStyle = "#fff2ce";
-      ctx.font = "bold 70px Georgia";
+      ctx.strokeStyle = "#efdaac";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(6, 5, 1012, 86);
+      ctx.font =
+        !street && /majestic|church|inn|hall|cafe|library|heritage/i.test(text)
+          ? "bold 68px Georgia"
+          : "bold 68px Arial";
       ctx.textAlign = "center";
       ctx.fillText(text.toUpperCase(), 512, 73, 954);
       tex.update();
       m.diffuseTexture = tex;
       m.emissiveColor = new Color3(0.34, 0.3, 0.25);
       mesh.position.set(x, y, z);
+      fixtures.add(m);
+      m.emissiveColor.set(
+        0.98 - daylightFactor * 0.67,
+        0.76 - daylightFactor * 0.48,
+        0.5 - daylightFactor * 0.28,
+      );
+      disposers.push(() => fixtures.delete(m));
       mesh.rotation.y = -a;
       mesh.material = m;
       group?.parts.push(mesh);
@@ -270,7 +325,16 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
       for (let i = 0; i < cell.t.length; i += 3) {
         const [x, z, h] = cell.t.slice(i, i + 3);
         shade(x - h * 0.29, z - h * 0.23, h * 0.49, h * 0.39, 0.55);
-        shade(x, z, 2, 1.35, 0.38);
+        shade(x, z, 2, 1.35, 0.56);
+        if (h > 6)
+          for (let j = 0; j < 5; j++)
+            shade(
+              x - h * 0.3 + h * 0.23 * Math.sin(j * 2.4),
+              z - h * 0.23 + h * 0.18 * Math.cos(j * 2.4),
+              h * 0.205,
+              h * 0.17,
+              0.23,
+            );
       }
       if (Math.abs(x0) <= 200 && Math.abs(z0) <= 200) {
         shade(-2.6, -1.8, 8.4, 7.8, 0.82);
@@ -366,6 +430,10 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
     }
     for (let [m, color, up, p, idx] of surfaces)
       ground.ground(p, idx, m, parseInt(color.slice(1), 16), H, up);
+    if (near) {
+      for (const surface of surfaces) edges(ground, surface, H);
+      commons(id, g, H, prop, sign);
+    }
     const nh = cell.b
       .map((b) => b[3])
       .filter((v) => v > 3 && v < 12)
@@ -402,7 +470,10 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
           if (!sections.has(k)) sections.set(k, []);
           sections.get(k)!.push(b);
         } else building(b, { g, neighbors, near: false, road, H, prop, sign });
-        blocks.push(b[5]);
+        const parts = b[8] && b[8].P;
+        if (b[8] && /canopy/i.test(b[8].n || "") && !parts) continue;
+        if (parts && parts.length) blocks.push(...parts);
+        else blocks.push(b[5]);
       }
     }
     for (const [k, rows] of sections) {
@@ -464,7 +535,7 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
       const y = H(x, z),
         rot = rng() * Math.PI,
         w = h * (0.34 + rng() * 0.22),
-        color = [0xe5efc9, 0xe3e6b7, 0xf8e7b9, 0xe3fffd, 0xffffff][
+        color = [0xc6dfc1, 0xe8edbd, 0xffdf9b, 0xc4e0e5, 0xffffff][
           Math.floor(rng() * 5)
         ];
       billboards.push([x, z, w]);
@@ -558,6 +629,30 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
           } else {
             g.box(x, y + 4.6, z, 0.22, 9.5, 0.22, 0, 6);
             g.box(x, y + 8.5, z, 2.45, 0.14, 0.14, r.heading, 11);
+            for (const t of [-1, -0.53, 0.53, 1])
+              g.box(
+                x + Math.cos(r.heading) * t,
+                y + 8.68,
+                z + Math.sin(r.heading) * t,
+                0.12,
+                0.25,
+                0.12,
+                r.heading,
+                9,
+                0x597675,
+              );
+            if (rng() < 0.33)
+              g.box(
+                x + 0.28,
+                y + 6.98,
+                z,
+                0.59,
+                0.95,
+                0.56,
+                r.heading,
+                9,
+                0x8e967c,
+              );
           }
           if (rng() < 0.18) {
             g.box(x, y + 2.5, z, 0.08, 5, 0.08, 0, 9);
@@ -577,6 +672,13 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
         groundMat.dispose();
       });
     }
+    // Distant walls and pavements have identical shader state.
+    if (!near && g.p.length) {
+      const offset = ground.p.length / 3;
+      for (const k of g.ix) ground.ix.push(k + offset);
+      for (const k of ["p", "uv", "n", "c"] as const)
+        ground[k] = ground[k].concat(g[k]);
+    }
     const land = ground.finish("Ground", groundMat);
     if (contact && land) {
       const uv2: number[] = [];
@@ -588,12 +690,22 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
     const simple = contact ? daylight(groundMat) : fast;
     bind(land, groundMat, simple);
     if (contact && simple !== groundMat) disposers.push(() => simple.dispose());
-    const cityMesh = g.finish("Architecture", mat);
+    const cityMesh = near ? g.finish("Architecture", mat) : null;
     bind(cityMesh);
     own(cityMesh, near);
+    if (foliage !== oak)
+      billboards.forEach(([x, z, w], i) => {
+        for (let j = 0; j < 4; j++) {
+          const offset = i * 12 + 3 * j;
+          trees.n[offset] = x;
+          trees.n[offset + 1] = z;
+          trees.n[offset + 2] = j === 0 || j === 3 ? -w : w;
+        }
+      });
     const flora = trees.finish("Canopy", oak);
     own(flora, false);
-    if (flora) {
+    if (flora && foliage !== oak) flora.material = foliage;
+    if (flora && foliage === oak) {
       let lx = -1e6,
         lz = -1e6;
       flora.setVerticesData("position", trees.p, true);
@@ -631,10 +743,12 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
   let next = "",
     tick = 0;
   function update(x: number, z: number, quality: number) {
+    if (level !== quality || !tick)
+      mat.diffuseTexture!.anisotropicFilteringLevel = [1, 2, 4][quality];
     level = quality;
-    const r = [193, 305, 490][quality];
-    if (next !== [Math.floor(x / 35), Math.floor(z / 35), quality].join()) {
-      next = [Math.floor(x / 35), Math.floor(z / 35), quality].join();
+    const r = [182, 305, 490][quality];
+    if (next !== [Math.floor(x / 30), Math.floor(z / 30), quality].join()) {
+      next = [Math.floor(x / 30), Math.floor(z / 30), quality].join();
       let sorted: [string, number][] = [];
       for (let i = -4; i <= 4; i++)
         for (let j = -4; j <= 4; j++) {
@@ -703,6 +817,7 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
     live,
     pending,
     failed,
+    time,
     stats: () => [live.size, wanted.size, reclaimed, cache.size, tick],
     ready: (x: number, z: number) => live.has(key(x, z)),
   };

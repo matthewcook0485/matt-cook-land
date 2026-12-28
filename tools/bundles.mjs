@@ -60,3 +60,13 @@ if (mode === "pack") {
     }
   }
 }
+
+if (mode !== "pack") {
+  const read = (n) => JSON.parse(readFileSync("public/canton/" + n + ".json"));
+  const directory = read("coverage").cells.flatMap((key) =>
+    read(key)
+      .b.filter((b) => b[8]?.n && !b[6] && !b[8].n.includes("canopy"))
+      .map((b) => [b[8].n, b[1], b[2]]),
+  );
+  writeFileSync("public/directory.json", JSON.stringify(directory));
+}

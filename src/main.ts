@@ -54,6 +54,9 @@ async function start() {
     scene = new Scene(engine);
   scene.useRightHandedSystem = true;
   scene.skipPointerMovePicking = true;
+  scene.skipPointerDownPicking = true;
+  scene.skipPointerUpPicking = true;
+  scene.skipFrustumClipping = false;
   // Early depth rejects opaque pixels before texture sampling.
   scene.setRenderingOrder(0, (a, b) => {
     const m = a.getMesh(),
@@ -114,7 +117,12 @@ async function start() {
     world(scene, shadows),
     get("/canton/places.json"),
   ]);
-  places.push(...Object.values(businesses));
+  for (const row of [
+    ...Object.values(businesses),
+    ...(await get("/directory.json")),
+  ])
+    if (!places.some((p: string[]) => normalize(p[0]) === normalize(row[0])))
+      places.push(row);
   type Place = [string, number, number];
   let x = 2.8,
     z = 14.5,
@@ -147,9 +155,28 @@ async function start() {
   window.onresize = resize;
   $("#sun").oninput = (e) => {
     const n = Number((e.target as HTMLInputElement).value) * 0.01;
-    light.direction.set(-0.64, -0.23 - n, -0.4);
-    light.diffuse.set(1, 0.76 + n * 0.23, 0.54 + n * 0.4);
+    const day = clamp((n - 0.09) * 3.3, 0, 1),
+      dusk = 4 * day * (1 - day);
+    light.direction.set(-0.6, -0.07 - n * 1.22, -0.46);
+    light.diffuse.set(
+      0.55 + 0.45 * day,
+      0.65 + 0.26 * day - 0.23 * dusk,
+      1 - 0.23 * day - 0.39 * dusk + 0.12 * (n - 0.6),
+    );
+    light.intensity = 0.12 + day * 0.94;
+    hemi.intensity = 0.21 + day * 0.65;
+    hemi.diffuse.set(0.55 + day * 0.3, 0.68 + day * 0.26, 1);
+    scene.fogColor.set(
+      0.081 + 0.689 * day + 0.36 * dusk,
+      0.115 + 0.725 * day + 0.079 * dusk,
+      0.207 + 0.673 * day,
+    );
+    sm.emissiveTexture!.level = 0.108 + day * 0.892;
+    sm.emissiveColor.set(0.27 * dusk, 0.06 * dusk, 0.063 * (1 - day));
+    city.time(day);
+    shadows.getShadowMap()?.resetRefreshCounter();
   };
+  $("#sun").dispatchEvent(new Event("input"));
   const keys = new Set<string>();
   const hide = () => {
     if (hint) {
@@ -460,7 +487,7 @@ async function start() {
       return;
     }
     // Yield between asynchronous loads and cap construction to the active frame budget.
-    if (city.stats()[0] < city.stats()[1] && engine.getDeltaTime() > 70)
+    if (city.stats()[0] < city.stats()[1] && engine.getDeltaTime() < 20)
       city.update(x, z, q);
     if (!map.open && !prefs.open) {
       yaw += (k("ArrowRight") - k("ArrowLeft")) * dt * 1.65;

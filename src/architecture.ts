@@ -134,7 +134,22 @@ export function building(
           ));
   const church = label === "First Christian Church",
     inn = label === "Canton Harvester Inn",
-    store = !!businesses[id] && !church,
+    store =
+      (!!businesses[id] ||
+        (!!meta?.n &&
+          /walgreens|walmart|hardee|auto|dairy|casey|marathon|bank|dunkin|oreilly|donald|sherwin|john|grille|restaurant|car wash|motor|package|yamaha|rent-a|timber|tire/i.test(
+            label,
+          ))) &&
+      !church,
+    sanctuary =
+      !!label && /wesley|st mary|trinity|st peter|historic parlin/i.test(label),
+    works =
+      kind === "hangar" ||
+      /tire|timber|motor works|car wash|ameren/i.test(label) ||
+      (!label &&
+        area > 530 &&
+        (x < -2080 || x > 1920 || (x > 325 && x < 600 && z > 220 && z < 880))),
+    fuel = /canopy/i.test(label),
     library = label.includes("Library");
   const low = garage ? 2.65 : commercial ? 4.3 : 3.45,
     full = clamp(
@@ -142,23 +157,26 @@ export function building(
       low,
       31,
     );
-  const floors = facade
-      ? facade.levels === 2
-        ? 2
-        : 1
-      : store && label !== "Heritage Grand Inn"
+  const floors =
+      works || depot || sanctuary
         ? 1
-        : style === "cape"
-          ? 1
-          : ["gallery", "folk", "victorian", "dutch"].includes(style)
+        : facade
+          ? facade.levels === 2
             ? 2
-            : garage
+            : 1
+          : store && label !== "Heritage Grand Inn"
+            ? 1
+            : style === "cape"
               ? 1
-              : clamp(
-                  Math.round(full / (commercial ? 3.85 : 3.65)),
-                  1,
-                  commercial ? 8 : 2,
-                ),
+              : ["gallery", "folk", "victorian", "dutch"].includes(style)
+                ? 2
+                : garage
+                  ? 1
+                  : clamp(
+                      Math.round(full / (commercial ? 3.85 : 3.65)),
+                      1,
+                      commercial ? 8 : 2,
+                    ),
     lot = H(x, z);
   const peak = Math.max(
       lot,
@@ -190,44 +208,56 @@ export function building(
   const brick = facade
       ? facade.material !== "siding"
       : commercial || depot || rand() < 0.18,
-    wall = facade
-      ? facade.material === "siding"
+    wall =
+      works || label === "Walmart" || label === "Taco Bell"
         ? 0
-        : facade.material === "stone"
-          ? 8
-          : 1
-      : church || library
-        ? 8
-        : inn || label === "Hy-Vee" || label === "Elm Street Cafe"
-          ? 13
-          : label === "Farm King"
-            ? 0
-            : style === "ranch"
-              ? 1
-              : hospital
+        : depot || sanctuary || label === "Goodwill"
+          ? 1
+          : facade
+            ? facade.material === "siding"
+              ? 0
+              : facade.material === "stone"
                 ? 8
-                : red
-                  ? 15
-                  : brick
-                    ? rand() < 0.25
-                      ? 13
-                      : 1
-                    : 0,
-    tint = facade
-      ? pigment(facade.wall, wall === 1 ? 154 : wall === 8 ? 178 : 230)
-      : inn
-        ? 0xffe194
-        : church
-          ? 0xfffdf1
-          : style === "ranch"
-            ? 0xf5dfbc
-            : red
-              ? 0xffedd1
-              : brick
-                ? pick([
-                    0xfffdf8, 0xe7c4ab, 0xfbdcca, 0xd3dbda, 0xd1bfbc, 0xffffff,
-                  ])
-                : pick(palette);
+                : 1
+            : church || library
+              ? 8
+              : inn || label === "Hy-Vee" || label === "Elm Street Cafe"
+                ? 13
+                : label === "Farm King"
+                  ? 0
+                  : style === "ranch"
+                    ? 1
+                    : hospital
+                      ? 8
+                      : red
+                        ? 15
+                        : brick
+                          ? rand() < 0.25
+                            ? 13
+                            : 1
+                          : 0,
+    tint = works
+      ? 0xbec8c9
+      : depot
+        ? 0xc78565
+        : label === "Walmart"
+          ? 0xc3b8a6
+          : facade
+            ? pigment(facade.wall, wall === 1 ? 154 : wall === 8 ? 178 : 230)
+            : inn
+              ? 0xffe194
+              : church
+                ? 0xfffdf1
+                : style === "ranch"
+                  ? 0xf5dfbc
+                  : red
+                    ? 0xffedd1
+                    : brick
+                      ? pick([
+                          0xfffdf8, 0xe7c4ab, 0xfbdcca, 0xd3dbda, 0xd1bfbc,
+                          0xffffff,
+                        ])
+                      : pick(palette);
   function pigment(rgb: number, base: number) {
     const channels = [16, 8, 0].map((n) =>
       clamp(Math.round((((rgb >> n) & 255) * 255) / base), 30, 255),
@@ -512,6 +542,32 @@ export function building(
       );
     let va = at(0, roofY(a, b)),
       vb = at(l, roofY(a + u, b + v));
+    if (fuel) {
+      if (near)
+        box(
+          l / 2,
+          top - 0.36,
+          0,
+          l,
+          0.73,
+          0.25,
+          15,
+          label.includes("Casey") ? 0xb02722 : 0x365584,
+        );
+      if (face) {
+        for (const s of [0.22, 0.78]) {
+          box(l * s, y + (top - y) / 2, -2, 0.47, top - y, 0.47, 9, cream);
+          if (near) {
+            box(l * s, y + 0.12, -2, 3.25, 0.27, 1.67, 3, cream);
+            for (const d of [-1, 1]) {
+              box(l * s + d, y + 1, -2, 0.67, 1.75, 0.58, 15, 0xb33626);
+              panel(l * s + d, y + 1.33, -1.69, 0.55, 0.56, 9, 0x414446);
+            }
+          }
+        }
+      }
+      continue;
+    }
     const base = Math.min(y - 1.3, H(a, b) - 0.4, H(a + u, b + v) - 0.4);
     g.face(
       [at(0, base), at(l, base), at(l, top), at(0, top)],
@@ -537,10 +593,26 @@ export function building(
         if (hi > top + 0.002 || hj > top + 0.002)
           g.face([at(i, top), at(j, top), at(j, hj), at(i, hi)], wall, tint);
         if (near) {
+          if (i === 0 || j === l)
+            for (const [u, h] of [
+              [i, hi],
+              [j, hj],
+            ])
+              if (u === 0 || u === l)
+                g.face(
+                  [
+                    at(u, h, 0),
+                    at(u, h, 0.34),
+                    at(u, h - 0.185, 0.34),
+                    at(u, h - 0.185, 0),
+                  ],
+                  15,
+                  cream,
+                );
           g.face(
             [
-              at(i, hi, 0.04),
-              at(j, hj, 0.04),
+              at(i, hi, -0.028),
+              at(j, hj, -0.028),
               at(j, hj, 0.34),
               at(i, hi, 0.34),
             ],
@@ -595,6 +667,80 @@ export function building(
       }
     }
     if (l < 2.1 || (!near && !face && l < 6)) continue;
+    if (works && l > 5) {
+      const hangar = kind === "hangar",
+        span = hangar ? Math.min(19, l * 0.89) : Math.min(4.35, l * 0.79),
+        height = Math.min(top - y - 0.36, hangar ? 4.7 : 3.87);
+      if (near) {
+        for (let t = 0.32; t < l; t += 1.26)
+          panel(t, (y + top) / 2, 0.052, 0.057, top - y, 9, 0xbcc2be);
+        box(l * 0.5, top - 0.26, 0.21, l, 0.39, 0.52, 15, 0x40576a);
+      }
+      const n = hangar ? 1 : Math.min(6, Math.max(1, Math.floor(l / 7)));
+      for (let j = 0; j < n; j++) {
+        const t = ((j + 0.5) * l) / n;
+        panel(t, y + height / 2, 0.11, span, height, 9, 0x8e9ba2);
+        if (near) {
+          for (let h = 0.3; h < height; h += 0.38)
+            panel(t, y + h, 0.14, span, 0.032, 15, 0x364852);
+          for (let k = -2; k <= 2; k++)
+            panel(
+              t + span * k * 0.17,
+              y + height * 0.76,
+              0.16,
+              span * 0.15,
+              0.31,
+              10,
+              cream,
+            );
+          for (const s of [-1, 1])
+            box(
+              t + s * (span / 2 + 0.16),
+              y + 0.51,
+              0.62,
+              0.14,
+              1.13,
+              0.14,
+              15,
+              0xffb421,
+            );
+        }
+      }
+      if (near && label && face)
+        sign(
+          label,
+          ...at(l * 0.5, top - 0.27, 0.52),
+          A,
+          Math.min(11, l * 0.75),
+          0.53,
+        );
+      continue;
+    }
+    if (depot && l > 3 && near) {
+      box(l / 2, top - 0.23, 0.93, l + 0.64, 0.19, 2.31, 15, 0x523524);
+      for (let t = 0.61; t < l; t += 2.55) {
+        box(t, y + 1.61, 1.67, 0.17, 3.41, 0.17, 11, 0x633c23);
+        box(t, y + 0.47, 1.67, 0.42, 1.16, 0.42, 1, 0xd19678);
+        panel(t, y + 2.62, 0.33, 0.7, 0.31, 15, 0x653922);
+      }
+      if (l > 7) sign("CANTON", ...at(l / 2, top - 0.56, 2.07), A, 3.68, 0.49);
+    }
+    if (sanctuary && (!near || !face)) {
+      const n = Math.min(8, Math.max(1, Math.floor(l / 4.45)));
+      for (let j = 0; j < n; j++) {
+        const t = (l * (j + 0.5)) / n;
+        panel(
+          t,
+          y + (top - y) * 0.44,
+          0.085,
+          Math.min(2, (l / n) * 0.55),
+          (top - y) * 0.54,
+          10,
+          0xb5c3cc,
+        );
+      }
+      continue;
+    }
     // A façade can meet a street even when the entry faces another street.
     const display =
       commercial && central && l > 4 && (face || l > 10) && !label;
@@ -607,6 +753,69 @@ export function building(
       panel(l / 2, top - 0.48, 0.03, l, 0.35, wall, 0xbaa798);
       if (floors > 1)
         panel(l / 2, y + (top - y) / floors, 0.065, l, 0.19, 8, 0xc4b7a0);
+    }
+    if (near && commercial && !central && l > 9 && (label || area > 480)) {
+      const band = /walmart|medical|graham|cook medical/i.test(label)
+        ? 0x204b78
+        : /farm king|hy-vee|hardee/i.test(label)
+          ? 0xa22721
+          : /school|elementary/i.test(label)
+            ? 0x664553
+            : 0x554b43;
+      box(l / 2, top - 0.45, 0.143, l, 0.39, 0.39, 15, band);
+      for (let k = 0.44; k < l; k += 7.41) {
+        box(k, y + (top - y) * 0.5, 0.18, 0.51, top - y, 0.56, wall, tint);
+        box(k, y + 0.49, 0.22, 0.73, 1.13, 0.68, 8, cream);
+      }
+    }
+    if (
+      near &&
+      (label === "Walgreens" || label === "Hardee’s" || label === "Goodwill") &&
+      l > 6
+    ) {
+      const paint =
+        label === "Walgreens"
+          ? 0x235041
+          : label === "Goodwill"
+            ? 0x372e26
+            : 0x93251e;
+      for (let t = 2.13; t < l - 1; t += 4.71) {
+        g.face(
+          [
+            at(t - 1.72, y + 2.82, 1.15),
+            at(t + 1.72, y + 2.82, 1.15),
+            at(t + 1.72, y + 3.42, 0.16),
+            at(t - 1.72, y + 3.42, 0.16),
+          ],
+          15,
+          paint,
+        );
+        panel(t, y + 2.73, 1.14, 3.44, 0.19, 15, paint);
+      }
+    }
+    if (near && label === "Walmart" && l > 22) {
+      const t = l / 2,
+        w = Math.min(l * 0.78, 18);
+      box(t, y + 3.48, 0.41, w, 7.13, 0.92, 15, 0x275583);
+      box(t, y + 7.12, 0.52, w + 0.38, 0.3, 1.11, 8, cream);
+      panel(t, y + 1.74, 0.89, w * 0.65, 3.46, 10, cream);
+      for (let k = -4; k <= 4; k++)
+        panel(t + w * k * 0.079, y + 1.74, 0.94, 0.095, 3.46, 9, cream);
+      sign("Walmart", ...at(t, y + 5.44, 0.992), A, 9.4, 1.37);
+      box(t, y + 3.66, 1.74, w * 0.86, 0.36, 3, 15, 0x3e5161);
+      for (const s of [-1, 1])
+        for (let j = 0; j < 4; j++)
+          box(
+            t + s * (3.3 + j * 1.17),
+            y + 0.5,
+            3.51,
+            0.18,
+            1.03,
+            0.18,
+            15,
+            0xf6bd2f,
+          );
+      continue;
     }
     let count = clamp(
       Math.floor(
@@ -622,6 +831,7 @@ export function building(
       1,
       19,
     );
+    if (sanctuary) count = 0;
     if (face && style && !(count % 2)) count += 1;
     const frontData = face ? facade : undefined;
     if (near && facade?.lowerWall) {
@@ -1294,6 +1504,84 @@ export function building(
           panel(t + w * 0.27, y + 1.14 + dy, dep + 0.06, 0.065, 0.43, 9, cream);
         }
       };
+      if (sanctuary) {
+        const parlin = label.includes("Parlin"),
+          wesley = label.includes("Wesley");
+        const tower = parlin ? center : Math.min(l - 2.5, 4.1);
+        const shaft = parlin ? 4.7 : 6.05,
+          T = top + (parlin ? 1.75 : 3.9),
+          stone = 0xe4d9c4;
+        for (let j = 0; j < Math.floor(l / 5); j++) {
+          const t = ((j + 0.5) * l) / Math.floor(l / 5);
+          const h = y + bh * 0.49,
+            r = 1.4;
+          panel(t, (h + y + 1.75) / 2, 0.15, 2 * r, h - y - 1.75, 10, 0xb4cee0);
+          arch(t, h, r, 0.17, stone, 0x35485b);
+          for (let k = -1; k <= 1; k++)
+            panel(
+              t + k * 0.69,
+              y + bh * 0.32 + 0.85,
+              0.21,
+              0.099,
+              bh * 0.36,
+              8,
+              stone,
+            );
+          box(t - 2.2, y + bh * 0.37, 0.48, 0.54, bh * 0.74, 0.94, 1, 0xeac0ac);
+          box(t - 2.2, y + bh * 0.74, 0.48, 0.67, 0.21, 1.07, 8, stone);
+        }
+        box(tower, (y + T) / 2, 1.29, shaft, T - y, 3.4, 1, 0xdfaf99);
+        for (let h of [T, T - 3.92, y + 4.5])
+          box(tower, h, 1.29, shaft + 0.39, 0.35, 3.74, 8, stone);
+        for (let j = -1; j <= 1; j++) {
+          const t = tower + shaft * 0.255 * j;
+          panel(t, T - 2.37, 3.01, 0.88, 1.98, 11, 0x604d3c);
+          arch(t, T - 1.38, 0.44, 3.04, stone, 0x372a24);
+        }
+        for (let j = 0; j < 8; j++) {
+          const v = (k: number) =>
+            at(
+              tower + Math.sin((k * Math.PI) / 4) * shaft * 0.72,
+              T + 0.19,
+              1.29 + Math.cos((k * Math.PI) / 4) * 2.54,
+            );
+          g.face(
+            [v(j), v(j + 1), at(tower, T + (parlin ? 3.62 : 6.55), 1.29)],
+            2,
+            0x829a99,
+          );
+        }
+        arch(tower, y + 2.84, 1.69, 3.14, stone, 0x443435);
+        for (let j = -1; j <= 1; j++)
+          box(tower + j * 1.73, y + 1.4, 3.24, 0.24, 2.85, 0.44, 8, stone);
+        for (let s of [-1, 1]) {
+          panel(
+            tower + s * 0.78,
+            y + 1.37,
+            3.26,
+            1.46,
+            2.68,
+            11,
+            parlin ? 0x735744 : cream,
+          );
+          panel(tower + s * 0.78, y + 1.76, 3.28, 1.02, 1.13, 10, cream);
+        }
+        sign(label, ...at(tower, y + 4.96, 3.07), A, shaft - 0.13, 0.55);
+        if (wesley) {
+          const c = l * 0.61,
+            w = Math.min(7, l * 0.28);
+          g.face(
+            [at(c - w, top, 1), at(c + w, top, 1), at(c, top + 5.5, 1)],
+            1,
+            tint,
+          );
+          arch(c, top - 4.8, w * 0.62, 1, stone, 0x324459);
+          panel(c, top - 7.1, 1, w * 1.24, 4.61, 10, cream);
+          for (let i = -3; i <= 3; i++)
+            panel(c + i * w * 0.15, top - 6.48, 1.09, 0.135, 6.05, 8, cream);
+        }
+        continue;
+      }
       if (label === "City Hall") {
         for (let k = -1; k <= 1; k++) {
           const x = center + k * 3.69;
@@ -1605,6 +1893,35 @@ export function building(
               13,
               cream,
             );
+        }
+        if (label === "Farm King") {
+          box(center, top - 0.28, 0.21, l, 0.43, 0.61, 15, band);
+          for (let s of [-1, 1]) {
+            box(center + s * 3.74, y + 1.57, 3.9, 0.16, 3.25, 0.16, 15, band);
+            for (let k = 0; k < 5; k++)
+              box(
+                center + s * (8.15 + k * 1.22),
+                y + 0.51,
+                2.31,
+                1.12,
+                0.99,
+                1.34,
+                9,
+                0x879393,
+              );
+          }
+        }
+        if (
+          label === "Walgreens" ||
+          label === "Taco Bell" ||
+          label === "Dairy Queen"
+        ) {
+          const c = l * 0.78;
+          box(c, y + 2.91, 0.68, 4.68, 5.91, 1.42, 8, cream);
+          panel(c, y + 2.37, 1.41, 4.19, 4.59, 10, cream);
+          for (let i = -2; i <= 2; i++)
+            panel(c + i * 0.87, y + 2.32, 1.44, 0.082, 4.63, 9, cream);
+          box(c, y + 5.49, 0.93, 5.02, 0.36, 2.41, 15, band);
         }
         const canopy = label === "Farm King" ? 4.31 : library ? 3.45 : 1.93;
         for (let k of [-1, 1])

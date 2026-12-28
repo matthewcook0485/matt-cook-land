@@ -26,8 +26,16 @@ execFileSync(process.execPath, [
 const cameras = Object.values(
   JSON.parse(readFileSync(dir + "/census.json", "utf8")).samples,
 ).map((v) => v.camera);
-const tour=JSON.parse(readFileSync('tools/qa/views.json')).map(v=>[v.x,v.z,v.yaw,v.pitch,+!!v.fly,v.name])
-const route=JSON.parse(readFileSync('tools/qa/routes.json'))['west-elm'].points
+const tour = JSON.parse(readFileSync("tools/qa/views.json")).map((v) => [
+  v.x,
+  v.z,
+  v.yaw,
+  v.pitch,
+  +!!v.fly,
+  v.name,
+]);
+const route = JSON.parse(readFileSync("tools/qa/routes.json"))["west-elm"]
+  .points;
 const setup = `
 const log:any[]=[]
 const views=opt.has("views")
@@ -102,7 +110,7 @@ if(views&&!done&&rendered&&city.ready(x,z)&&city.stats()[0]===city.stats()[1]&&!
  const m=active.data[j],group=m.name
  if(group==='Ground')visible++
  vertices+=m.getTotalVertices()
- const tris=m.getTotalIndices()/3
+ const tris=(m.subMeshes?.reduce((n,s)=>n+s.indexCount,0)??m.getTotalIndices())/3
  triangles+=tris
  geo[group]=(geo[group]||0)+tris
  }

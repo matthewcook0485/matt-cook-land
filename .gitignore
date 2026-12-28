@@ -5,3 +5,5 @@ __pycache__/
 public/canton/
 public/roads/
 qa-local/
+
+public/directory.json

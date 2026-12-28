@@ -10,9 +10,10 @@ https://www.cantonillinois.org/wp-content/uploads/Jones-Park-Downtown-2021.jpg
 Dimensions and unseen details are estimates, not a survey or a restoration plan.
 """
 from math import cos, sin, radians, atan2, pi, tau, ceil, sqrt
-from mathutils import Vector
 from pathlib import Path
 import bpy, sys, random
+# mathutils is registered by bpy when Blender runs as a Python module.
+from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'public/art'

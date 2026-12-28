@@ -495,13 +495,14 @@ def stage():
             lathe(front(x,0,3.733),[(z-.362,.11),(z-.296,.173,glass),(z-.246,.174,edge),(z-.201,.108),(z+.184,.029)],iron)
     finish('stage',51)
 
-pavilion()
-arch()
-stage()
-porch()
-lamp()
-bench()
-clock()
-bpy.ops.object.select_all(action='SELECT')
-bpy.context.preferences.filepaths.save_version=0
-bpy.ops.wm.save_as_mainfile(filepath=str(EDIT/'Canton-street-kit.blend'),compress=True)
+if __name__=="__main__":
+    pavilion()
+    arch()
+    stage()
+    porch()
+    lamp()
+    bench()
+    clock()
+    bpy.ops.object.select_all(action='SELECT')
+    bpy.context.preferences.filepaths.save_version=0
+    bpy.ops.wm.save_as_mainfile(filepath=str(EDIT/'Canton-street-kit.blend'),compress=True)

@@ -158,3 +158,54 @@ test("Every GLB is embedded glTF 2.0 with one geometry primitive and no linked f
     assert.ok(!json.images);
   }
 });
+
+import { colliderIndex } from "../src/geo.ts";
+test("collision bins match polygon checks over seams, corners and a lake", () => {
+  const rings = [
+    [-202, 2, -200, 2, -200, 5, -202, 5],
+    [-0.1, -15, 0.1, -15, 0.1, 1, -0.1, 1],
+    [50, 50, 400, 55, 300, 600, 40, 590],
+  ];
+  const blocked = colliderIndex(rings);
+  for (let x of [
+    -202.34, -202.32, -200, -199.69, -0.422, 0.419, 0.45, 51, 350, 400,
+  ])
+    for (let z of [-12.5, -3, 0, 1, 2, 3, 4, 5, 49.99, 61, 450])
+      assert.equal(
+        blocked(x, z),
+        rings.some((p) => inside(p, x, z, 0.33)),
+      );
+});
+
+import { businesses, observed, homeStyle } from "../src/places.ts";
+import { createHash } from "node:crypto";
+test("unique Blender geometry, assigned near LOD variants and stable public IDs", () => {
+  const files = readdirSync("public/art").filter(
+    (f) => f.startsWith("home-") && f.endsWith(".glb"),
+  );
+  assert.equal(files.length, 24);
+  const geometry = new Set();
+  for (let file of files) {
+    const bytes = read("public/art/" + file);
+    assert.equal(bytes.toString("ascii", 0, 4), "glTF");
+    assert.equal(bytes.readUInt32LE(4), 2);
+    assert.equal(bytes.readUInt32LE(8), bytes.length);
+    const start = 20 + bytes.readUInt32LE(12);
+    const doc = JSON.parse(bytes.toString("utf8", 20, start));
+    const pos = doc.meshes[0].primitives[0].attributes.POSITION;
+    const view = doc.bufferViews[doc.accessors[pos].bufferView];
+    const begin = start + 8 + (view.byteOffset || 0);
+    geometry.add(
+      createHash("sha256")
+        .update(bytes.subarray(begin, begin + view.byteLength))
+        .digest("hex"),
+    );
+  }
+  assert.equal(geometry.size, 24);
+  for (const id of Object.keys({ ...businesses, ...observed }))
+    assert.ok(buildings.has(id));
+  for (const [id, type] of Object.entries(observed)) {
+    assert.equal(homeStyle(id, 0, 0, 8, 115, 8, 6), type);
+    assert.ok(files.includes("home-" + type + ".glb"));
+  }
+});

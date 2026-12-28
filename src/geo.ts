@@ -89,9 +89,7 @@ export function inside(p: number[], x: number, z: number, r = 0) {
   }
   return hit;
 }
-export function roadLookup(
-  roads: Road[],
-): (
+export function roadLookup(roads: Road[]): (
   x: number,
   z: number,
   named?: boolean,
@@ -167,4 +165,40 @@ export function seed(id: string) {
   for (let c of id) s = (Math.imul(s, 31) + c.charCodeAt(0)) | 0;
   return () =>
     ((s = (Math.imul(s, 1664525) + 1013904223) | 0) >>> 0) / 4294967296;
+}
+
+// Small, disposable per-cell broad phase. A collider spanning a cell boundary
+// remains queryable on either side. Explicit bounds keep huge lakes compact.
+export function colliderIndex(polygons: number[][], radius = 0.33) {
+  const buckets = new Map<number, number[][]>(),
+    large: number[][] = [];
+  const bin = (v: number) => Math.floor(v / 12.5);
+  for (const p of polygons) {
+    let x0 = Infinity,
+      z0 = Infinity,
+      x1 = -Infinity,
+      z1 = -Infinity;
+    for (let j = 0; j < p.length; j += 2) {
+      x0 = Math.min(x0, bin(p[j] - radius));
+      x1 = Math.max(x1, bin(p[j] + radius));
+      z0 = Math.min(z0, bin(p[j + 1] - radius));
+      z1 = Math.max(z1, bin(p[j + 1] + radius));
+    }
+    if ((x1 - x0 + 1) * (z1 - z0 + 1) > 100) {
+      large.push(p);
+      continue;
+    }
+    for (let a = x0; a <= x1; a++)
+      for (let b = z0; b <= z1; b++) {
+        const key = a * 2048 + b;
+        if (!buckets.has(key)) buckets.set(key, []);
+        buckets.get(key)!.push(p);
+      }
+  }
+  return (x: number, z: number) => {
+    let list = buckets.get(bin(x) * 2048 + bin(z));
+    if (list) for (const p of list) if (inside(p, x, z, radius)) return true;
+    for (const p of large) if (inside(p, x, z, radius)) return true;
+    return false;
+  };
 }

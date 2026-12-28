@@ -1,3 +1,4 @@
+import { businesses } from "./places.ts";
 import { Engine } from "@babylonjs/core/Engines/engine";
 import { Scene } from "@babylonjs/core/scene";
 import { FreeCamera } from "@babylonjs/core/Cameras/freeCamera";
@@ -32,7 +33,7 @@ async function graphics() {
       if (await WebGPUEngine.IsSupportedAsync) {
         let e = new WebGPUEngine(canvas, {
           antialias: false,
-          useLargeWorldRendering: true,
+          useLargeWorldRendering: false,
         });
         await e.initAsync();
         return e;
@@ -42,7 +43,7 @@ async function graphics() {
     }
   }
   return new Engine(canvas, false, {
-    useLargeWorldRendering: true,
+    useLargeWorldRendering: false,
     stencil: true,
     preserveDrawingBuffer: false,
     disableWebGL2Support: false,
@@ -53,6 +54,21 @@ async function start() {
     scene = new Scene(engine);
   scene.useRightHandedSystem = true;
   scene.skipPointerMovePicking = true;
+  // Early depth rejects opaque pixels before texture sampling.
+  scene.setRenderingOrder(0, (a, b) => {
+    const m = a.getMesh(),
+      n = b.getMesh();
+    if (m.name === "Late summer") return 1;
+    if (n.name === "Late summer") return -1;
+    const c = cam.position;
+    return (
+      Vector3.DistanceSquared(
+        c,
+        m.getBoundingInfo().boundingSphere.centerWorld,
+      ) -
+      Vector3.DistanceSquared(c, n.getBoundingInfo().boundingSphere.centerWorld)
+    );
+  });
   const cam = new FreeCamera("Walker", new Vector3(0, 1.8, 13), scene);
   cam.minZ = 0.26;
   cam.maxZ = 1300;
@@ -83,11 +99,12 @@ async function start() {
   scene.fogColor = new Color3(0.77, 0.84, 0.88);
   const sky = CreateSphere(
       "Late summer",
-      { diameter: 1900, segments: 32 },
+      { diameter: 1900, segments: 9 },
       scene,
     ),
     sm = new StandardMaterial("Prairie sky", scene);
   sm.emissiveTexture = new Texture("/art/sky.jpg", scene);
+  sm.emissiveTexture.anisotropicFilteringLevel = 1;
   sm.disableLighting = true;
   sm.backFaceCulling = false;
   sky.material = sm;
@@ -97,6 +114,7 @@ async function start() {
     world(scene, shadows),
     get("/canton/places.json"),
   ]);
+  places.push(...Object.values(businesses));
   type Place = [string, number, number];
   let x = 2.8,
     z = 14.5,
@@ -203,7 +221,38 @@ async function start() {
       yaw = -1.5;
     }
     if (name === "East Sycamore Street") yaw += 0.16;
-    pitch = fly ? -0.91 : 0.07;
+    if (name === "City Hall") {
+      x = -13;
+      z = 42;
+      yaw = -1.72;
+    }
+    if (name === "Majestic Theatre") {
+      x = -20;
+      z = -27;
+      yaw = -1.58;
+    }
+    if (name === "Hy-Vee") {
+      x = 116;
+      z = -1228;
+      yaw = -1.57;
+    }
+    if (name === "First Christian Church") {
+      x = -346;
+      z = 74;
+      yaw = -0.09;
+    }
+    if (name === "Graham Hospital") {
+      x = -365;
+      z = 335;
+      yaw = Math.PI;
+    }
+    pitch = fly
+      ? -0.91
+      : name === "First Christian Church"
+        ? 0.28
+        : name === "Graham Hospital"
+          ? 0.21
+          : 0.107;
     keys.clear();
     map.close();
     canvas.focus();

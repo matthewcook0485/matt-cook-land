@@ -1,6 +1,6 @@
 // Generate a QA build in an isolated copy. Never deploy this instrumented build.
 import { readFileSync, writeFileSync } from "node:fs";
-import { cpSync, mkdirSync, existsSync, renameSync } from "node:fs";
+import { cpSync, mkdirSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 const dir = resolve("qa-local");
@@ -18,8 +18,34 @@ const main = dir + "/src/main.ts";
 const source = readFileSync(main, "utf8");
 if (!source.includes("const k = (s: string)"))
   throw Error("Use a clean, formatted copy of main.ts");
+execFileSync(process.execPath, [
+  "--experimental-strip-types",
+  "tools/census.mjs",
+  dir + "/census.json",
+]);
+const cameras = Object.values(
+  JSON.parse(readFileSync(dir + "/census.json", "utf8")).samples,
+).map((v) => v.camera);
 const setup = `
-const log:{x:number,z:number,ms:number,loaded:number,visible:number,draws:number,failed:number,disposed:number}[]=[]
+const log:any[]=[]
+const views=opt.has("views")
+const fixed=opt.has("focus")?[[-365,335,Math.PI,.21],[116,-1228,-1.57,.107],[-346,74,-.09,.28],[-352,334,-3,.215]]:opt.has("homes")?${JSON.stringify(cameras)}:opt.has("extra")?[[-13,42,-1.72,.127],[-20,-27,-1.58,.125],[-23,-146,-1.38,.18],[-345,74,-.03,.26],[-352,334,-3,.215],[303,69,0,.082],[109,-1218,-1.541,.087],[-414,74,-3.14,.10],[-540,-718,1.589,.086],[119,-795,1.57,.08],[239,-367,-1.599,.129],[-94,-2068,1.498,.11],[756,-1096,1.56,.1],[-45,1790,3.14,.085],[229,-2830,0,.095]]:[[2.8,14.5,-.19,.125],[-28,73.51,-1.55,.075],[-297.54,73.51,-1.56,.075],[-320,74,-.22,.095],[-109,74,1.56,.09],[-4,14,-1.92,.105]]
+const startHeap=(performance as any).memory?.usedJSHeapSize
+let sim=0,collision=0,drawBreakdown:any={},shadowDraws=0,shadowPass=false
+const orig=city.blocked
+city.blocked=(x,z)=>{const t=performance.now(),v=orig(x,z);collision+=performance.now()-t;return v}
+const gpu=!!engine.getCaps().timerQuery && !!engine.captureGPUFrameTime && !!engine.getGPUFrameTimeCounter
+if(gpu)engine.captureGPUFrameTime(true)
+shadows.getShadowMap()?.onBeforeRenderObservable.add(()=>shadowPass=true)
+shadows.getShadowMap()?.onAfterRenderObservable.add(()=>shadowPass=false)
+const draw=engine.drawElementsType.bind(engine)
+engine.drawElementsType=(...args:any[])=>{
+ let name=scene.getCachedMaterial()?.name||"other"
+ if(shadowPass)shadowDraws++
+ drawBreakdown[name]=(drawBreakdown[name]||0)+1
+ return draw(...args)
+}
+
 let started=0,prev=0,point=0,waitFrames=0,done=false,report:any
 const shots:{label:string,image:string}[]=[]
 const points=[[2.8,14.5],[-24.2,14],[-17.96,68.74],[-27.44,73.51],[-96.98,74.73],[-164.23,73.84],[-230.89,73.95],[-297.54,73.51],[-343,74]]
@@ -33,10 +59,12 @@ button.onclick=()=>{
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([JSON.stringify({report,shots,log})],{type:'application/json'}));a.download='Canton-walk.json';a.click()
 }
-function snapshot(label:string){shots.push({label,image:canvas.toDataURL('image/jpeg',.94)})}
+function snapshot(label:string){shots.push({label,x,z,renderer:engine.isWebGPU?"WebGPU":"WebGL2",active:scene.getActiveMeshes().data.slice(0,scene.getActiveMeshes().length).map(m=>m.name),failed:[...city.failed],image:canvas.toDataURL('image/jpeg',.94)})}
 `;
 const before = `
-if(started&&!done){
+if(views&&!done){
+ [x,z,yaw,pitch]=fixed[point]
+}else if(started&&!done){
  if(point<points.length){
  let [X,Z]=points[point]
  if(Math.hypot(X-x,Z-z)<1.3)point++
@@ -50,42 +78,65 @@ if(started&&!done){
 }
 `;
 const after = `
-if(!done&&rendered&&(!started?city.stats()[0]===city.stats()[1]:true)){
+const endDraw=performance.now()
+if(views&&!done&&rendered&&city.stats()[0]===city.stats()[1]&&!city.pending.size){
+ if(++waitFrames>16){
+ snapshot('view '+point);button.textContent='Captured '+(point+1)
+ point++;waitFrames=0
+ if(point>=fixed.length){done=true;button.textContent="Download views"}
+ }
+}else if(!views&&!done&&rendered&&(!started?city.stats()[0]===city.stats()[1]:true)){
  const now=performance.now()
  if(!started){
- if(++waitFrames>=4){
- snapshot('first arrival');point=1;started=prev=performance.now();waitFrames=0
- }
+ if(++waitFrames>=4){point=1;started=prev=performance.now();waitFrames=0}
  }else{
- const [loaded,target,disposed]=city.stats()
- let visible=0
+ const [loaded,target,disposed,cache,builds]=city.stats()
+ let visible=0,vertices=0,triangles=0
+ const geo:any={}
  const active=scene.getActiveMeshes()
- for(let j=0;j<active.length;j++)if(active.data[j].name==='Ground')visible++
- log.push({x,z,ms:now-prev,draws:engine._drawCalls.current,visible,loaded,disposed,failed:city.failed.size})
+ for(let j=0;j<active.length;j++){
+ const m=active.data[j],group=m.name
+ if(group==='Ground')visible++
+ vertices+=m.getTotalVertices()
+ const tris=m.getTotalIndices()/3
+ triangles+=tris
+ geo[group]=(geo[group]||0)+tris
+ }
+ log.push({x,z,ms:now-prev,sim:preDraw-beginFrame,render:endDraw-preDraw,collision,gpu:gpu?engine.getGPUFrameTimeCounter().current/1e6:null,draws:engine._drawCalls.current,drawBreakdown,shadowDraws,visible,loaded,disposed,cache,builds,meshes:active.length,vertices,triangles,geo,heap:(performance as any).memory?.usedJSHeapSize,failed:city.failed.size})
  prev=now
- button.textContent='Running '+point+' / '+points.length+' · '+Math.round(x)+' E · '+Math.round(z)+' S'
- if(point===4&&shots.length===1)snapshot('commercial corridor')
- if(point===8&&shots.length===2)snapshot('residential block')
- if(point>=points.length&&++waitFrames>=3||log.length>1800){
- done=true;snapshot('return')
+ if(log.length%15===1)button.textContent='Running '+point+' / '+points.length+' · '+Math.round(x)+' E · '+Math.round(z)+' S'
+ if(point>=points.length&&++waitFrames>=3||now-started>180000){
+ done=true
  const times=log.map(s=>s.ms).sort((a,b)=>a-b)
- report={complete:point===points.length,renderer:engine.isWebGPU?'WebGPU':'WebGL2',viewport:[innerWidth,innerHeight],quality:q,seconds:(now-started)/1000,frames:log.length,p95:times[Math.ceil(.95*times.length)-1],worst:Math.max(...times),cityErrors:[...city.failed],failedRequests:performance.getEntriesByType('resource').filter((r:any)=>r.responseStatus>=400).map(r=>r.name)}
+ report={complete:point===points.length,renderer:engine.isWebGPU?'WebGPU':'WebGL2',gpu,startHeap,adapter:engine.isWebGPU?engine.adapterInfo:engine.getGlInfo(),threads:navigator.hardwareConcurrency,viewport:[innerWidth,innerHeight],canvas:[engine.getRenderWidth(),engine.getRenderHeight()],quality:q,seconds:(now-started)/1000,frames:log.length,p95:times[Math.ceil(.95*times.length)-1],worst:Math.max(...times),cityErrors:[...city.failed],failedRequests:performance.getEntriesByType('resource').filter((r:any)=>r.responseStatus>=400).map(r=>r.name)}
  button.textContent='Download route QA'
+ console.info("Benchmark",JSON.stringify(report))
  }
  }
 }
 `;
 writeFileSync(
   main,
-  source
-    .replace("const gl =", "const gl =")
-    .replace('gl = opt.has("gl")', "gl = true")
-    .replace("const k = (s: string)", setup + "\nconst k = (s: string)")
-    .replace(
-      "    if (!map.open && !prefs.open) {",
-      before + "\n    if (!map.open && !prefs.open) {",
-    )
-    .replace("    scene.render();", "    scene.render();" + after),
+  'import "@babylonjs/core/Engines/AbstractEngine/abstractEngine.timeQuery";import "@babylonjs/core/Engines/Extensions/engine.query";\n' +
+    source
+      .replace(
+        "engine.runRenderLoop(() => {",
+        "engine.runRenderLoop(() => {const beginFrame=performance.now(); collision=0;shadowDraws=0;drawBreakdown={};",
+      )
+      .replace(
+        "let q = innerWidth < 720 ? 0 : 1",
+        'let q = Number(opt.get("tier")||0)',
+      )
+      .replace('gl = opt.has("gl")', 'gl = !opt.has("auto")')
+      .replace("const k = (s: string)", setup + "\nconst k = (s: string)")
+      .replace(
+        "    if (!map.open && !prefs.open) {",
+        before + "\n    if (!map.open && !prefs.open) {",
+      )
+      .replace(
+        "    scene.render();",
+        "    const preDraw=performance.now();scene.render();" + after,
+      ),
 );
 
 execFileSync(
@@ -93,8 +144,17 @@ execFileSync(
   [resolve("node_modules/vite/bin/vite.js"), "build"],
   { cwd: dir, stdio: "inherit" },
 );
-renameSync(dir + "/dist/index.html", dir + "/dist/walk.html");
+const index = dir + "/dist/index.html";
+const html = readFileSync(index, "utf8");
 writeFileSync(
-  dir + "/dist/index.html",
-  '<!doctype html><meta charset="utf-8"><title>West Elm • Walking benchmark</title><body style="background:#172329"><iframe title="Canton route" src="walk.html" width="704" height="480" style="margin:80px auto;display:block;border:0"></iframe>',
+  index,
+  html.replace(
+    "</head>",
+    "<style>#game{width:704px!important;height:480px!important}</style></head>",
+  ),
 );
+writeFileSync(
+  dir + "/dist/phone.html",
+  '<iframe width="390" height="844" src="walk.html"></iframe>',
+);
+writeFileSync(dir + "/dist/walk.html", html);

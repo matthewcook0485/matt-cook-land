@@ -180,11 +180,14 @@ export class Batch {
     if (!this.p.length) return null;
     let mesh = new Mesh(name, mat.getScene()),
       data = new VertexData();
-    data.positions = this.p;
-    data.normals = this.n;
-    data.indices = this.ix;
-    data.uvs = this.uv;
-    data.colors = this.c;
+    data.positions = new Float32Array(this.p);
+    data.normals = new Float32Array(this.n);
+    data.indices =
+      this.p.length > 196605
+        ? new Uint32Array(this.ix)
+        : new Uint16Array(this.ix);
+    data.uvs = new Float32Array(this.uv);
+    data.colors = new Float32Array(this.c);
     data.applyToMesh(mesh);
     mesh.material = mat;
     mesh.isPickable = false;

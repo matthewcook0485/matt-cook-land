@@ -56,3 +56,24 @@ node tools/release-audit.mjs
 ```
 
 The development walkthrough button runs 19 in-engine camera checks. Phone check embeds the game in a 390 × 844 CSS pixel frame. Both controls are development-only. For true device QA, use the public entry on actual hardware.
+
+## House workshop
+
+The 24 Blender assemblies are full entrance compositions with different massing, porch types, attached garages, projecting bays, dormers and upper floors. The renderer fits them to a measured street wall. Main shell, siding, eaves, window rhythm, ridge sections and garden geometry are generated from the individual footprint. The selection uses a stable ID, width, height, area, neighborhood median height and block. Observations influence a small number of designs. The building override manifest always takes precedence. An architectural classification is an estimate and does not verify a residence or tenant.
+
+From a clean tree, use the following steps with Node 24 and Blender 4.3.2. The example assemblies in the studio file preserve the near geometry and approximate the atlas with base pigments. Ground planes, paths and scenery are drawn by the game. The display layout uses a local front-facing axis per example.
+
+```sh
+npm ci
+npm test
+mkdir -p ../authoring
+node tools/census.mjs ../authoring/homes.json
+node tools/studio.mjs ../authoring/homes.json ../authoring/studio.json
+blender -b --factory-startup --python tools/houses.py -- ../authoring
+```
+
+## Performance checks
+
+The renderer shares vertices on the ground grid. Groups of buildings in 50 m squares switch from shells to fitted street detail, with distance hysteresis and one new detailed group constructed per frame. Local collision bins and GLB instances have separate lifetimes from visual LOD. Low and Medium on WebGL2 use a vertex-lit atlas with ground contact masks. High includes a bounded shadow map. WebGPU uses Babylon materials. The shadows painted on the ground are an approximation of afternoon light.
+
+To profile, move aside any prior qa-local directory and run `node tools/route.mjs` after the steps above. Serve only the generated qa-local/dist privately for QA. The default test walks the West Elm route and returns to Jones Park using gameplay movement and collision with no screenshots in the timing window. Its canvas is 704 × 480 CSS pixels on Low, with adaptive internal size. Use /walk.html?views for static camera captures, /walk.html?views&extra for landmarks and neighborhoods and /walk.html?views&homes for one per assigned model. /phone.html embeds the walk in a 390 × 844 viewport. Query tier=1 or tier=2 selects higher quality. Add auto to allow WebGPU. The instrumented build is excluded from both distribution and source control.

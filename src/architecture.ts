@@ -905,6 +905,7 @@ export function building(
     );
     if (sanctuary) count = 0;
     if (face && style && !(count % 2)) count += 1;
+    const clear: number[] = [];
     const frontData = face ? facade : undefined;
     if (near && facade?.lowerWall) {
       const h = clamp(facade.lowerHeight ?? 1.25, 0.45, 2.5);
@@ -1011,6 +1012,7 @@ export function building(
                 0xcccccc,
               );
             box(t, y + 2.39, 0.14, width + 0.24, 0.18, 0.31, 15, trim);
+            clear.push(t);
             const q = at(t, 0, 0),
               r = road(q[0], q[2], true),
               dist = r.d - r.width / 2;
@@ -1304,14 +1306,17 @@ export function building(
             1,
             fit < 0.51 ? Math.min(1, l / 3) : fit,
           );
-          if (fit >= 0.51 && ["coach", "court", "bilevel"].includes(style)) {
-            const u = at(
-              t +
-                fit *
-                  (style === "coach" ? -2.68 : style === "court" ? 3.28 : 2.81),
-              0,
-              1,
-            );
+          const apron: Record<string, number[]> = {
+            coach: [-2.68],
+            court: [3.28],
+            bilevel: [2.81],
+            duplex: [-2.82, 2.82],
+            carport: [-3.36],
+          };
+          for (const offset of apron[kit] || []) {
+            const centre = t + fit * offset;
+            const u = at(centre, 0, 1);
+            clear.push(centre);
             const drive = road(u[0], u[2], true),
               len = drive.d - drive.width / 2;
             for (let step = 0; len < 40 && step < len; step += 1.6) {
@@ -1422,6 +1427,7 @@ export function building(
       // Front gardens, masonry borders and mailboxes share the district atlas.
       for (let k of [-1, 1]) {
         let t = l / 2 + k * l * 0.37;
+        if (clear.some((v) => Math.abs(t - v) < 2.4)) continue;
         const q = at(t, 0, 2.16),
           base = H(q[0], q[2]);
         if (["coach", "court", "bilevel"].includes(style)) continue;
@@ -1465,11 +1471,7 @@ export function building(
     }
     if (!commercial && !garage && l > 6 && d.d > 10) {
       const path = at(1.8, 0, 1.2);
-      if (
-        !facade?.front.includes("g") &&
-        rand() > 0.36 &&
-        !["coach", "court", "bilevel"].includes(style)
-      ) {
+      if (!facade?.front.includes("g") && rand() > 0.36 && !clear.length) {
         const width = 2.85;
         const v = at(-1.85, 0, -2.8),
           r = road(v[0], v[2], true);
@@ -1490,7 +1492,11 @@ export function building(
         box(1.7, top + 1.78, -1.8, 0.86, 0.16, 0.85, 3, cream);
       }
       for (let j = 0.74; j < l - 0.4; j += 1.12) {
-        if (Math.abs(j - l / 2) < 2.1) continue;
+        if (
+          Math.abs(j - l / 2) < 2.1 ||
+          clear.some((v) => Math.abs(j - v) < 2.04)
+        )
+          continue;
         let [bx, , bz] = at(j, 0, 1.22),
           h = H(bx, bz),
           r = 0.44 + rand() * 0.41;

@@ -23,6 +23,23 @@ export function atlas(scene: Scene, shared?: Texture) {
     getCustomCode(stage: string, lang = 0) {
       if (stage !== "fragment") return null;
       return {
+        CUSTOM_FRAGMENT_BEFORE_FOG:
+          lang === 1
+            ? `
+#ifdef FOG
+#ifdef DIFFUSE
+if(idx==10.){
+ let warmth=1.-smoothstep(.115,.64,uniforms.vFogColor.g);
+ color=vec4f(color.rgb+warmth*baseColor.rgb*vec3f(2.3,1.19,.49),color.a);
+}
+#endif
+#endif`
+            : `
+#ifdef FOG
+#ifdef DIFFUSE
+if(idx==10.)color.rgb+=(1.-smoothstep(.115,.64,vFogColor.g))*baseColor.rgb*vec3(2.3,1.19,.49);
+#endif
+#endif`,
         CUSTOM_FRAGMENT_UPDATE_ALPHA:
           lang === 1
             ? `let uvTile=fragmentInputs.vDiffuseUV;

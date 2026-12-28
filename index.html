@@ -1,122 +1,113 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-  <meta name="theme-color" content="#0d1519">
-  <meta name="description" content="Explore Canton, Illinois in 3D: walk or fly through the whole town streamed from Google Photorealistic 3D Tiles.">
-  <link rel="icon" href="data:,">
-  <title>Canton, Illinois · Open World Explorer</title>
-  <link rel="stylesheet" href="/src/style.css">
-</head>
-<body>
-  <canvas id="view" aria-label="3D view of Canton, Illinois"></canvas>
-  <div id="surface"></div>
-  <div id="stick" aria-hidden="true"><div id="knob"></div></div>
-
-  <header id="hud">
-    <div id="place">
-      <strong id="street">Canton, IL</strong>
-      <span id="coords"></span>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#152a2e" />
+    <title>Matt Cook Land · Canton, Illinois</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="game" aria-label="Canton 3D walking view" tabindex="0"></canvas>
+    <header>
+      <button id="open" aria-label="Open map and address search">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M2 5L8 2L16 5L22 2V19L16 22L8 19L2 22Z M8 2V19 M16 5V22"
+          /></svg
+        ><span
+          ><small>CANTON &nbsp; / &nbsp; IL</small
+          ><b id="street">Jones Park</b></span
+        >
+      </button>
+      <div id="tools">
+        <button id="capture" aria-label="Save a photo">
+          <svg viewBox="0 0 24 24">
+            <path d="M2 7H7L9 4H15L17 7H22V20H2Z" />
+            <circle cx="12" cy="13" r="4" />
+          </svg></button
+        ><button id="fly" aria-label="Toggle aerial view">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 12L21 3L12 21L10 14Z" />
+          </svg></button
+        ><button id="settings" aria-label="Settings and controls">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 7H9M15 7H21M3 17H12M18 17H21" />
+            <circle cx="12" cy="7" r="3" />
+            <circle cx="15" cy="17" r="3" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <div id="stick"><i></i></div>
+    <button id="run">Run</button>
+    <div id="hint">
+      W A S D &nbsp; Walk &nbsp; · &nbsp; Drag to look &nbsp; · &nbsp; Shift to
+      run &nbsp; · &nbsp; M for map
     </div>
-    <div id="compass"><b id="heading">N</b><span id="degrees">0°</span></div>
-    <div id="top-buttons">
-      <button id="btn-mode" title="Walk / fly (F)">Fly</button>
-      <button id="btn-menu" title="Menu (Tab)" aria-label="Menu">☰</button>
+    <footer>
+      <a href="/credits.html" target="_blank"
+        >© OpenStreetMap contributors · Data credits</a
+      >
+    </footer>
+    <aside id="debug" hidden></aside>
+    <dialog id="map">
+      <div class="title">
+        <h1>Explore Canton</h1>
+        <button aria-label="Close" class="close">×</button>
+      </div>
+      <div id="layout">
+        <div id="overview">
+          <img alt="Map of Canton, Illinois" src="/canton/map.webp" /><i></i>
+        </div>
+        <div id="search">
+          <input
+            type="search"
+            id="query"
+            placeholder="Find an address or landmark"
+            autocomplete="off"
+            aria-label="Find an address or landmark"
+          />
+          <div id="results"></div>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="prefs">
+      <div class="title">
+        <h1>Matt Cook Land</h1>
+        <button aria-label="Close" class="close">×</button>
+      </div>
+      <p>
+        Walk with WASD or the joystick. Drag to look around. Hold Shift to run.
+        Press M to travel or F for a bird’s-eye view.
+      </p>
+      <label
+        >Detail
+        <select id="quality">
+          <option>Low</option>
+          <option selected>Medium</option>
+          <option>High</option>
+        </select></label
+      >
+      <label
+        >Sun <input type="range" min="0" max="100" value="60" id="sun"
+      /></label>
+      <label>Outdoor sound <input type="checkbox" id="sound" /></label>
+      <label>Performance <input type="checkbox" id="stats" /></label>
+      <p>
+        Exteriors are interpretations of public mapping and historical
+        observations. Some buildings and entrances may differ today.
+      </p>
+      <a href="/credits.html" target="_blank">Sources and licenses</a>
+    </dialog>
+    <div id="loading">
+      <small>ILLINOIS &nbsp; / &nbsp; 40°33′ N</small>
+      <h1>Matt Cook Land</h1>
+      <span id="status">Opening Canton…</span><progress></progress>
     </div>
-  </header>
-
-  <canvas id="minimap" width="320" height="320" title="Click to change zoom (M)"></canvas>
-  <div id="readout"><span id="alt"></span><span id="speed"></span></div>
-  <pre id="stats" hidden></pre>
-
-  <div id="touch-buttons">
-    <button id="btn-jump" aria-label="Jump or ascend">▲</button>
-    <button id="btn-down" aria-label="Descend">▼</button>
-    <button id="btn-sprint" aria-label="Sprint">»</button>
-  </div>
-
-  <div id="attribution"><span id="credits"></span></div>
-  <div id="toast" role="status" hidden></div>
-
-  <div id="loading">
-    <div class="spinner"></div>
-    <p id="loading-text">Loading Canton…</p>
-    <div class="bar"><i id="loading-bar"></i></div>
-  </div>
-
-  <aside id="menu" hidden>
-    <div class="panel-head"><h2>Canton explorer</h2><button id="menu-close" aria-label="Close menu">✕</button></div>
-    <section>
-      <h3>Travel</h3>
-      <div class="row">
-        <button id="m-walk">Walk</button><button id="m-fly">Fly</button>
-        <button id="m-overview">Overview</button><button id="m-tour">City tour</button>
-      </div>
-    </section>
-    <section>
-      <h3>Go to a street</h3>
-      <input id="search" type="search" placeholder="Search 266 streets…" autocomplete="off">
-      <ul id="results"></ul>
-      <div class="row wrap" id="quick"></div>
-    </section>
-    <section>
-      <h3>Google</h3>
-      <div class="row">
-        <button id="m-streetview">Street View here</button>
-        <button id="m-maps">Open in Maps</button>
-      </div>
-    </section>
-    <section>
-      <h3>Display</h3>
-      <label>Quality
-        <select id="quality"><option value="auto">Auto (adaptive)</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select>
-      </label>
-      <label>Field of view <input id="fov" type="range" min="55" max="100" step="1"></label>
-      <label id="hour-row">Time of day <input id="hour" type="range" min="0" max="24" step="0.25"></label>
-      <label class="check"><input id="invert" type="checkbox"> Invert look Y</label>
-      <label class="check"><input id="stats-toggle" type="checkbox"> Performance stats</label>
-      <div class="row"><button id="m-fullscreen">Fullscreen</button><button id="m-source">Change source / key</button></div>
-      <div class="row"><button id="m-forget">Forget saved keys</button></div>
-    </section>
-    <section class="help">
-      <h3>Controls</h3>
-      <p><kbd>W A S D</kbd> move · <kbd>Shift</kbd> sprint · <kbd>Space</kbd> jump / rise · <kbd>C</kbd> descend · mouse look (click view) · wheel = fly speed</p>
-      <p><kbd>F</kbd> walk/fly · <kbd>O</kbd> overview · <kbd>T</kbd> tour · <kbd>V</kbd> Street View · <kbd>M</kbd> map zoom · <kbd>Tab</kbd> menu</p>
-      <p>Touch: left thumb moves, right thumb looks, buttons rise / descend / sprint.</p>
-    </section>
-  </aside>
-
-  <div id="welcome" class="modal" hidden>
-    <form id="welcome-form" autocomplete="off">
-      <h1>Canton, Illinois</h1>
-      <p class="lead">Explore the whole town in photorealistic 3D. Pick a data source.</p>
-      <fieldset>
-        <label class="choice"><input type="radio" name="source" value="google" checked>
-          <span><b>Google Photorealistic 3D Tiles</b><small>Best quality. Needs a Google Maps Platform API key with the Map Tiles API enabled.</small></span></label>
-        <label class="choice"><input type="radio" name="source" value="ion">
-          <span><b>Cesium ion · Google Photorealistic</b><small>Same imagery through a free Cesium ion token (asset 2275207).</small></span></label>
-        <label class="choice"><input type="radio" name="source" value="open">
-          <span><b>Open aerial (no key)</b><small>USGS aerial photography draped over real terrain. Lower fidelity, always available.</small></span></label>
-      </fieldset>
-      <div id="key-row">
-        <input id="key" type="password" placeholder="Paste your API key or token" spellcheck="false" autocomplete="off">
-        <label class="check"><input id="remember" type="checkbox"> Remember on this device</label>
-        <small>The key stays in this browser and is only sent to Google or Cesium. Restrict it to this site's address in the Google Cloud console.</small>
-      </div>
-      <button type="submit" id="go">Explore Canton</button>
-    </form>
-  </div>
-
-  <div id="streetview" class="modal" hidden>
-    <div class="sv-box">
-      <div class="sv-head"><b>Google Street View</b>
-        <span><a id="sv-open" target="_blank" rel="noopener">Open in Google Maps ↗</a><button id="sv-close" aria-label="Close">✕</button></span>
-      </div>
-      <iframe id="sv-frame" title="Google Street View" allow="fullscreen" referrerpolicy="origin" loading="lazy"></iframe>
-    </div>
-  </div>
-
-  <script type="module" src="/src/main.ts"></script>
-</body>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>

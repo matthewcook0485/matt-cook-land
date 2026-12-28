@@ -1,399 +1,541 @@
-import {PerspectiveCamera, Scene, WebGLRenderer} from 'three'
-import {CITY_CENTER, CITY_EXTENT, localToLatLon, headingDegrees} from './geo.ts'
-import {Input} from './input.ts'
-import {streetViewEmbedUrl, streetViewUrl, mapsUrl} from './links.ts'
-import {Minimap} from './minimap.ts'
-import {Autopilot, type Mode, Player} from './player.ts'
-import {
-  QualityGovernor,
-  detectCapabilities,
-  resolveLevel,
-  type QualityChoice,
-  type QualityLevel,
-  type SourceKind,
-} from './quality.ts'
-import {
-  forgetCredentials,
-  loadCredential,
-  loadSettings,
-  saveCredential,
-  saveSettings,
-  type Settings,
-} from './settings.ts'
-import {Atmosphere} from './sky.ts'
-import {StreetIndex, loadStreets} from './streets.ts'
-import {describePlace, overviewPose, tourPoses} from './tour.ts'
-import {UI} from './ui.ts'
-import {World} from './world.ts'
-import './style.css'
-
-const BASE = import.meta.env.BASE_URL
-const DAYLIGHT_HOUR = 14
-const FAR = 40000
-
-const settings: Settings = loadSettings()
-const caps = detectCapabilities()
-document.body.classList.toggle('touch', caps.mobile)
-
-const canvas = document.getElementById('view') as HTMLCanvasElement
-const renderer = new WebGLRenderer({
-  canvas,
-  antialias: !caps.mobile,
-  powerPreference: 'high-performance',
-  stencil: false,
-  alpha: false,
-})
-renderer.setClearColor(0xa9c4dc)
-const scene = new Scene()
-const camera = new PerspectiveCamera(settings.fov, 1, 0.3, FAR)
-camera.rotation.order = 'YXZ'
-const atmosphere = new Atmosphere(scene)
-const ui = new UI()
-const input = new Input(ui.surface, ui.stickBase, ui.stickKnob)
-input.bindButton(ui.jump, 'jump')
-input.bindButton(ui.down, 'down')
-input.bindButton(ui.sprint, 'sprint', true)
-input.invertY = settings.invertY
-const player = new Player()
-const autopilot = new Autopilot()
-const governor = new QualityGovernor()
-
-let level: QualityLevel = resolveLevel(settings.quality, caps)
-let world: World | null = null
-let streets: StreetIndex | null = null
-let minimap: Minimap | null = null
-let credential = ''
-let calibrated = false
-let calibration = {stable: 0, elapsed: 0}
-let startedAt = 0
-let reportedKeyFailure = false
-let lastHud = 0
-let lastNear = camera.near
-let lastFrame = performance.now()
-let fps = 60
-
-const CALIBRATION_TOLERANCE = 0.4
-const CALIBRATION_SETTLE = 1.5
-const CALIBRATION_LIMIT = 40
-const CALIBRATION_PROBE_FROM = 4000
-const CALIBRATION_PROBE_DROP = 8000
-
-// Terrain and photogrammetry disagree with our ellipsoid guess by tens of metres, and coarse tiles
-// disagree with fine ones by far more, so keep measuring the ground at the origin until the tiles
-// settle, then pin it to y = 0.
-function calibrateHeight(dt: number): void {
-  if (calibrated || !world || !player.groundKnown) return
-  calibration.elapsed += dt
-  const ground = world.groundAt(0, 0, CALIBRATION_PROBE_FROM, CALIBRATION_PROBE_DROP)
-  if (ground && Math.abs(ground.y) > CALIBRATION_TOLERANCE) {
-    player.shiftY(world.recenterHeight(ground.y))
-    player.resnap(world)
-    calibration.stable = 0
-  } else if (ground) {
-    calibration.stable += dt
-  }
-  if ((calibration.stable >= CALIBRATION_SETTLE && !world.busy) || calibration.elapsed > CALIBRATION_LIMIT) calibrated = true
+import { Engine } from "@babylonjs/core/Engines/engine";
+import { Scene } from "@babylonjs/core/scene";
+import { FreeCamera } from "@babylonjs/core/Cameras/freeCamera";
+import { Vector3 } from "@babylonjs/core/Maths/math.vector";
+import { Color3, Color4 } from "@babylonjs/core/Maths/math.color";
+import { DirectionalLight } from "@babylonjs/core/Lights/directionalLight";
+import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
+import { ShadowGenerator } from "@babylonjs/core/Lights/Shadows/shadowGenerator";
+import { CreateSphere } from "@babylonjs/core/Meshes/Builders/sphereBuilder";
+import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
+import { Texture } from "@babylonjs/core/Materials/Textures/texture";
+import { world, get } from "./world.ts";
+import { normalize, clamp } from "./geo.ts";
+const $ = <T extends HTMLElement = HTMLElement>(s: string) =>
+  document.querySelector<T>(s)!;
+const canvas = $<HTMLCanvasElement>("#game"),
+  map = $<HTMLDialogElement>("#map"),
+  prefs = $<HTMLDialogElement>("#prefs"),
+  query = $<HTMLInputElement>("#query");
+const opt = new URLSearchParams(location.search),
+  gl = opt.has("gl"),
+  debug = $("#debug");
+function error(message: string) {
+  $("#status").textContent = message;
+  $("#loading").style.opacity = "1";
 }
-
-function lit(): boolean {
-  return world?.kind === 'open'
-}
-
-function applyResolution(): void {
-  const ratio = Math.max(0.5, Math.min(devicePixelRatio, level.pixelRatioCap) * governor.scale)
-  renderer.setPixelRatio(ratio)
-  renderer.setSize(innerWidth, innerHeight, false)
-  camera.aspect = innerWidth / Math.max(1, innerHeight)
-  camera.updateProjectionMatrix()
-}
-
-function applyHour(): void {
-  atmosphere.setHour(lit() ? settings.hour : DAYLIGHT_HOUR, lit())
-}
-
-function persist(): void {
-  saveSettings(settings)
-}
-
-// Opens above downtown, looking north, with the whole town streaming in around the player.
-function spawnDowntown(): void {
-  player.teleport(0, 0, 'fly', 240)
-  player.yaw = 0
-  player.pitch = -0.28
-}
-
-async function chooseSource(problem?: string): Promise<void> {
-  autopilot.stop()
-  ui.setLoading(false)
-  const choice = await ui.showWelcome(
-    {kind: settings.source, google: loadCredential('google'), ion: loadCredential('ion')},
-    problem,
-  )
-  settings.source = choice.kind
-  if (choice.kind !== 'open') saveCredential(choice.kind, choice.credential, choice.remember)
-  persist()
-  start(choice.kind, choice.credential)
-}
-
-function start(kind: SourceKind, key: string): void {
-  world?.dispose()
-  credential = key
-  calibrated = false
-  calibration = {stable: 0, elapsed: 0}
-  reportedKeyFailure = false
-  startedAt = performance.now()
-  governor.reset()
-  world = new World({
-    kind,
-    credential: key,
-    renderer,
-    camera,
-    scene,
-    level,
-    caps,
-    base: BASE,
-    onError: message => {
-      ui.toast(message)
-      if (/rejected/.test(message) && !reportedKeyFailure) {
-        reportedKeyFailure = true
-        setTimeout(() => void chooseSource(message), 1200)
+async function graphics() {
+  if (!gl && "gpu" in navigator) {
+    try {
+      const { WebGPUEngine } =
+        await import("@babylonjs/core/Engines/webgpuEngine");
+      if (await WebGPUEngine.IsSupportedAsync) {
+        let e = new WebGPUEngine(canvas, {
+          antialias: false,
+          useLargeWorldRendering: true,
+        });
+        await e.initAsync();
+        return e;
       }
-    },
-  })
-  ui.applySettings(settings, lit())
-  ui.setCredits(creditsFor(kind, []))
-  applyHour()
-  spawnDowntown()
-  ui.setLoading(true, kind === 'open' ? 'Loading aerial imagery and terrain…' : 'Streaming photorealistic Canton…', 0)
-}
-
-function creditsFor(kind: SourceKind, tileCredits: string[]): string[] {
-  const streetsCredit = 'Street names © OpenStreetMap contributors'
-  if (kind === 'open') {
-    return ['Imagery: USGS The National Map: Orthoimagery', 'Terrain: AWS Terrain Tiles (USGS 3DEP, SRTM)', streetsCredit]
+    } catch (e) {
+      console.warn("WebGPU fallback", e);
+    }
   }
-  return [...(tileCredits.length ? tileCredits : [kind === 'google' ? 'Google' : 'Google via Cesium ion']), streetsCredit]
+  return new Engine(canvas, false, {
+    useLargeWorldRendering: true,
+    stencil: true,
+    preserveDrawingBuffer: false,
+    disableWebGL2Support: false,
+  });
 }
-
-function currentView() {
-  const {lat, lon} = localToLatLon(player.position.x, player.position.z)
-  return {lat, lon, heading: headingDegrees(player.yaw), pitch: (player.pitch * 180) / Math.PI, fov: 90}
-}
-
-function setMode(mode: Mode): void {
-  autopilot.stop()
-  if (mode === 'walk' && !player.groundKnown) {
-    ui.toast('Waiting for ground tiles to load before walking.', 'info', 3500)
-    return
+async function start() {
+  const engine = await graphics(),
+    scene = new Scene(engine);
+  scene.useRightHandedSystem = true;
+  scene.skipPointerMovePicking = true;
+  const cam = new FreeCamera("Walker", new Vector3(0, 1.8, 13), scene);
+  cam.minZ = 0.26;
+  cam.maxZ = 1300;
+  cam.fov = 1.15;
+  const hemi = new HemisphericLight("Skylight", new Vector3(0, 1, 0), scene);
+  hemi.diffuse = new Color3(0.85, 0.94, 1);
+  hemi.groundColor = new Color3(0.53, 0.49, 0.43);
+  hemi.intensity = 0.86;
+  const light = new DirectionalLight(
+    "Afternoon",
+    new Vector3(-0.6, -0.8, -0.46),
+    scene,
+  );
+  light.diffuse = new Color3(1, 0.896, 0.755);
+  light.intensity = 1.06;
+  light.shadowMinZ = 1;
+  light.shadowMaxZ = 295;
+  light.shadowFrustumSize = 158;
+  const shadows = new ShadowGenerator(1536, light);
+  shadows.usePercentageCloserFiltering = true;
+  shadows.filteringQuality = ShadowGenerator.QUALITY_LOW;
+  shadows.bias = 0.00036;
+  shadows.normalBias = 0.043;
+  shadows.setDarkness(0.42);
+  shadows.getShadowMap()!.refreshRate = 0;
+  scene.clearColor = new Color4(0.8, 0.88, 0.93, 1);
+  scene.fogMode = Scene.FOGMODE_EXP2;
+  scene.fogColor = new Color3(0.77, 0.84, 0.88);
+  const sky = CreateSphere(
+      "Late summer",
+      { diameter: 1900, segments: 32 },
+      scene,
+    ),
+    sm = new StandardMaterial("Prairie sky", scene);
+  sm.emissiveTexture = new Texture("/art/sky.jpg", scene);
+  sm.disableLighting = true;
+  sm.backFaceCulling = false;
+  sky.material = sm;
+  sky.infiniteDistance = true;
+  sky.applyFog = false;
+  const [city, places] = await Promise.all([
+    world(scene, shadows),
+    get("/canton/places.json"),
+  ]);
+  type Place = [string, number, number];
+  let x = 2.8,
+    z = 14.5,
+    yaw = -0.19,
+    pitch = 0.125,
+    fly = false,
+    raised = 0;
+  let q = innerWidth < 720 ? 0 : 1,
+    scale = 1,
+    hint = true,
+    rendered = false;
+  const select = $<HTMLSelectElement>("#quality");
+  const stats = $<HTMLInputElement>("#stats");
+  stats.checked = opt.has("stats");
+  select.selectedIndex = q;
+  function resize() {
+    q = select.selectedIndex;
+    scale = Math.max(
+      1,
+      Math.sqrt((innerWidth * innerHeight) / [810000, 1540000, 2600000][q]),
+    );
+    engine.setHardwareScalingLevel(scale);
+    engine.resize();
+    scene.fogDensity = [0.0056, 0.0043, 0.0033][q];
+    scene.shadowsEnabled = q === 2;
+    cam.fov = innerWidth / innerHeight < 1 ? 1.44 : 1.07;
   }
-  player.setMode(mode)
-  ui.setMode(player.mode)
-}
+  resize();
+  select.onchange = resize;
+  window.onresize = resize;
+  $("#sun").oninput = (e) => {
+    const n = Number((e.target as HTMLInputElement).value) * 0.01;
+    light.direction.set(-0.64, -0.23 - n, -0.4);
+    light.diffuse.set(1, 0.76 + n * 0.23, 0.54 + n * 0.4);
+  };
+  const keys = new Set<string>();
+  const hide = () => {
+    if (hint) {
+      $("#hint").style.opacity = "0";
+      hint = false;
+    }
+  };
+  function setFly() {
+    if (fly && city.blocked(x, z)) {
+      let r = city.road(x, z, true);
+      x = r.x;
+      z = r.z;
+    }
+    fly = !fly;
+    $("#fly").classList.toggle("active", fly);
+    pitch = fly ? -0.89 : 0.06;
+    hide();
+  }
+  $("#fly").onclick = setFly;
+  function travel([name, X, Z]: Place) {
+    let r = city.road(X, Z, true);
+    if (!r.name || r.d > 300) r = city.road(X, Z, false);
+    const park = name === "Jones Park";
+    x = park ? 2.8 : r.x;
+    z = park ? 14.5 : r.z;
+    if (!park && r.d > 300) {
+      x = X;
+      z = Z + 28;
+    }
+    if (name === "Ingersoll Airport") {
+      x = -3564;
+      z = -1208;
+    }
+    if (name === "North Main Street") {
+      const main = city.road(-111, -2500, true);
+      x = main.x;
+      z = main.z;
+    }
+    if (name === "Canton Lake") {
+      x = 4750;
+      z = -1734;
+    }
 
-function goto(x: number, z: number): void {
-  autopilot.stop()
-  player.teleport(x, z, player.mode, player.mode === 'walk' ? 0 : 140)
-  ui.setLoading(true, 'Travelling…', 0)
-}
-
-ui.onMode = setMode
-ui.onOverview = () => autopilot.start(player, [overviewPose()], 900, false)
-ui.onTour = () => autopilot.start(player, tourPoses(), 260, true)
-ui.onGoto = goto
-ui.onQuality = (choice: QualityChoice) => {
-  settings.quality = choice
-  level = resolveLevel(choice, caps)
-  governor.scale = 1
-  governor.errorBoost = 0
-  governor.reset()
-  world?.applyLevel(level)
-  applyResolution()
-  persist()
-}
-ui.onFov = fov => {
-  settings.fov = fov
-  camera.fov = fov
-  camera.updateProjectionMatrix()
-  persist()
-}
-ui.onHour = hour => {
-  settings.hour = hour
-  applyHour()
-  persist()
-}
-ui.onInvert = value => {
-  settings.invertY = value
-  input.invertY = value
-  persist()
-}
-ui.onStats = value => {
-  settings.stats = value
-  ui.applySettings(settings, lit())
-  persist()
-}
-ui.onStreetView = () => {
-  const view = currentView()
-  const embed = world?.kind === 'google' && credential ? streetViewEmbedUrl(credential, view) : null
-  ui.openStreetView(embed, streetViewUrl(view))
-}
-ui.onMaps = () => window.open(mapsUrl(currentView()), '_blank', 'noopener')
-ui.onChangeSource = () => void chooseSource()
-ui.onForget = () => {
-  forgetCredentials()
-  ui.toast('Saved keys removed from this browser. The running session keeps using its key until you reload.', 'info', 5000)
-}
-
-input.onAction = action => {
-  if (ui.blocking) return
-  switch (action) {
-    case 'toggle-mode': setMode(player.mode === 'fly' ? 'walk' : 'fly'); break
-    case 'overview': ui.onOverview(); break
-    case 'tour': ui.onTour(); break
-    case 'menu': ui.toggleMenu(); break
-    case 'street-view': ui.onStreetView(); break
-    case 'stats': ui.onStats(!settings.stats); break
-    case 'map': minimap?.cycleZoom(); break
+    yaw = park
+      ? -0.19
+      : Math.hypot(x - X, z - Z) < 4
+        ? r.heading
+        : Math.atan2(X - x, z - Z);
+    if (name === "North Main Street") yaw = Math.PI + 0.07;
+    if (name === "Ingersoll Airport") yaw = -0.14;
+    if (name === "Lakeland Park") {
+      x = -1530;
+      z = -2685;
+      yaw = -0.21;
+    }
+    if (name === "Canton Lake") {
+      x = 4747;
+      z = -1730;
+      yaw = -2.97;
+    }
+    if (name === "Graham Hospital") {
+      x = -357;
+      z = 338;
+      yaw = 2.97;
+    }
+    if (name === "Historic Depot") {
+      x = 527;
+      z = -7;
+      yaw = -1.5;
+    }
+    if (name === "East Sycamore Street") yaw += 0.16;
+    pitch = fly ? -0.91 : 0.07;
+    keys.clear();
+    map.close();
+    canvas.focus();
+    hide();
+  }
+  let addresses: Place[] = [];
+  function results() {
+    const n = normalize(query.value),
+      list = $("#results");
+    list.replaceChildren();
+    let items: Place[] = n
+      ? [...places, ...addresses]
+          .filter((p: Place) => normalize(p[0]).includes(n))
+          .sort(
+            (a, b) =>
+              Number(normalize(b[0]) === n) - Number(normalize(a[0]) === n),
+          )
+          .slice(0, 40)
+      : places;
+    for (let p of items) {
+      const b = document.createElement("button");
+      b.textContent = p[0];
+      b.onclick = () => travel(p);
+      list.append(b);
+    }
+    if (!items.length)
+      list.textContent = addresses.length
+        ? "No matching public address or place."
+        : "Loading addresses…";
+  }
+  async function open() {
+    keys.clear();
+    map.showModal();
+    query.value = "";
+    results();
+    query.focus();
+    $("#overview i").style.left = (x + 4500) / 102 + "%";
+    $("#overview i").style.top = (z + 5100) / 81 + "%";
+    if (!addresses.length) {
+      addresses = await get("/canton/addresses.json");
+      if (query.value) results();
+    }
+  }
+  query.oninput = results;
+  query.onkeydown = (e) => {
+    if (e.key === "Enter") $("#results").querySelector("button")?.click();
+  };
+  $("#overview").onclick = (e) => {
+    const b = $("#overview").getBoundingClientRect();
+    travel([
+      "Map",
+      ((e.clientX - b.x) / b.width) * 10200 - 4500,
+      ((e.clientY - b.y) / b.height) * 8100 - 5100,
+    ]);
+  };
+  $("#open").onclick = open;
+  $("#settings").onclick = () => {
+    keys.clear();
+    prefs.showModal();
+  };
+  document
+    .querySelectorAll<HTMLElement>(".close")
+    .forEach((b) => (b.onclick = () => b.closest("dialog")?.close()));
+  window.onkeydown = (e) => {
+    if (map.open || prefs.open) return;
+    if (e.code === "KeyM" && !e.repeat) {
+      e.preventDefault();
+      open();
+    } else if (e.code === "KeyF" && !e.repeat) setFly();
+    else keys.add(e.code);
+  };
+  window.onkeyup = (e) => keys.delete(e.code);
+  let drag = -1,
+    mx = 0,
+    my = 0,
+    jx = 0,
+    jz = 0,
+    jid = -1,
+    run = false;
+  canvas.onpointerdown = (e) => {
+    drag = e.pointerId;
+    mx = e.clientX;
+    my = e.clientY;
+    canvas.setPointerCapture(drag);
+    hide();
+  };
+  canvas.onpointermove = (e) => {
+    if (drag === e.pointerId) {
+      yaw += (e.clientX - mx) * 0.004;
+      pitch = clamp(pitch - (e.clientY - my) * 0.004, -1.49, 1.34);
+      mx = e.clientX;
+      my = e.clientY;
+    }
+  };
+  canvas.onlostpointercapture = () => (drag = -1);
+  const stick = $("#stick");
+  stick.onpointerdown = (e) => {
+    jid = e.pointerId;
+    stick.setPointerCapture(jid);
+    stick.onpointermove!(e);
+  };
+  stick.onpointermove = (e) => {
+    if (jid === e.pointerId) {
+      let b = stick.getBoundingClientRect();
+      jx = (e.clientX - b.x - 57) / 38;
+      jz = (57 - e.clientY + b.y) / 38;
+      let l = Math.max(1, Math.hypot(jx, jz));
+      jx /= l;
+      jz /= l;
+      $("#stick i").style.transform =
+        "translate(" + jx * 38 + "px," + -jz * 38 + "px)";
+    }
+  };
+  stick.onlostpointercapture = () => {
+    jx = jz = 0;
+    jid = -1;
+    $("#stick i").style.transform = "";
+  };
+  $("#run").onpointerdown = (e) => {
+    run = true;
+    $("#run").setPointerCapture(e.pointerId);
+  };
+  $("#run").onlostpointercapture = () => (run = false);
+  window.onblur = () => {
+    keys.clear();
+    run = false;
+    drag = -1;
+    jx = jz = 0;
+  };
+  let sound: AudioContext | undefined;
+  $("#sound").onchange = () => {
+    if (!sound) {
+      sound = new AudioContext();
+      let n = sound.createBufferSource(),
+        b = sound.createBuffer(1, sound.sampleRate * 8, sound.sampleRate),
+        a = b.getChannelData(0);
+      for (let i = 1; i < a.length; i++)
+        a[i] = a[i - 1] * 0.982 + (Math.random() - 0.5) * 0.012;
+      n.buffer = b;
+      n.loop = true;
+      n.connect(sound.destination);
+      n.start();
+    }
+    if ($<HTMLInputElement>("#sound").checked) sound.resume();
+    else sound.suspend();
+  };
+  const dev = (import.meta as any).env.DEV;
+  let walkthrough: ReturnType<typeof import("./pilot.ts").pilot> | undefined;
+  if (dev && window.self === window.top) {
+    const phone = document.createElement("button");
+    phone.textContent = "Phone check";
+    phone.style.cssText =
+      "position:fixed;bottom:10px;left:200px;font-size:14px";
+    document.body.append(phone);
+    phone.onclick = () => {
+      location.href = "/phone.html";
+    };
+    walkthrough = (await import("./pilot.ts")).pilot(
+      canvas,
+      places,
+      travel,
+      setFly,
+    );
+  }
+  let saveFrame = false;
+  $("#capture").onclick = () => {
+    saveFrame = true;
+  };
+  scene.onAfterRenderObservable.add(() => {
+    if (saveFrame) {
+      saveFrame = false;
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) return;
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = $("#street").textContent + ".jpg";
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+        },
+        "image/jpeg",
+        0.95,
+      );
+    }
+  });
+  let step = 0,
+    clock = 0,
+    samples = 0,
+    elapsed = 0,
+    frames = 0,
+    fps = 0;
+  const k = (s: string) => Number(keys.has(s));
+  engine.runRenderLoop(() => {
+    if (map.open || prefs.open) {
+      elapsed = performance.now();
+      frames = 0;
+      return;
+    }
+    const dt = Math.min(0.18, engine.getDeltaTime() / 1000 || 0.016);
+    clock += dt;
+    city.update(x, z, q);
+    if (!city.ready(x, z) || city.live.size < 4) {
+      if (city.failed.size)
+        error("A city file could not load. Refresh to try again.");
+      return;
+    }
+    // Yield between asynchronous loads and cap construction to the active frame budget.
+    if (city.stats()[0] < city.stats()[1] && engine.getDeltaTime() > 70)
+      city.update(x, z, q);
+    if (!map.open && !prefs.open) {
+      yaw += (k("ArrowRight") - k("ArrowLeft")) * dt * 1.65;
+      pitch = clamp(pitch + (k("ArrowUp") - k("ArrowDown")) * dt, -1.49, 1.34);
+      const u = jx + k("KeyD") - k("KeyA"),
+        v = jz + k("KeyW") - k("KeyS"),
+        speed =
+          ((fly ? 36 : run || k("ShiftLeft") || k("ShiftRight") ? 6.7 : 2.9) *
+            dt) /
+          Math.max(1, Math.hypot(u, v));
+      if (u || v) {
+        hide();
+        step += speed * 2;
+        const dx = (Math.cos(yaw) * u + Math.sin(yaw) * v) * speed,
+          dz = (Math.sin(yaw) * u - Math.cos(yaw) * v) * speed;
+        const substeps = fly ? 1 : Math.ceil(Math.hypot(dx, dz) / 0.25);
+        for (let n = 0; n < substeps; n++) {
+          if (fly || !city.blocked(x + dx / substeps, z))
+            x = clamp(x + dx / substeps, -4460, 5670);
+          if (fly || !city.blocked(x, z + dz / substeps))
+            z = clamp(z + dz / substeps, -5050, 3500);
+        }
+      }
+    }
+    raised += ((fly ? 95 : 0) - raised) * (1 - Math.exp(-dt * 5));
+    const pavilion = Math.hypot(x, z) < 4.5 ? 0.43 : 0;
+    cam.position.set(
+      x,
+      city.H(x, z) + 1.79 + raised + pavilion + 0.021 * Math.sin(step),
+      z,
+    );
+    cam.setTarget(
+      new Vector3(
+        x + Math.sin(yaw) * Math.cos(pitch),
+        cam.position.y + Math.sin(pitch),
+        z - Math.cos(yaw) * Math.cos(pitch),
+      ),
+    );
+    const center = new Vector3(
+      Math.round(x / 2) * 2,
+      city.H(x, z),
+      Math.round(z / 2) * 2,
+    );
+    light.position.copyFrom(
+      center.subtract(light.direction.normalizeToNew().scale(150)),
+    );
+    engine._drawCalls.fetchNewFrame();
+    scene.render();
+    if (
+      !rendered &&
+      city.ready(x, z) &&
+      city.live.size >= 4 &&
+      matReady() &&
+      scene.meshes.some((m) => m.name === "gazebo" && m.isReady())
+    ) {
+      rendered = true;
+      const bytes = (
+        performance.getEntriesByType("resource") as PerformanceResourceTiming[]
+      ).reduce((sum, r) => sum + r.encodedBodySize, 0);
+      console.info(
+        "Canton first view",
+        Math.round(performance.now()) + "ms",
+        bytes + " encoded bytes",
+      );
+      $("#loading").style.opacity = "0";
+      setTimeout(hide, 9000);
+    }
+    samples++;
+    frames++;
+    if (samples % 3 === 0) {
+      $("#street").textContent =
+        Math.abs(x) < 18 && Math.abs(z) < 45
+          ? "Jones Park"
+          : city.road(x, z, true).name || "Canton";
+    }
+    if (performance.now() - elapsed > 1800) {
+      fps = Math.round((frames * 1000) / (performance.now() - elapsed));
+      frames = 0;
+      elapsed = performance.now();
+      if (rendered && fps < 24 && scale < 1.48) {
+        scale = Math.min(1.48, scale * 1.11);
+        engine.setHardwareScalingLevel(scale);
+      }
+    }
+    debug.hidden = !stats.checked;
+    if (!debug.hidden || walkthrough) {
+      const [a, b, c, d] = city.stats(),
+        mem = (performance as any).memory;
+      debug.textContent = [
+        engine.isWebGPU ? "WebGPU" : "WebGL " + (engine as Engine).webGLVersion,
+        engine.getRenderWidth() +
+          " × " +
+          engine.getRenderHeight() +
+          " · " +
+          fps +
+          " fps",
+        engine._drawCalls.current +
+          " draws · " +
+          scene.getActiveMeshes().length +
+          " meshes",
+        a + "/" + b + " cells · " + d + " cached · " + c + " released",
+        city.failed.size +
+          " errors · " +
+          (mem
+            ? Math.round(mem.usedJSHeapSize / 1048576) + " MB JS"
+            : "heap n/a"),
+        Math.round(x) + " E · " + Math.round(-z) + " N",
+        engine.isWebGPU
+          ? ""
+          : (engine as Engine).getGlInfo().renderer.slice(0, 94),
+      ].join("\n");
+      walkthrough?.(
+        city.stats()[0] === city.stats()[1] &&
+          city.pending.size === 0 &&
+          matReady(),
+        debug.textContent || "",
+      );
+    }
+  });
+  function matReady() {
+    return scene.meshes.some((m) => m.name === "Ground" && m.isReady(true));
   }
 }
-addEventListener('keydown', event => {
-  if (event.key === 'Escape') {
-    ui.toggleMenu(false)
-    ui.closeStreetView()
-  }
-})
-addEventListener('resize', applyResolution)
-ui.minimap.addEventListener('click', () => minimap?.cycleZoom())
-
-function updateHud(now: number): void {
-  if (!world) return
-  const {x, z} = player.position
-  const hit = streets?.nearest(x, z, 28) ?? null
-  const label = describePlace(hit?.street.name || null, x, z, player.yaw)
-  ui.setPlace(label.title, label.coords, label.heading, label.degrees)
-  const feet = player.mode === 'walk' ? '' : `${Math.round(player.agl)} m above ground`
-  ui.setReadout(feet, `${Math.round(player.speed * 2.237)} mph`)
-  minimap?.draw(x, z, player.yaw)
-  ui.setCredits(creditsFor(world.kind, world.attributions()))
-  if (settings.stats) {
-    const info = renderer.info
-    const t = world.tiles
-    const stats = (t as unknown as {stats: Record<string, number>}).stats
-    ui.setStats([
-      `${fps.toFixed(0)} fps  ${governor.avgMs.toFixed(1)} ms`,
-      `resolution ${(governor.scale * 100).toFixed(0)}%  pixel ratio ${renderer.getPixelRatio().toFixed(2)}`,
-      `error target ${t.errorTarget.toFixed(0)} px  (+${governor.errorBoost})`,
-      `draws ${info.render.calls}  tris ${(info.render.triangles / 1000).toFixed(0)}k`,
-      `geometries ${info.memory.geometries}  textures ${info.memory.textures}`,
-      `tiles visible ${t.visibleTiles.size}  active ${t.activeTiles.size}`,
-      `loading ${stats.downloading ?? 0}+${stats.parsing ?? 0}  failed ${stats.failed ?? 0}`,
-      `cache ${(t.lruCache.cachedBytes / 1e6).toFixed(0)} / ${(t.lruCache.maxBytesSize / 1e6).toFixed(0)} MB`,
-      `level ${level.name}  ${world.kind}`,
-    ].join('\n'))
-  }
-  lastHud = now
-}
-
-function frame(now: number): void {
-  requestAnimationFrame(frame)
-  const dtMs = now - lastFrame
-  lastFrame = now
-  const dt = dtMs / 1000
-  fps += (1000 / Math.max(1, dtMs) - fps) * 0.08
-  if (!world) return
-
-  input.enabled = !ui.menuOpen && !ui.blocking
-  const controls = input.enabled ? input.read() : input.controls
-  if (!input.enabled) {
-    controls.moveX = controls.moveZ = controls.lookX = controls.lookY = 0
-    controls.jump = controls.down = controls.sprint = false
-    controls.speedWheel = 0
-  }
-  if (autopilot.active && input.steering) autopilot.stop()
-  if (autopilot.active) autopilot.update(dt, player)
-  else player.update(dt, controls, world)
-
-  calibrateHeight(dt)
-
-  const waiting = player.waiting || (player.stalled && player.mode === 'walk')
-  if (waiting) {
-    ui.setLoading(true, player.waiting ? 'Streaming Canton…' : 'Loading ground…', world.loadProgress)
-  } else {
-    ui.setLoading(false)
-  }
-
-  camera.position.copy(player.position)
-  camera.rotation.set(player.pitch, player.yaw, 0)
-  const near = Math.min(25, Math.max(0.25, player.agl * 0.08))
-  if (Math.abs(near - lastNear) > lastNear * 0.15) {
-    camera.near = near
-    camera.updateProjectionMatrix()
-    lastNear = near
-  }
-  atmosphere.follow(camera)
-  world.update(governor.errorBoost)
-  renderer.render(scene, camera)
-
-  const ready = !player.waiting && now - startedAt > 4000 && !document.hidden
-  if (ready && settings.quality === 'auto' && governor.sample(dtMs)) applyResolution()
-  if (now - lastHud > 100) updateHud(now)
-}
-
-interface CantonDebug {
-  player: Player
-  world: () => World | null
-  renderer: WebGLRenderer
-  goto: (x: number, z: number) => void
-  snapshot: () => Record<string, unknown>
-}
-
-;(window as unknown as {canton: CantonDebug}).canton = {
-  player,
-  world: () => world,
-  renderer,
-  goto,
-  snapshot: () => ({
-    position: player.position.toArray(),
-    yaw: player.yaw,
-    mode: player.mode,
-    grounded: player.grounded,
-    groundKnown: player.groundKnown,
-    calibrated,
-    groundY: player.groundY,
-    waiting: player.waiting,
-    kind: world?.kind ?? null,
-    visible: world?.tiles.visibleTiles.size ?? 0,
-    errors: world?.errorCount ?? 0,
-    calls: renderer.info.render.calls,
-    triangles: renderer.info.render.triangles,
-    pixelRatio: renderer.getPixelRatio(),
-  }),
-}
-
-async function boot(): Promise<void> {
-  applyResolution()
-  ui.setMode(player.mode)
-  ui.applySettings(settings, settings.source === 'open')
-  requestAnimationFrame(frame)
-  try {
-    streets = await loadStreets(`${BASE}data/streets.json`)
-    minimap = new Minimap(ui.minimap, streets)
-    ui.attachStreets(streets, [
-      {label: 'Downtown / Jones Park', x: 0, z: 0},
-      {label: 'North edge', x: CITY_CENTER.x, z: CITY_EXTENT.minZ + 250},
-      {label: 'South edge', x: CITY_CENTER.x, z: CITY_EXTENT.maxZ - 250},
-      {label: 'East edge', x: CITY_EXTENT.maxX - 250, z: CITY_CENTER.z},
-      {label: 'West edge', x: CITY_EXTENT.minX + 250, z: CITY_CENTER.z},
-    ])
-  } catch (error) {
-    console.warn('street names unavailable', error)
-  }
-
-  const requested = new URLSearchParams(location.search).get('source') as SourceKind | null
-  const preferred = requested ?? settings.source
-  const key = preferred === 'open' ? '' : loadCredential(preferred)
-  if (preferred === 'open' && requested === 'open') start('open', '')
-  else if (preferred !== 'open' && key) start(preferred, key)
-  else await chooseSource()
-}
-
-void boot()
+start().catch((e) => {
+  console.error(e);
+  error("Unable to load Canton. " + String(e));
+});

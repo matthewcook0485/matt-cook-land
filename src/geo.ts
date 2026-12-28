@@ -1,70 +1,170 @@
-// Canton, Illinois geography. The game frame is a local East-North-Up tangent plane at ORIGIN:
-// +x east, +y up, +z south (so -z is north and a camera with yaw 0 looks north).
-
-export const ORIGIN = {lat: 40.556415, lon: -90.034846} as const
-
-// US Census TIGER/Line 2025 municipal bounds for Canton, IL.
-export const CITY_BOUNDS = {west: -90.085797, south: 40.531437, east: -89.969763, north: 40.600745} as const
-
-// Ground height of the origin above the WGS84 ellipsoid, used only as the first guess before the
-// tiles under the player are loaded. Google tiles use ellipsoid heights (NAVD88 minus a geoid
-// separation of roughly -33 m in Illinois); the open terrain provider reports heights above sea level.
-export const ORIGIN_HEIGHT_GUESS = {photoreal: 168, open: 201} as const
-
-const A = 6378137
-const E2 = 0.0066943799901413165
-const DEG = Math.PI / 180
-
-export interface LatLon {lat: number; lon: number}
-export interface Local {x: number; z: number}
-
-function radii(latDeg: number) {
-  const s = Math.sin(latDeg * DEG)
-  const w = Math.sqrt(1 - E2 * s * s)
-  return {meridian: A * (1 - E2) / (w * w * w), prime: A / w}
+export type Point = [number, number, number];
+export type Road = [string, number, number[]];
+export type Structure = [
+  string,
+  number,
+  number,
+  number,
+  string,
+  number[],
+  string,
+  string,
+];
+export type Cell = { b: Structure[]; t: number[]; w: number[][]; p: string };
+export type Surface = [number, string, number, number[], number[]];
+export type Override = {
+  file: string;
+  yaw: number;
+  scale: number;
+  up: number;
+  collider: number[];
+  rights: string;
+};
+export function validOverride(o: Override) {
+  return (
+    /^\/art\/[a-zA-Z0-9_-]+\.glb$/.test(o.file) &&
+    o.rights === "cleared" &&
+    [o.yaw, o.scale, o.up, ...o.collider].every(Number.isFinite) &&
+    o.scale > 0 &&
+    o.scale <= 10 &&
+    o.collider.length >= 6 &&
+    !(o.collider.length % 2)
+  );
 }
-
-const R = radii(ORIGIN.lat)
-export const METERS_PER_DEG_LAT = R.meridian * DEG
-export const METERS_PER_DEG_LON = R.prime * Math.cos(ORIGIN.lat * DEG) * DEG
-
-export function latLonToLocal(lat: number, lon: number): Local {
-  return {x: (lon - ORIGIN.lon) * METERS_PER_DEG_LON, z: -(lat - ORIGIN.lat) * METERS_PER_DEG_LAT}
+export const key = (x: number, z: number) =>
+  Math.floor(x / 200) + "_" + Math.floor(z / 200);
+export const clamp = (x: number, a: number, b: number) =>
+  Math.max(a, Math.min(x, b));
+export const normalize = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(
+      /\b(north|south|east|west|street|avenue|road|drive|lane|court|square|boulevard)\b/g,
+      (v) =>
+        ({
+          north: "n",
+          south: "s",
+          west: "w",
+          east: "e",
+          street: "st",
+          avenue: "ave",
+          road: "rd",
+          drive: "dr",
+          lane: "ln",
+          court: "ct",
+          square: "sq",
+          boulevard: "blvd",
+        })[v] || v,
+    )
+    .trim();
+export function elevation(h: Int16Array, x: number, z: number) {
+  let u = clamp((x + 4500) / 10, 0, 1019.9999),
+    v = clamp((z + 5100) / 10, 0, 809.9999),
+    i = Math.floor(v) * 1021 + Math.floor(u);
+  u %= 1;
+  v %= 1;
+  return (
+    ((1 - v) * (h[i] * (1 - u) + h[i + 1] * u) +
+      v * (h[i + 1021] * (1 - u) + h[i + 1022] * u)) *
+    0.01
+  );
 }
-
-export function localToLatLon(x: number, z: number): LatLon {
-  return {lat: ORIGIN.lat - z / METERS_PER_DEG_LAT, lon: ORIGIN.lon + x / METERS_PER_DEG_LON}
+export function inside(p: number[], x: number, z: number, r = 0) {
+  let hit = false;
+  for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) {
+    let a = p[j],
+      b = p[j + 1],
+      dx = p[i] - a,
+      dz = p[i + 1] - b;
+    if (b > z != p[i + 1] > z && x < (dx * (z - b)) / dz + a) hit = !hit;
+    if (r) {
+      const k = clamp(
+        ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz || 1),
+        0,
+        1,
+      );
+      if ((a + k * dx - x) ** 2 + (b + k * dz - z) ** 2 < r * r) return true;
+    }
+  }
+  return hit;
 }
-
-const corners = [
-  latLonToLocal(CITY_BOUNDS.south, CITY_BOUNDS.west),
-  latLonToLocal(CITY_BOUNDS.north, CITY_BOUNDS.east),
-]
-export const CITY_EXTENT = {
-  minX: corners[0].x,
-  maxX: corners[1].x,
-  minZ: corners[1].z,
-  maxZ: corners[0].z,
+export function roadLookup(
+  roads: Road[],
+): (
+  x: number,
+  z: number,
+  named?: boolean,
+) => {
+  x: number;
+  z: number;
+  d: number;
+  width: number;
+  name: string;
+  heading: number;
+} {
+  const namedOnly = roads.filter((r) => r[0]);
+  const bins = new Map<string, Road[]>();
+  for (let road of roads) {
+    const p = road[2],
+      seen = new Set<string>();
+    for (let i = 0; i < p.length - 2; i += 2) {
+      const n = Math.ceil(
+        Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]) / 90,
+      );
+      for (let k = 0; k <= n; k++)
+        for (let a = -1; a <= 1; a++)
+          for (let b = -1; b <= 1; b++) {
+            const id = key(
+              p[i] + ((p[i + 2] - p[i]) * k) / (n || 1) + a * 200,
+              p[i + 1] + ((p[i + 3] - p[i + 1]) * k) / (n || 1) + b * 200,
+            );
+            if (!seen.has(id)) {
+              seen.add(id);
+              if (!bins.has(id)) bins.set(id, []);
+              bins.get(id)!.push(road);
+            }
+          }
+    }
+  }
+  return (x: number, z: number, named = false) => {
+    let best = Infinity,
+      tx = x,
+      tz = z,
+      width = 0,
+      name = "",
+      heading = 0;
+    let local = bins.get(key(x, z)) || roads;
+    if (named && !local.some((r) => r[0])) local = namedOnly;
+    for (const [label, w, p] of local) {
+      if (named && !label) continue;
+      for (let i = 0; i < p.length - 2; i += 2) {
+        let a = p[i],
+          b = p[i + 1],
+          dx = p[i + 2] - a,
+          dz = p[i + 3] - b,
+          t = clamp(
+            ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz || 1),
+            0,
+            1,
+          );
+        let d = (a + t * dx - x) ** 2 + (b + t * dz - z) ** 2;
+        if (d < best) {
+          tx = a + t * dx;
+          tz = b + t * dz;
+          best = d;
+          width = w;
+          name = label;
+          heading = Math.atan2(dx, -dz);
+        }
+      }
+    }
+    return { x: tx, z: tz, d: Math.sqrt(best), width, name, heading };
+  };
 }
-export const CITY_CENTER: Local = {
-  x: (CITY_EXTENT.minX + CITY_EXTENT.maxX) / 2,
-  z: (CITY_EXTENT.minZ + CITY_EXTENT.maxZ) / 2,
-}
-
-// Compass heading in degrees clockwise from north for a camera yaw (radians, CCW about +y).
-export function headingDegrees(yaw: number): number {
-  return (((-yaw / DEG) % 360) + 360) % 360
-}
-
-const CARDINALS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']
-export function cardinal(heading: number): string {
-  return CARDINALS[Math.round(heading / 45) % 8]
-}
-
-export function wrapAngle(a: number): number {
-  return a - Math.PI * 2 * Math.floor((a + Math.PI) / (Math.PI * 2))
-}
-
-export function formatLatLon(lat: number, lon: number): string {
-  return `${Math.abs(lat).toFixed(5)}°${lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(5)}°${lon >= 0 ? 'E' : 'W'}`
+export function seed(id: string) {
+  let s = 7;
+  for (let c of id) s = (Math.imul(s, 31) + c.charCodeAt(0)) | 0;
+  return () =>
+    ((s = (Math.imul(s, 1664525) + 1013904223) | 0) >>> 0) / 4294967296;
 }

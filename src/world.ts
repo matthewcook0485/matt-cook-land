@@ -1,281 +1,507 @@
+import { Scene } from "@babylonjs/core/scene";
+import { Vector3 } from "@babylonjs/core/Maths/math.vector";
+import { Color3 } from "@babylonjs/core/Maths/math.color";
+import { Mesh } from "@babylonjs/core/Meshes/mesh";
+import { CreatePlane } from "@babylonjs/core/Meshes/Builders/planeBuilder";
+import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
+import { Texture } from "@babylonjs/core/Materials/Textures/texture";
+import { DynamicTexture } from "@babylonjs/core/Materials/Textures/dynamicTexture";
+import { ShadowGenerator } from "@babylonjs/core/Lights/Shadows/shadowGenerator";
+import "@babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent";
+import "@babylonjs/core/Meshes/instancedMesh";
+import { ImportMeshAsync } from "@babylonjs/core/Loading/sceneLoader";
+import "@babylonjs/loaders/glTF";
+import earcut from "earcut";
+import { Batch, atlas } from "./batch.ts";
+import { building, type Sign, type Prop } from "./architecture.ts";
 import {
-  type Intersection,
-  Matrix4,
-  Mesh,
-  type PerspectiveCamera,
-  Raycaster,
-  type Scene,
-  Vector3,
-  type WebGLRenderer,
-} from 'three'
-import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js'
-import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js'
-import {TilesRenderer} from '3d-tiles-renderer'
-import * as plugins from '3d-tiles-renderer/plugins'
-import {acceleratedRaycast, computeBoundsTree, disposeBoundsTree} from 'three-mesh-bvh'
-import {ORIGIN, ORIGIN_HEIGHT_GUESS} from './geo.ts'
-import type {Capabilities, QualityLevel, SourceKind} from './quality.ts'
-
-const {
-  CesiumIonAuthPlugin,
-  GLTFExtensionsPlugin,
-  GoogleCloudAuthPlugin,
-  TileCompressionPlugin,
-  TilesFadePlugin,
-  UnloadTilesPlugin,
-  XYZTilesOverlay,
-} = plugins
-
-// The terrain plugins ship without type declarations in 3d-tiles-renderer 0.5.5.
-interface TerrainPlugin {
-  heightScale: number
-}
-const TerrariumMeshPlugin = (plugins as unknown as {
-  TerrariumMeshPlugin: new (options: {
-    url: string
-    maxZoom: number
-    overlay: unknown
-    applyOverlayTexture: boolean
-    projection: string
-  }) => TerrainPlugin
-}).TerrariumMeshPlugin
-
-export const SOURCES = {
-  googleAsset: '2275207',
-  terrain: 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
-  imagery: 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}',
-  imageryLevels: 18,
-  terrainMaxZoom: 15,
-} as const
-
-const DEG = Math.PI / 180
-const ENU_TO_GAME = new Matrix4().set(1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1)
-const DOWN = new Vector3(0, -1, 0)
-
-export interface WorldOptions {
-  kind: SourceKind
-  credential: string
-  renderer: WebGLRenderer
-  camera: PerspectiveCamera
-  scene: Scene
-  level: QualityLevel
-  caps: Capabilities
-  base: string
-  onError: (message: string) => void
-}
-
-export interface GroundSample {
-  y: number
-  normal: Vector3
-}
-
-export interface WallSample {
-  distance: number
-  normal: Vector3
-}
-
-interface Traversable {
-  traverse(callback: (object: unknown) => void): void
-}
-
-export class World {
-  readonly tiles: InstanceType<typeof TilesRenderer>
-  readonly kind: SourceKind
-  private readonly camera: PerspectiveCamera
-  private readonly renderer: WebGLRenderer
-  private readonly scene: Scene
-  private readonly raycaster = new Raycaster()
-  private readonly hits: Intersection[] = []
-  private readonly ground: GroundSample = {y: 0, normal: new Vector3(0, 1, 0)}
-  private readonly wall: WallSample = {distance: 0, normal: new Vector3()}
-  private readonly origin = new Vector3()
-  private baseError: number
-  private originHeight: number
-  private errors = 0
-
-  constructor(options: WorldOptions) {
-    const {kind, credential, renderer, camera, scene, level, caps, base, onError} = options
-    this.kind = kind
-    this.camera = camera
-    this.renderer = renderer
-    this.scene = scene
-    this.raycaster.firstHitOnly = true
-    this.originHeight = kind === 'open' ? ORIGIN_HEIGHT_GUESS.open : ORIGIN_HEIGHT_GUESS.photoreal
-
-    const tiles = new TilesRenderer()
-    this.tiles = tiles
-
-    if (kind === 'google') {
-      tiles.registerPlugin(new GoogleCloudAuthPlugin({apiToken: credential, autoRefreshToken: true}))
-    } else if (kind === 'ion') {
-      tiles.registerPlugin(new CesiumIonAuthPlugin({apiToken: credential, assetId: SOURCES.googleAsset, autoRefreshToken: true}))
-    } else {
-      const overlay = new XYZTilesOverlay({url: SOURCES.imagery, levels: SOURCES.imageryLevels})
-      tiles.registerPlugin(new TerrariumMeshPlugin({
-        url: SOURCES.terrain,
-        maxZoom: SOURCES.terrainMaxZoom,
-        overlay,
-        applyOverlayTexture: true,
-        projection: 'ellipsoid',
-      }))
-    }
-
-    const draco = new DRACOLoader().setDecoderPath(`${base}decoders/draco/`)
-    const ktx = new KTX2Loader().setTranscoderPath(`${base}decoders/basis/`).detectSupport(renderer)
-    tiles.registerPlugin(new TileCompressionPlugin({disableMipmaps: caps.mobile}))
-    tiles.registerPlugin(new TilesFadePlugin({fadeDuration: 250, maximumFadeOutTiles: caps.mobile ? 20 : 50}))
-    tiles.registerPlugin(new GLTFExtensionsPlugin({dracoLoader: draco, ktxLoader: ktx}))
-    if (caps.mobile || level.name === 'low') {
-      tiles.registerPlugin(new UnloadTilesPlugin({delay: 1500, bytesTarget: level.cacheMinMB * 1e6}))
-    }
-
-    this.baseError = kind === 'open' ? Math.max(2, level.errorTarget * 0.3) : level.errorTarget
-    this.applyLevel(level)
-    this.applyFrame()
-    tiles.setCamera(camera)
-    scene.add(tiles.group)
-
-    if (kind !== 'open') {
-      tiles.addEventListener('load-model', ({scene: model}: {scene: Traversable}) => {
-        model.traverse(object => {
-          const mesh = object as Mesh
-          if (!mesh.isMesh) return
-          mesh.raycast = function (this: Mesh, raycaster, intersects) {
-            // The first probe through a tile builds its BVH; every later probe is logarithmic.
-            if (!this.geometry.boundsTree) this.geometry.boundsTree = computeBoundsTree.call(this.geometry, {indirect: true})
-            acceleratedRaycast.call(this, raycaster, intersects)
+  elevation,
+  inside,
+  key,
+  roadLookup,
+  seed,
+  validOverride,
+  type Road,
+  type Cell,
+  type Surface,
+  type Override,
+} from "./geo.ts";
+export const get = async (path: string) => {
+  let r = await fetch(path);
+  if (!r.ok) throw Error(path + " " + r.status);
+  return r.json();
+};
+type Drop = () => void;
+type Tile = { dispose: Drop; near: boolean; blocks: number[][] };
+export async function world(scene: Scene, shadows: ShadowGenerator) {
+  const [heights, roads, coverage, rc, overrides] = await Promise.all([
+    fetch("/canton/height.bin").then((r) => r.arrayBuffer()),
+    get("/roads/index.json"),
+    get("/canton/coverage.json"),
+    get("/roads/cells.json"),
+    get("/overrides.json"),
+  ]);
+  const dem = new Int16Array(heights),
+    road = roadLookup(roads as Road[]),
+    cells = new Set(coverage.cells),
+    street = new Set(rc);
+  function H(x: number, z: number) {
+    const a = Math.floor(x / 5) * 5,
+      b = Math.floor(z / 5) * 5,
+      u = (x - a) / 5,
+      v = (z - b) / 5;
+    return (
+      elevation(dem, a, b) * (1 - Math.max(u, v)) +
+      elevation(dem, a + 5, b + 5) * Math.min(u, v) +
+      elevation(dem, a + 5, b) * Math.max(0, u - v) +
+      elevation(dem, a, b + 5) * Math.max(0, v - u)
+    );
+  }
+  const mat = atlas(scene),
+    oak = new StandardMaterial("Summer oak", scene);
+  oak.diffuseTexture = new Texture("/art/oak.webp", scene, false, false);
+  oak.diffuseTexture.hasAlpha = true;
+  oak.alphaCutOff = 0.44;
+  oak.specularColor = Color3.Black();
+  oak.backFaceCulling = false;
+  oak.emissiveColor = new Color3(0.18, 0.19, 0.19);
+  const kit = new Map<string, Promise<Mesh>>();
+  function template(name: string) {
+    if (!kit.has(name))
+      kit.set(
+        name,
+        ImportMeshAsync(
+          name.startsWith("/") ? name : "/art/" + name + ".glb",
+          scene,
+        ).then((result) => {
+          const mesh = result.meshes.find(
+            (m) => m.getTotalVertices() > 0,
+          ) as Mesh;
+          if (!mesh) throw Error(name);
+          mesh.setParent(null);
+          mesh.isVisible = false;
+          mesh.receiveShadows = true;
+          mesh.isPickable = false;
+          return mesh;
+        }),
+      );
+    return kit.get(name)!;
+  }
+  const gazebo = template("gazebo");
+  const live = new Map<string, Tile>(),
+    pending = new Set<string>(),
+    failed = new Set<string>(),
+    cache = new Map<string, [Cell, Surface[]]>();
+  let wanted = new Map<string, boolean>(),
+    reclaimed = 0;
+  function build(
+    id: string,
+    near: boolean,
+    [cell, surfaces]: [Cell, Surface[]],
+    cx: number,
+    cz: number,
+  ): Tile {
+    const [x0, z0] = id.split("_").map((n) => Number(n) * 200),
+      disposers: Drop[] = [],
+      blocks: number[][] = [];
+    let alive = true;
+    const ground = new Batch(),
+      g = new Batch(),
+      trees = new Batch();
+    const own = (m: any, cast = false) => {
+      if (m) {
+        if (cast) shadows.addShadowCaster(m, false);
+        disposers.push(() => {
+          if (cast) shadows.removeShadowCaster(m, false);
+          m.dispose();
+        });
+      }
+    };
+    const prop: Prop = (name, x, y, z, yaw = 0, scale = 1) => {
+      template(name)
+        .then((m) => {
+          if (!alive) return;
+          const ins = m.createInstance(name);
+          ins.position.set(x, y, z);
+          ins.rotationQuaternion = null;
+          ins.rotation.set(0, yaw, 0);
+          ins.scaling.setAll(scale);
+          ins.freezeWorldMatrix();
+          own(ins, near);
+        })
+        .catch((e) => {
+          failed.add(name);
+          console.warn(e);
+        });
+    };
+    const sign: Sign = (text, x, y, z, a, w, h) => {
+      const mesh = CreatePlane(
+        text,
+        { width: w, height: h, sideOrientation: Mesh.DOUBLESIDE },
+        scene,
+      );
+      const m = new StandardMaterial("Enamel", scene),
+        tex = new DynamicTexture(
+          "Type",
+          { width: 1024, height: 96 },
+          scene,
+          false,
+        );
+      const ctx = tex.getContext() as unknown as CanvasRenderingContext2D;
+      ctx.fillStyle = "#1c3037";
+      ctx.fillRect(0, 0, 1024, 96);
+      ctx.fillStyle = "#fff2ce";
+      ctx.font = "bold 70px Georgia";
+      ctx.textAlign = "center";
+      ctx.fillText(text.toUpperCase(), 512, 73, 954);
+      tex.update();
+      m.diffuseTexture = tex;
+      m.emissiveColor = new Color3(0.34, 0.3, 0.25);
+      mesh.position.set(x, y, z);
+      mesh.rotation.y = -a;
+      mesh.material = m;
+      disposers.push(() => mesh.dispose(false, true));
+    };
+    const rng = seed(id);
+    const contact = near
+      ? new DynamicTexture(
+          "Sun and ambient occlusion",
+          { width: 768, height: 768 },
+          scene,
+          true,
+        )
+      : null;
+    const ink = contact?.getContext() as unknown as CanvasRenderingContext2D;
+    if (ink) {
+      ink.fillStyle = "white";
+      ink.fillRect(0, 0, 768, 768);
+      ink.setTransform(3.84, 0, 0, 3.84, -x0 * 3.84, -z0 * 3.84);
+      const shade = (
+        x: number,
+        z: number,
+        w: number,
+        h: number,
+        alpha = 0.38,
+      ) => {
+        const grad = ink.createRadialGradient(x, z, 0, x, z, w);
+        grad.addColorStop(0, "rgba(18,28,45," + alpha + ")");
+        grad.addColorStop(0.74, "rgba(26,38,53," + alpha * 0.78 + ")");
+        grad.addColorStop(1, "rgba(20,33,55,0)");
+        ink.save();
+        ink.translate(x, z);
+        ink.scale(1, h / w);
+        ink.translate(-x, -z);
+        ink.fillStyle = grad;
+        ink.fillRect(x - w, z - w, 2 * w, 2 * w);
+        ink.restore();
+      };
+      for (let i = 0; i < cell.t.length; i += 3) {
+        const [x, z, h] = cell.t.slice(i, i + 3);
+        shade(x - h * 0.29, z - h * 0.23, h * 0.49, h * 0.39, 0.39);
+        shade(x, z, 2, 1.35, 0.38);
+      }
+      if (Math.abs(x0) <= 200 && Math.abs(z0) <= 200) {
+        shade(-2, -1, 7, 6, 0.58);
+        shade(0, 0, 5.6, 5.6, 0.45);
+        for (let s of [-1, 1])
+          for (let z of [-31, -14, 10, 28]) {
+            shade(s * 8.5 - 4, z - 3, 7.8, 6, 0.45);
+            shade(s * 8.5, z, 2, 2);
+            shade(s * 3, z, 1.2, 1.65, 0.45);
           }
+      }
+      for (const [bid, x, z, h, , p] of cell.b) {
+        if (bid === "BM2066550") continue;
+        const path = new Path2D();
+        for (let i = 0; i < p.length; i += 2) path.lineTo(p[i], p[i + 1]);
+        path.closePath();
+        ink.lineJoin = "round";
+        ink.lineWidth = 2.4;
+        ink.strokeStyle = "#27364d38";
+        ink.stroke(path);
+        ink.translate(-h * 0.43, -h * 0.31);
+        ink.fillStyle = "#24354b59";
+        ink.fill(path);
+        ink.translate(h * 0.43, h * 0.31);
+      }
+      ink.resetTransform();
+      contact!.update(false);
+      contact!.coordinatesIndex = 1;
+    }
+
+    for (let j = 0; j < 40; j++)
+      for (let i = 0; i < 40; i++) {
+        let a = x0 + i * 5,
+          b = z0 + j * 5,
+          t = cell.p[j * 40 + i];
+        if (Math.abs(a) < 17 && Math.abs(b) < 43) t = "0";
+        const pavement = t === "2" && cell.b.length > 0,
+          shade = t === "1" ? 0xc0c9bd : t === "3" ? 0xffd597 : 0xf2f4df;
+        ground.ground(
+          [a, b, a + 5, b, a + 5, b + 5, a, b + 5],
+          [0, 2, 1, 0, 3, 2],
+          pavement ? 3 : 5,
+          pavement ? 0xbab6ae : shade,
+          H,
+        );
+      }
+    for (let w of cell.w) {
+      ground.ground(w, earcut(w), 12, 0xcce5ef, H, 0.12);
+      blocks.push(w);
+    }
+    for (let [m, color, up, p, idx] of surfaces)
+      ground.ground(p, idx, m, parseInt(color.slice(1), 16), H, up);
+    for (let b of cell.b) {
+      if (b[0] === "BM2066550")
+        b = [
+          ...b.slice(0, 5),
+          [
+            36.15, -27.87, 36.15, -18.4, 65.97, -18.4, 65.97, -20.88, 95.7,
+            -20.88, 95.7, -27.87,
+          ],
+          b[6],
+          b[7],
+        ] as typeof b;
+      const o: Override = overrides[b[0]];
+      if (o && validOverride(o)) {
+        prop(
+          o.file,
+          b[1],
+          H(b[1], b[2]) + o.up,
+          b[2],
+          (-o.yaw * Math.PI) / 180,
+          o.scale,
+        );
+        blocks.push(o.collider);
+      } else {
+        building(b, {
+          g,
+          near: near && (Math.hypot(cx - b[1], cz - b[2]) < 166 || !!b[6]),
+          road,
+          H,
+          prop,
+          sign,
+        });
+        blocks.push(b[5]);
+      }
+    }
+    const billboards: number[][] = [];
+    const tree = (x: number, z: number, h: number) => {
+      const y = H(x, z),
+        rot = rng() * Math.PI,
+        w = h * (0.34 + rng() * 0.22),
+        color = [0xe5efc9, 0xe3e6b7, 0xf8e7b9, 0xe3fffd, 0xffffff][
+          Math.floor(rng() * 5)
+        ];
+      billboards.push([x, z, w]);
+      for (let j = 0; j < 1; j++) {
+        const a = 0,
+          u = Math.cos(a) * w,
+          v = Math.sin(a) * w;
+        trees.face(
+          [
+            [x - u, y + h, z - v],
+            [x + u, y + h, z + v],
+            [x + u, y - 0.18, z + v],
+            [x - u, y - 0.18, z - v],
+          ],
+          -1,
+          color,
+        );
+      }
+      if (near && h > 6 && Math.hypot(x - cx, z - cz) < 55)
+        g.box(x, y + h * 0.115, z, h * 0.024, h * 0.27, h * 0.024, rot, 6);
+    };
+    for (let i = 0; i < cell.t.length; i += 3) {
+      let x = cell.t[i],
+        z = cell.t[i + 1],
+        h = cell.t[i + 2];
+      if (!near && (h < 8 || (i % 6 === 3 && cell.t.length > 240))) continue;
+      let r = road(x, z);
+      if (r.d < r.width / 2 + 1 || (x > 30 && x < 83 && Math.abs(z + 6) < 12))
+        continue;
+      tree(x, z, h);
+    }
+    if (id === "0_0") {
+      prop("gazebo", 0, H(0, 0) + 0.15, 0);
+      prop("clock", 0, H(0, 19) + 0.15, 19);
+      prop("arch", 39.5, H(39.5, -6) + 0.13, -6, -Math.PI / 2);
+      prop("stage", 70, H(39.5, -6) + 0.13, -6, -Math.PI / 2);
+      blocks.push([-1, -1, 1, -1, 1, 1, -1, 1]);
+      for (let s of [-1, 1])
+        for (let z of [-31, -14, 10, 28]) {
+          tree(s * 8.5, z, 12 + rng() * 7);
+          prop("lamp", s * 12, H(s * 12, z) + 0.15, z);
+          prop("bench", s * 3, H(s * 3, z) + 0.06, z, -s * Math.PI * 0.5);
+        }
+    }
+    if (near) {
+      for (let i = 20; i < 200; i += 43)
+        for (let j = 20; j < 200; j += 43) {
+          let r = road(x0 + i, z0 + j, true);
+          if (
+            r.d > 19 ||
+            !r.width ||
+            (Math.abs(r.x) < 42 && Math.abs(r.z) < 58)
+          )
+            continue;
+          let x = r.x + Math.cos(r.heading) * (r.width / 2 + 1.1),
+            z = r.z + Math.sin(r.heading) * (r.width / 2 + 1.1);
+          if (blocks.some((p) => inside(p, x, z, 0.4))) continue;
+          let y = H(x, z);
+          if ((Math.abs(x) < 220 && Math.abs(z) < 250) || r.width > 10)
+            prop("lamp", x, y + 0.14, z);
+          else {
+            g.box(x, y + 4.6, z, 0.22, 9.5, 0.22, 0, 6);
+            g.box(x, y + 8.5, z, 2.45, 0.14, 0.14, r.heading, 11);
+          }
+          if (rng() < 0.18) {
+            g.box(x, y + 2.5, z, 0.08, 5, 0.08, 0, 9);
+            sign(r.name, x, y + 2.68, z, r.heading, 2.22, 0.28);
+          }
+        }
+    }
+    const groundMat = contact
+      ? atlas(scene, mat.diffuseTexture as Texture)
+      : mat;
+    if (contact) {
+      groundMat.ambientTexture = contact;
+      scene.ambientColor = Color3.White();
+      groundMat.ambientColor = new Color3(0.01, 0.01, 0.01);
+      disposers.push(() => {
+        contact.dispose();
+        groundMat.dispose();
+      });
+    }
+    const land = ground.finish("Ground", groundMat);
+    if (contact && land) {
+      const uv2: number[] = [];
+      for (let i = 0; i < ground.p.length; i += 3)
+        uv2.push((ground.p[i] - x0) / 200, (ground.p[i + 2] - z0) / 200);
+      land.setVerticesData("uv2", uv2);
+    }
+    own(land);
+    own(g.finish("Architecture", mat), near);
+    const flora = trees.finish("Canopy", oak);
+    own(flora, false);
+    if (flora) {
+      let lx = -1e6,
+        lz = -1e6;
+      flora.setVerticesData("position", trees.p, true);
+      const adjust = scene.onBeforeRenderObservable.add(() => {
+        const { x, z } = scene.activeCamera!.position;
+        if (Math.abs(lx - x) + Math.abs(lz - z) < (near ? 0.66 : 15)) return;
+        lx = x;
+        lz = z;
+        billboards.forEach(([cx, cz, w], i) => {
+          const dx = cx - x,
+            dz = cz - z,
+            d = Math.max(1, Math.hypot(dx, dz));
+          for (let k = 0; k < 4; k++) {
+            const f = ((k === 0 || k === 3 ? -1 : 1) * w) / d;
+            trees.p[12 * i + 3 * k] = cx - dz * f;
+            trees.p[12 * i + 3 * k + 2] = cz + dx * f;
+          }
+        });
+        flora.updateVerticesData("position", trees.p, false);
+      });
+      disposers.push(() => adjust.remove());
+    }
+    shadows.getShadowMap()?.resetRefreshCounter();
+
+    return {
+      near,
+      blocks,
+      dispose() {
+        alive = false;
+        disposers.forEach((fn) => fn());
+        reclaimed++;
+      },
+    };
+  }
+  let next = "",
+    tick = 0;
+  function update(x: number, z: number, quality: number) {
+    const r = [214, 305, 490][quality];
+    if (next !== [Math.floor(x / 35), Math.floor(z / 35), quality].join()) {
+      next = [Math.floor(x / 35), Math.floor(z / 35), quality].join();
+      let sorted: [string, number][] = [];
+      for (let i = -4; i <= 4; i++)
+        for (let j = -4; j <= 4; j++) {
+          const a = Math.floor(x / 200) + i,
+            b = Math.floor(z / 200) + j,
+            d = Math.hypot(x - a * 200 - 100, z - b * 200 - 100);
+          if (d < r + 125) sorted.push([a + "_" + b, d]);
+        }
+      wanted = new Map(
+        sorted
+          .sort((a, b) => a[1] - b[1])
+          .map(([id, d]) => [id, d < [152, 183, 248][quality]]),
+      );
+      for (let [id, tile] of live)
+        if (!wanted.has(id)) {
+          tile.dispose();
+          live.delete(id);
+        }
+    }
+    for (let [id, near] of wanted) {
+      if (live.get(id)?.near === near || pending.has(id) || failed.has(id))
+        continue;
+      const data = cache.get(id);
+      if (data) {
+        const tile = build(id, near, data, x, z);
+        live.get(id)?.dispose();
+        live.set(id, tile);
+        tick++;
+        break;
+      }
+      if (pending.size >= 5) continue;
+      pending.add(id);
+      Promise.all([
+        cells.has(id)
+          ? get("/canton/" + id + ".json")
+          : { b: [], t: [], w: [], p: "" },
+        street.has(id) ? get("/roads/" + id + ".json") : [],
+      ])
+        .then((data) => {
+          if (wanted.has(id)) cache.set(id, data as [Cell, Surface[]]);
+          if (cache.size > 72)
+            for (const old of cache.keys())
+              if (!wanted.has(old)) {
+                cache.delete(old);
+                break;
+              }
         })
-      })
-      tiles.addEventListener('dispose-model', ({scene: model}: {scene: Traversable}) => {
-        model.traverse(object => {
-          const mesh = object as Mesh
-          if (mesh.isMesh && mesh.geometry.boundsTree) disposeBoundsTree.call(mesh.geometry)
+        .catch((e) => {
+          failed.add(id);
+          console.warn(e);
         })
-      })
+        .finally(() => pending.delete(id));
     }
-
-    tiles.addEventListener('load-error', (event: {error?: Error; url?: string | URL}) => {
-      this.errors++
-      onError(describeFailure(kind, event.error, String(event.url ?? '')))
-    })
   }
-
-  get errorCount(): number {
-    return this.errors
-  }
-
-  // True while tiles are still downloading or parsing, so measured heights may yet change.
-  get busy(): boolean {
-    const stats = (this.tiles as unknown as {stats: {downloading?: number; parsing?: number}}).stats
-    return (stats.downloading ?? 0) + (stats.parsing ?? 0) > 0
-  }
-
-  applyLevel(level: QualityLevel): void {
-    const {tiles} = this
-    this.baseError = this.kind === 'open' ? Math.max(2, level.errorTarget * 0.3) : level.errorTarget
-    tiles.lruCache.maxBytesSize = level.cacheMaxMB * 1e6
-    tiles.lruCache.minBytesSize = level.cacheMinMB * 1e6
-    tiles.downloadQueue.maxJobsPerOrigin = level.downloadJobs
-    tiles.parseQueue.maxJobs = level.parseJobs
-  }
-
-  // Places the tileset so the local frame is x east, y up, z south at ORIGIN.
-  private applyFrame(): void {
-    const {group, ellipsoid} = this.tiles
-    const frame = new Matrix4()
-    ellipsoid.getEastNorthUpFrame(ORIGIN.lat * DEG, ORIGIN.lon * DEG, this.originHeight, frame)
-    frame.invert()
-    // The ENU frame is x east, y north, z up; remap it to x east, y up, z south.
-    frame.premultiply(ENU_TO_GAME)
-    frame.decompose(group.position, group.quaternion, group.scale)
-    group.updateMatrixWorld(true)
-  }
-
-  // Lowers the whole world by `deltaY` metres so measured ground sits at y = 0; returns the shift
-  // the caller must subtract from every position it holds.
-  recenterHeight(deltaY: number): number {
-    this.originHeight += deltaY
-    this.applyFrame()
-    return deltaY
-  }
-
-  update(errorBoost: number): void {
-    const {tiles, camera, renderer} = this
-    tiles.errorTarget = this.baseError + errorBoost
-    camera.updateMatrixWorld()
-    tiles.setResolutionFromRenderer(camera, renderer)
-    tiles.update()
-  }
-
-  get loadProgress(): number {
-    return this.tiles.loadProgress
-  }
-
-  attributions(): string[] {
-    const out: string[] = []
-    for (const item of this.tiles.getAttributions() as {type: string; value: unknown}[]) {
-      if (item.type === 'string' && item.value) out.push(String(item.value))
+  function blocked(x: number, z: number) {
+    if (!live.has(key(x, z))) return true;
+    for (let [id, tile] of live) {
+      const [i, j] = id.split("_").map(Number);
+      if (
+        Math.abs(x - i * 200 - 100) > 235 ||
+        Math.abs(z - j * 200 - 100) > 235
+      )
+        continue;
+      for (let p of tile.blocks) if (inside(p, x, z, 0.33)) return true;
     }
-    return out
+    return false;
   }
-
-  private cast(origin: Vector3, direction: Vector3, far: number): Intersection | null {
-    const {raycaster, hits} = this
-    raycaster.ray.origin.copy(origin)
-    raycaster.ray.direction.copy(direction)
-    raycaster.near = 0
-    raycaster.far = far
-    hits.length = 0
-    ;(this.tiles as unknown as {raycast(r: Raycaster, out: Intersection[]): void}).raycast(raycaster, hits)
-    let best: Intersection | null = null
-    for (const hit of hits) if (!best || hit.distance < best.distance) best = hit
-    return best
-  }
-
-  private normalOf(hit: Intersection, target: Vector3, fallback: Vector3): Vector3 {
-    if (hit.face) return target.copy(hit.face.normal).transformDirection(hit.object.matrixWorld)
-    return target.copy(fallback)
-  }
-
-  // Highest surface at (x, z) between `fromY` and `fromY - maxDrop`.
-  groundAt(x: number, z: number, fromY: number, maxDrop: number): GroundSample | null {
-    const hit = this.cast(this.origin.set(x, fromY, z), DOWN, maxDrop)
-    if (!hit) return null
-    this.ground.y = hit.point.y
-    this.normalOf(hit, this.ground.normal, new Vector3(0, 1, 0))
-    if (this.ground.normal.y < 0) this.ground.normal.negate()
-    return this.ground
-  }
-
-  wallAhead(from: Vector3, direction: Vector3, far: number): WallSample | null {
-    if (this.kind === 'open') return null
-    const hit = this.cast(from, direction, far)
-    if (!hit) return null
-    this.wall.distance = hit.distance
-    this.normalOf(hit, this.wall.normal, direction.clone().negate())
-    if (this.wall.normal.dot(direction) > 0) this.wall.normal.negate()
-    return this.wall
-  }
-
-  dispose(): void {
-    this.scene.remove(this.tiles.group)
-    this.tiles.dispose()
-  }
-}
-
-export function describeFailure(kind: SourceKind, error: Error | undefined, url: string): string {
-  const text = `${error?.message ?? ''} ${url}`
-  const status = /\b(400|401|403|404|429)\b/.exec(text)?.[1]
-  if (kind === 'google') {
-    if (status === '403' || status === '401' || status === '400') {
-      return `Google rejected the API key (HTTP ${status}). Enable the Map Tiles API and billing on the key, and allow this site in its referrer restrictions.`
-    }
-    if (status === '429') return 'Google Map Tiles API quota exceeded (HTTP 429). Try again later or raise the quota.'
-  }
-  if (kind === 'ion' && (status === '401' || status === '403')) {
-    return `Cesium ion rejected the access token (HTTP ${status}). Use a token with access to asset 2275207.`
-  }
-  if (kind === 'open' && /arcgis|nationalmap/.test(url)) return 'USGS imagery tiles are unavailable right now; terrain keeps working.'
-  return `Tile request failed${status ? ` (HTTP ${status})` : ''}: ${error?.message ?? url}`
+  await gazebo;
+  return {
+    H,
+    road,
+    update,
+    blocked,
+    live,
+    pending,
+    failed,
+    stats: () => [live.size, wanted.size, reclaimed, cache.size, tick],
+    ready: (x: number, z: number) => live.has(key(x, z)),
+  };
 }

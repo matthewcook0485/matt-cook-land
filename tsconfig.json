@@ -3,16 +3,11 @@
     "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "lib": ["DOM", "DOM.Iterable", "ES2023"],
-    "types": ["vite/client", "node"],
-    "strict": true,
-    "noEmit": true,
-    "skipLibCheck": true,
     "allowImportingTsExtensions": true,
-    "erasableSyntaxOnly": true,
-    "verbatimModuleSyntax": true,
-    "noUnusedLocals": true,
-    "noFallthroughCasesInSwitch": true
+    "skipLibCheck": true,
+    "strict": true,
+    "lib": ["DOM", "DOM.Iterable", "ES2022"],
+    "noEmit": true
   },
-  "include": ["src", "tests/unit", "vite.config.ts"]
+  "include": ["src"]
 }

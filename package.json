@@ -1,34 +1,25 @@
 {
-  "name": "canton-explorer",
-  "version": "2.0.0",
-  "description": "Open-world browser explorer for Canton, Illinois, streaming Google Photorealistic 3D Tiles",
+  "name": "matt-cook-land",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "license": "MIT",
-  "engines": {
-    "node": ">=24"
-  },
   "scripts": {
-    "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --host 127.0.0.1",
-    "typecheck": "tsc --noEmit",
-    "test": "node --test tests/unit/",
-    "test:e2e": "node tests/e2e/run.mjs",
-    "predev": "node tools/copy-decoders.mjs",
-    "prebuild": "node tools/copy-decoders.mjs",
-    "pretest:e2e": "node tools/copy-decoders.mjs && vite build"
+    "dev": "vite",
+    "test": "node --experimental-strip-types --test tests/*.mjs",
+    "pretest": "node tools/bundles.mjs",
+    "prebuild": "node tools/bundles.mjs",
+    "predev": "node tools/bundles.mjs"
   },
   "dependencies": {
-    "3d-tiles-renderer": "0.5.5",
-    "three": "0.188.0",
-    "three-mesh-bvh": "0.10.1"
+    "@babylonjs/core": "latest",
+    "@babylonjs/loaders": "latest",
+    "earcut": "latest"
   },
   "devDependencies": {
-    "@types/node": "^26.6.12",
-    "@types/three": "0.188.0",
-    "puppeteer-core": "^26.3.0",
-    "typescript": "^7.1.2",
-    "vite": "^8.4.5"
+    "typescript": "latest",
+    "vite": "latest",
+    "@types/earcut": "latest",
+    "prettier": "latest"
   }
 }

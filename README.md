@@ -1,100 +1,58 @@
-# Canton, Illinois — open-world explorer
+# Matt Cook Land
 
-Walk or fly through the whole municipality of Canton, IL (about 9.8 km × 7.7 km) in a
-desktop or mobile browser. It streams **Google Photorealistic 3D Tiles** (real photogrammetry) through
-[`3d-tiles-renderer`](https://github.com/NASA-AMMOS/3DTilesRendererJS) on Three.js/WebGL2, so the entire
-town is reachable and nothing is baked into the repository.
+A mission-free walking and aerial exploration of Canton, Illinois. This branch replaces the old application from a clean tree. It runs locally in the browser. There is no server, login or external tile service.
 
-Exploration only: no traffic, missions or NPCs. Walking collides with the streamed geometry (walls, ground,
-steps); flying keeps a minimum altitude and stops at walls.
+## Run
 
-## Run it
+Use Node.js 24 and npm. Run `npm ci`, `npm test`, then `npm run dev`. Use `npm run build` and `node tools/release-audit.mjs` before serving `dist/` at an origin root. The package lock pins Babylon.js 9.40.0. The pre-scripts expand the included, license-separated database bundles. Only the build workstation expands the entire archive. Browsers stream nearby cells and load the address register when opening the map.
 
-```bash
-npm install
-npm run dev        # http://localhost:5173
-npm run build      # production bundle in dist/
+Walk with WASD and hold Shift to run. Drag the view or use the arrow keys. Press F to toggle aerial exploration, M to search for public addresses or places. The map picks a street near a point. The camera button saves the actual scene as a JPEG. Phones have an on-screen stick, run and view buttons. Settings include sunlight, synthesized wind, rendering detail and performance counters. Add `?gl&stats` to force WebGL and display telemetry.
+
+## Geography and confidence
+
+Canton-AEQD-1 uses WGS84 and a Jones Park origin at 40.556415 N, 90.034846 W. X east, Y up relative to 201.37 metres, Z south, 1 unit per metre. Ground heights are smoothed estimates from 2022 LiDAR with void filling, sampled on a 10 m grid. The runtime tessellates to 5 m with matching triangles for road height. Cells span 200 metres per side and are keyed by floor(x / 200) and floor(z / 200), including negative coordinates.
+
+| Records | Census municipality | Study envelope |
+| --- | ---: | ---: |
+| Building candidates | 6,848 | 8,043 |
+| Public NAD addresses | 6,811 | 7,451 |
+| LiDAR height estimates | 6,396 | see individual structure rows |
+
+155.667 km of clipped Census centerlines in the municipality. The wider runtime network has 1,622 Census records and 635 service and track records. The 69,853 canopy peaks are vegetation samples, not a tree survey. No parcel, contact, county-only address or ownership layer is shipped. The 151 additional municipal proxy records and 127 additional outside the boundary are unresolved for public distribution. Private lot lines are not simulated.
+
+`canton/coverage.json` lists cell IDs and aggregate counts. Each cell has structure rows `b`, vegetation triples `t`, water rings `w`, and a 5 m land material classifier `p`. Each building row is [stable ID, pivot X, pivot Z, LiDAR estimate or 0, mapped kind, exterior XZ ring, interpreted landmark label, source]. The zero sentinel marks inferred heights. Kind `undetermined` indicates a heuristic building type. All facade finishes, inferred front directions, lawn treatments and public realm objects are interpretive. The Majestic, depot, hospital, schools and Redcrest have landmark-specific treatment with varying amounts of detail. The projected legacy footprint BM2066550 is adjusted during rendering to leave space for the plaza. No indoor surveys or access are represented. No date-specific occupancy or tenant claims.
+
+`canton/addresses.json` rows hold the street label, X, Z, address UUID and matching public footprint IDs. Point-in-polygon yields one match for 6,659 rows. Zero and multiple matches remain explicit. Treat all matches as candidates and never infer a verified entrance from a label. Names, access and the status of roads or crossings may differ today.
+
+## Replacing one structure
+
+Use a public ID from a confirmed match and retain the original pivot. Export a single joined glTF 2.0 mesh with embedded materials, applied transforms and metric coordinates. Blender X east, Y north, Z up becomes glTF X east, Y up, Z south. Keep the local origin at grade. Copy the new GLB under `public/art` and add one member to `public/overrides.json`. This example uses the city hall key and an illustrative world-coordinate collision polygon.
+
+```json
+{
+  "Bbd06c419-a561-4b8d-86a6-a5397293bda6": {
+    "file": "/art/city-hall.glb", "yaw": 0, "scale": 1, "up": 0,
+    "rights": "cleared", "collider": [-51,35,-27,35,-27,57,-51,57]
+  }
+}
 ```
 
-Node 24 or newer. On first launch choose a source:
+Yaw is clockwise from north in degrees and up is a relative metre adjustment. Supply an accurate collision ring in world XZ. The example is inactive. Validate rights and IDs, run tests, then publish just the two changed assets or rebuild the static distribution. No city data recompilation is needed. Current custom replacements use one mesh at all distances. Standard procedural architecture uses two levels, with near detail and a distant envelope and facade. Revert the manifest to undo a substitution.
 
-| Source | Needs | Quality |
-| --- | --- | --- |
-| **Google Photorealistic 3D Tiles** | A Google Maps Platform API key with the **Map Tiles API** enabled and billing on | Best: textured photogrammetry |
-| **Cesium ion · Google Photorealistic** | A free Cesium ion token with access to asset `2275207` | Same imagery via ion |
-| **Open aerial** | Nothing | USGS aerial imagery over AWS terrain tiles; no buildings, so it looks like a satellite map |
+## Reproduction
 
-Keys live only in the browser (`sessionStorage`, or `localStorage` if you tick *Remember*), are sent only to
-Google or Cesium, and never appear in the URL. **Menu → Forget saved keys** clears them. Restrict the Google
-key to your site's address (HTTP referrers) in the Cloud console. For a private deployment you can bake keys in
-with `VITE_GOOGLE_MAPS_API_KEY` / `VITE_ION_TOKEN` (see `.env.example`); anything built into a public bundle is
-visible to visitors, so only do that with a referrer-restricted key.
+Seven original editable Blender models can be rebuilt using Blender 4.3.2 with `blender -b --factory-startup --python tools/kit.py -- ../authoring`. The editable scene goes outside the public tree. Run `tools/materials.py`, `tools/oak.py` and `tools/sky.py` with Python 3.12, Pillow, NumPy and SciPy to rebuild the texture assets. The art scripts use no photographic pixels.
 
-## Controls
+Anyone can extract the adapted database with `node tools/bundles.mjs`. To regenerate it from the source research, the authoring workstation needs the independent export layers and imagery documented in SOURCES.md. With Python 3.12, NumPy, Pillow, SciPy, pyproj 3.8, rasterio 1.5 and Shapely 2.2, run the commands below in order. The initial roads pass supplies the crossing index if starting without a previously unpacked database.
 
-| | Desktop | Touch |
-| --- | --- | --- |
-| Move / look | `W A S D` + mouse (click to capture) | left thumb moves, right thumb looks |
-| Sprint / jump / descend | `Shift` / `Space` / `C` | on-screen buttons |
-| Walk ↔ fly | `F` | top button |
-| Overview / city tour | `O` / `T` | menu |
-| Street View here | `V` | menu |
-| Menu, minimap zoom | `Tab`, `M` | menu, tap minimap |
-
-The menu also has a street search (266 named streets), time of day (open-aerial source), field of view,
-quality and a performance overlay.
-
-## Street View
-
-Google does not permit scraping Street View imagery, so the game does not copy it into the world. Instead
-**Street View here** opens Google's own panorama at your exact position and heading: embedded in-page when you
-use a Google key (Maps Embed API), otherwise as a keyless link to Google Maps.
-
-## Performance
-
-* Tiles stream by screen-space error, so the whole town can be seen from the overview while only nearby
-  detail is loaded. Draco/KTX2 decoding runs in workers.
-* Quality level (Low → Ultra) is chosen from device class and memory and sets tile detail, cache size and
-  download concurrency. The default *Auto* adds a frame-time governor that first lowers render resolution (down
-  to 50 %), then tile detail, and restores both only after sustained headroom.
-* Mobile uses smaller caches, unloads tiles aggressively and skips mipmaps.
-* The shipped bundle is about 1.2 MB of JavaScript (≈340 KB gzip) plus the decoders; all city data is streamed.
-
-## Honest limits
-
-* **Photorealism comes from Google's tiles, not from this code.** Canton is a small town; Google's coverage
-  there is photogrammetry from aerial imagery, which is detailed from the air and softer at street level
-  (flat facades, melted trees and vehicles). It is not GTA V-class modelled art, and this project does not claim
-  to be.
-* **What has been verified.** Type-checking, unit tests, and an end-to-end suite in headless Chrome
-  (`npm run test:e2e`) that runs the real bundle against *mocked* Google, Terrarium and USGS services: key flow,
-  tile streaming through the auth plugin, ground calibration, walking, wall collision, jumping, flying,
-  Street View URLs, bad-key handling, the keyless source and touch controls. The mock uses SwiftShader (software
-  WebGL), so there are no real frame-rate measurements.
-* **What has not been verified.** The real Google tile coverage and look of Canton, real-device frame rates, and
-  the USGS imagery's maximum zoom for Canton were not checkable without network access and a key.
-* The street names come from the OpenStreetMap-derived road data kept from the earlier version of this
-  repository; landmarks beyond the central park are not hard-coded.
-
-## Attribution and terms
-
-Using Google tiles requires keeping Google's attribution visible (the credits line shows what the tileset
-reports) and following the [Map Tiles API policies](https://developers.google.com/maps/documentation/tile/policies),
-including showing the Google logo where your product's terms require it. Open mode credits the USGS National
-Map, AWS Terrain Tiles (USGS 3DEP, SRTM, and others) and OpenStreetMap contributors (ODbL) for street names.
-
-## Development
-
-```
-src/world.ts     tile sources, frame placement, ground/wall probes
-src/player.ts    walk/fly physics against a Terrain interface, scripted tour flights
-src/quality.ts   quality levels and the frame-time governor
-src/main.ts      boot, render loop, height calibration
-tests/unit       node:test (npm test)
-tests/e2e        headless-Chrome suite with mocked services (npm run test:e2e)
-tools            street extraction and decoder copy scripts
+```sh
+node tools/bundles.mjs
+python tools/canton.py ../research
+python tools/roads.py ../research/export --check
+node tools/bundles.mjs pack
+npm test
+npm run build
+node tools/release-audit.mjs
 ```
 
-The previous low-poly GIS-compiler/driving game is preserved in git history at commit `ba4adac`.
-
-MIT licensed.
+The development walkthrough button runs 19 in-engine camera checks. Phone check embeds the game in a 390 × 844 CSS pixel frame. Both controls are development-only. For true device QA, use the public entry on actual hardware.

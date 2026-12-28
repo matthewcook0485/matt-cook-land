@@ -54,5 +54,5 @@ for (const [name, v] of Object.entries(samples)) {
         throw Error("model changed " + name);
     }
 }
-if (Object.keys(out).length !== 24) throw Error("missing samples");
+if (Object.keys(out).length !== 40) throw Error("missing samples");
 write(process.argv[3], JSON.stringify(out));

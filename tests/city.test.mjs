@@ -229,7 +229,7 @@ test("unique Blender geometry, assigned near LOD variants and stable public IDs"
   const files = readdirSync("public/art").filter(
     (f) => f.startsWith("home-") && f.endsWith(".glb"),
   );
-  assert.equal(files.length, 24);
+  assert.equal(files.length, 40);
   const geometry = new Set();
   for (let file of files) {
     const bytes = read("public/art/" + file);
@@ -247,7 +247,7 @@ test("unique Blender geometry, assigned near LOD variants and stable public IDs"
         .digest("hex"),
     );
   }
-  assert.equal(geometry.size, 24);
+  assert.equal(geometry.size, 40);
   for (const id of Object.keys({ ...businesses, ...observed }))
     assert.ok(buildings.has(id));
   for (const [id, type] of Object.entries(observed)) {

@@ -73,6 +73,6 @@ const result = {
   models,
   samples,
 };
-if (Object.keys(models).length !== 24) throw Error(JSON.stringify(models));
+if (Object.keys(models).length !== 40) throw Error(JSON.stringify(models));
 console.log(total, result.assigned, models);
 if (process.argv[2]) write(process.argv[2], JSON.stringify(result, null, 2));

@@ -104,7 +104,7 @@ def build(style,slot):
             beam(0,.19,5.77,4.89,1.07,.22,slate)
         if style=='square':
             for j in range(-5,6):beam(j*.62,d+.13,2.74,.13,.36,.28,shadow)
-    finish('home-'+style,slot*10)
+    finish('home-'+style,slot*12)
 def bay(t,y,w,z,h,c=wood):
     beam(t,y/2,z,w,y,h,c)
     window(t,y+.1,z,w-.27,h-.34)
@@ -244,9 +244,122 @@ def more(style,slot):
             beam(t,1.89,1.38,2.31,.14,.138,'a07e5e')
         posts([-3.21,-1.11,1.11,3.21],1.89,1.45)
         beam(0,.67,2.91,2.87,1.49,.17,'465d52')
+    elif style=='stoop':
+        deck(1.81,.95,.48,shadow)
+        for s in [-1,1]:
+            beam(.84*s,.89,.89,.066,.07,1.02,'354442')
+            beam(.84*s,.49,1.41,.071,.98,.058,'354442')
+        beam(0,.17,2.74,1.53,.37,.16)
+    elif style=='hood':
+        deck(2.12,1.28,.48,shadow)
+        pitch(0,1.19,1.56,2.81,.79,'524842')
+        for s in [-1,1]:
+            rod((s,-.08,2),(s,-1.26,2.76),.08,'846046',4)
+            beam(s,.65,2.72,.17,1.31,.15,'684735')
+    elif style=='gablewing':
+        deck(3.17,1.58,.48,shadow)
+        posts([-1.41,1.39],1.4,2.94)
+        bay(2.89,2.61,2.93,1.72,2.31,'8f8373')
+        beam(2.89,1.28,.29,2.93,2.64,.62,red)
+        pitch(2.89,1.76,2.86,2.93,1.69)
+        beam(0,.86,2.93,3.46,1.95,.24,slate)
+    elif style=='dogtrot':
+        deck(7.41,1.31,.48,shadow)
+        for s in [-1,1]:
+            bay(s*2.51,1.43,2.62,1.67,2.38,'a1aaa1')
+            pitch(s*2.51,1.49,1.78,2.94,1.18)
+        beam(0,.72,2.95,2.49,1.59,.19,slate)
+    elif style=='screen':
+        deck(5.21,2.37,.48,shadow)
+        posts([-2.51,-.65,.65,2.51],2.25,2.91)
+        for s in [-1,1]:
+            beam(1.57*s,2.24,.92,1.7,.18,.86,'70827d')
+            window(1.57*s,2.29,2.09,1.71,1.43)
+            beam(2.51*s,1.09,1.66,.15,2.2,2.41,glass)
+        beam(0,1.34,2.94,5.88,2.91,.24,slate)
+        pitch(0,.88,2.94,2.94,.69,back=1.11)
+    elif style=='saltbox':
+        deck(3.38,1.91,.48,shadow)
+        posts([-1.56,1.56],1.83,2.78)
+        face([(-1.98,-2.28,2.84),(1.98,-2.28,2.84),(1.98,.12,4.12),(-1.98,.12,4.12)],slate)
+        beam(0,2.26,2.79,4,.18,.19)
+        dormer(-2.29,1.42,4.27)
+    elif style=='veranda':
+        deck(7.92,2.16,.48,shadow)
+        posts([-3.77,-2.21,-.88,.88,2.21,3.77],2,2.92)
+        pitch(0,4.28,2.47,2.93,1.13,hip=1.91)
+        for s in [-1,1]:
+            rail(2.32*s,2.74,2)
+            for i in range(9):beam((.99+.34*i)*s,2.06,2.79,.13,.29,.31-.12*(i%2))
+        pitch(0,1.32,2.73,2.97,1.27)
+    elif style=='carport':
+        deck(2.52,1.11,.48,shadow)
+        beam(-2.13,2.16,2.81,7.04,4.82,.28,'675041')
+        posts([-5.34,-1.54],4.28,2.79)
+        posts([-5.34,1.16],1,2.79)
+        for j in range(4):beam(-5.14+j*.27,4.27,1.39,.077,.29,2.69,'856044')
+    elif style=='eyrie':
+        deck(2.54,1.54,.48,shadow)
+        posts([-1.18,1.18],1.4,3.14)
+        bay(0,1.61,2.69,4.39,2.39,'94a3a5')
+        pitch(0,1.58,1.96,5.72,1.57)
+        beam(0,1.51,3.08,2.98,.52,.24)
+    elif style=='colonial':
+        deck(4.26,1.69,.48,shadow)
+        for x in [-1.91,-1.42,1.42,1.91]:
+            rod((x,-1.49,.48),(x,-1.49,5.78),.16,wood,10,end=.126)
+            for h in [.61,5.72]:beam(x,1.49,h,.41,.42,.21)
+        pitch(0,2.41,2.04,5.86,1.29)
+        beam(0,.88,5.78,4.77,2.08,.21)
+        window(0,.09,4.58,1.14,1.42)
+    elif style=='awning':
+        deck(2.38,1.04,.48,shadow)
+        for t,w in [(0,2.47),(2.47,2.15),(-2.47,2.15)]:
+            for i in range(9):
+                x=t+w*(i/9-.5); r=x+w/9
+                c='45605c' if i%2==0 else wood
+                face([(x,-1.18,2.57),(r,-1.18,2.57),(r,0,3.04),(x,0,3.04)],c)
+                beam((x+r)/2,1.18,2.49,w/9,.06,.17,c)
+    elif style=='tudor':
+        deck(2.14,1.23,.48,shadow)
+        for s in [-1,1]:
+            beam(s, .65,1.48,.34,1.48,2.98,red)
+            beam(.98*s,1.42,2.23,.46,.17,.14)
+        pitch(0,1.41,1.58,2.91,2.42)
+        for i in range(-2,3):
+            h=2.18-abs(i)*.58
+            beam(.34*i,1.61,2.96+h/2,.123,.09,h,'48372c')
+        beam(-1.67,.43,2.91,.78,1,5.87,red)
+        for h in [5.48,5.87]:beam(-1.67,.43,h,.91,1.12,.14)
+    elif style=='shed':
+        deck(5.86,1.68,.48,shadow)
+        posts([-2.78,2.78],1.57,2.89)
+        beam(0,1.59,2.82,6.43,.37,.25,'674637')
+        face([(-3.28,-2,2.95),(3.28,-2,2.95),(3.28,.24,3.42),(-3.28,.24,3.42)],slate)
+        bay(0,.72,4.51,4.89,1.76,'bcb19b')
+        for i in [-1.2,1.2]:beam(i,.91,4.51,.085,.11,1.47)
+    elif style=='duplex':
+        deck(2.25,1.16,.48,shadow)
+        garage(-2.82,3.21,2.28)
+        garage(2.82,3.21,2.28)
+        pitch(0,1.28,1.72,2.91,1.42)
+    elif style=='oriel':
+        deck(2.29,1.11,.48,shadow)
+        pitch(0,1.36,1.47,2.89,.75)
+        for s in [-1,1]:
+            t=s*2.31
+            for h in [1.51,4.19]:bay(t,.9,1.86,h,2.38,'8b9a94')
+            pitch(t,1.17,1.16,5.56,1.26,hip=1.03)
+    elif style=='butterfly':
+        deck(5.74,2.05,.48,shadow)
+        for s in [-1,1]:
+            rod((s*2,-1.91,.46),(s*2.84,-1.91,3.36),.11,'76533f',4)
+            rod((s*2,-1.91,.46),(s*1.04,-1.91,2.93),.11,'76533f',4)
+            face([(0,-2.43,2.71),(s*3.44,-2.43,3.49),(s*3.44,.21,3.49),(0,.21,2.71)],'50453d')
+            rod((0,-2.43,2.71),(s*3.44,-2.43,3.49),.133,wood,4)
     finish('home-'+style,slot*12)
 
-names=['bungalow','ranch','square','sunroom','victorian','cottage','split','dutch','cape','coach','bilevel','craftsman','folk','gallery','bay','prairie','lattice','patio','eyebrow','cross','court','portico','lancet','longdeck']
+names=['bungalow','ranch','square','sunroom','victorian','cottage','split','dutch','cape','coach','bilevel','craftsman','folk','gallery','bay','prairie','lattice','patio','eyebrow','cross','court','portico','lancet','longdeck','stoop', 'hood', 'gablewing', 'dogtrot', 'screen', 'saltbox', 'veranda', 'carport', 'eyrie', 'colonial', 'awning', 'tudor', 'shed', 'duplex', 'oriel', 'butterfly']
 for i,s in enumerate(names):
     (build if i<8 else more)(s,i)
 bpy.ops.object.select_all(action='SELECT')
@@ -291,4 +404,4 @@ if source.exists():
         ob.parent=root;ob.location=(0,0,0);ob.scale.x=fit
         for arr in (verts,faces,colors):arr.clear()
     bpy.ops.object.select_all(action='DESELECT')
-    bpy.ops.wm.save_as_mainfile(filepath=str(EDIT/'Canton-24-homes.blend'),compress=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(EDIT/'Canton-40-homes.blend'),compress=True)

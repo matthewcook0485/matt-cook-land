@@ -59,11 +59,12 @@ export function homeStyle(
   area: number,
   width: number,
   neighbors: number,
+  elevation?: import("./geo.ts").Facade,
 ) {
   if (observed[id]) return observed[id];
   const block = Math.sin(Math.floor(x / 115) * 31 + Math.floor(z / 115) * 12);
   const age = Math.hypot(x, z) < 1270 || neighbors > 6.25;
-  const styles =
+  let styles =
     h > 6.85 || (!h && age && area > 145)
       ? age
         ? [
@@ -122,6 +123,42 @@ export function homeStyle(
               "coach",
               "longdeck",
             ];
+  if (h >= 6.8)
+    styles.push("eyrie", "oriel", "colonial", "shed", "tudor", "saltbox");
+  else
+    styles.push(
+      "hood",
+      "stoop",
+      "awning",
+      "screen",
+      ...(width >= 9
+        ? ["gablewing", "veranda", "dogtrot", "carport", "butterfly", "duplex"]
+        : []),
+    );
+  if (elevation) {
+    const { porch, peak, levels, dormers, front, carport } = elevation;
+    if (carport === "left") return "carport";
+    if (porch === "none") return "stoop";
+    if (porch === "stoop") return elevation.pediment ? "hood" : "stoop";
+    if (porch === "enclosed") return width > 8 ? "sunroom" : "screen";
+    if (porch === "wrap") return levels > 1.5 ? "victorian" : "veranda";
+    if (peak === "gambrel") return "dutch";
+    if (dormers) return dormers >= 2 ? "cape" : "shed";
+    if (front.includes("bay")) return levels === 2 ? "oriel" : "bay";
+    if (porch === "full")
+      styles =
+        levels === 2
+          ? ["gallery", "square", "veranda"]
+          : ["craftsman", "bungalow", "veranda", "longdeck"];
+    else if (peak === "hip") styles = ["ranch", "prairie", "square"];
+    else if (peak === "cross")
+      styles = levels === 2 ? ["folk", "eyrie"] : ["cross", "gablewing", "bay"];
+    else
+      styles =
+        levels === 2
+          ? ["portico", "eyrie", "saltbox", "folk"]
+          : ["lattice", "cottage", "hood", "ranch", "split"];
+  }
   let n = 0;
   for (let c of id) n = (n * 31 + c.charCodeAt(0)) >>> 0;
   return styles[(n + Math.round((block + 1) * 257)) % styles.length];

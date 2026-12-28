@@ -42,10 +42,15 @@ const palette = [
 const accents = [0x20454a, 0x743b39, 0x2a3b48, 0x384c40, 0x53352d, 0x4c5260];
 const cream = 0xf3e7cf;
 export function building(
-  [id, x, z, height, kind, p, label]: Structure,
+  [id, x, z, height, kind, p, label, , evidence]: Structure,
   { g, near, prop, sign, H, road, neighbors }: Context,
 ) {
-  label = businesses[id]?.[0] || label;
+  const meta = evidence || undefined,
+    facade = meta?.F,
+    survey = meta?.r,
+    rad = Math.PI / 180;
+  label = businesses[id]?.[0] || label || meta?.n || "";
+  const guided = meta && (meta.e || (meta.q ?? 100) > 86);
   const decor = seed(id + "/decor"),
     rand = seed(id),
     pick = (a: number[]) => a[Math.floor(rand() * a.length)],
@@ -80,6 +85,7 @@ export function building(
     hospital = kind === "hospital",
     major = !!label || hospital;
   const commercial =
+    !facade &&
     !observed[id] &&
     !red &&
     !depot &&
@@ -97,26 +103,50 @@ export function building(
       ].includes(kind) ||
       (/Main/.test(d.name) && z < -1700 && area > 180));
   const garage =
+    !facade &&
     !observed[id] &&
     !commercial &&
     (area < 66 || kind === "garage" || kind === "shed");
   const style =
     commercial || garage || red || depot
       ? ""
-      : homeStyle(id, x, z, height, area, long, neighbors);
+      : homeStyle(id, x, z, height, area, long, neighbors, facade);
+  const ridge =
+    survey && survey[0] >= 3 && !red && !depot && !hospital
+      ? survey
+      : undefined;
+  const flat =
+    !red &&
+    !depot &&
+    (survey?.[0] === 2 || facade?.peak === "flat" || (commercial && !ridge));
+  const gambrel = facade?.peak === "gambrel" || style === "dutch";
   const hip =
-    style === "square" ||
-    style === "sunroom" ||
-    depot ||
-    ["ranch", "prairie", "court", "gallery", "patio", "bay"].includes(style);
+    !flat &&
+    (ridge
+      ? ridge[0] === 4
+      : facade
+        ? facade.peak === "hip"
+        : style === "square" ||
+          style === "sunroom" ||
+          depot ||
+          ["ranch", "prairie", "court", "gallery", "patio", "bay"].includes(
+            style,
+          ));
   const church = label === "First Christian Church",
     inn = label === "Canton Harvester Inn",
     store = !!businesses[id] && !church,
     library = label.includes("Library");
   const low = garage ? 2.65 : commercial ? 4.3 : 3.45,
-    full = clamp(height || low + rand() * 2, low, 31);
-  const floors =
-      store && label !== "Heritage Grand Inn"
+    full = clamp(
+      red ? 13.08 : survey ? survey[1] + survey[2] : height || low + rand() * 2,
+      low,
+      31,
+    );
+  const floors = facade
+      ? facade.levels === 2
+        ? 2
+        : 1
+      : store && label !== "Heritage Grand Inn"
         ? 1
         : style === "cape"
           ? 1
@@ -135,21 +165,38 @@ export function building(
       ...p.filter((_, i) => i % 2 === 0).map((px, i) => H(px, p[2 * i + 1])),
     ),
     y = Math.min(peak, lot + (commercial ? 0.42 : 0.23)) + 0.13;
-  const rise = commercial
+  const rise = flat
     ? 0
-    : ["ranch", "prairie", "longdeck", "patio", "coach"].includes(style)
-      ? 1.28
-      : ["split", "bilevel", "court"].includes(style)
-        ? 1.48
-        : ["cape", "lancet", "cross"].includes(style)
-          ? 2.54
-          : style === "dutch"
-            ? 2.95
-            : clamp(full * 0.3, garage ? 0.85 : 1.45, red ? 4.7 : 3.1);
-  const top = y + Math.max(full - rise, garage ? 2.34 : floors * 2.65 + 0.37);
-  const brick = commercial || depot || rand() < 0.18,
-    wall =
-      church || library
+    : ridge
+      ? clamp(ridge[2], 0.24, 8.5)
+      : (facade?.rise ??
+        (commercial
+          ? 0
+          : ["ranch", "prairie", "longdeck", "patio", "coach"].includes(style)
+            ? 1.28
+            : ["split", "bilevel", "court"].includes(style)
+              ? 1.48
+              : ["cape", "lancet", "cross"].includes(style)
+                ? 2.54
+                : style === "dutch"
+                  ? 2.95
+                  : clamp(full * 0.3, garage ? 0.85 : 1.45, red ? 4.7 : 3.1)));
+  const top =
+    y +
+    Math.max(
+      facade?.eaves ?? (ridge ? ridge[1] : full - rise),
+      garage ? 2.27 : floors * 2.47 + 0.36,
+    );
+  const brick = facade
+      ? facade.material !== "siding"
+      : commercial || depot || rand() < 0.18,
+    wall = facade
+      ? facade.material === "siding"
+        ? 0
+        : facade.material === "stone"
+          ? 8
+          : 1
+      : church || library
         ? 8
         : inn || label === "Hy-Vee" || label === "Elm Street Cafe"
           ? 13
@@ -166,24 +213,36 @@ export function building(
                       ? 13
                       : 1
                     : 0,
-    tint = inn
-      ? 0xffe194
-      : church
-        ? 0xfffdf1
-        : style === "ranch"
-          ? 0xf5dfbc
-          : red
-            ? 0xffedd1
-            : brick
-              ? pick([
-                  0xfffdf8, 0xe7c4ab, 0xfbdcca, 0xd3dbda, 0xd1bfbc, 0xffffff,
-                ])
-              : pick(palette);
-  const trim = pick(accents),
+    tint = facade
+      ? pigment(facade.wall, wall === 1 ? 154 : wall === 8 ? 178 : 230)
+      : inn
+        ? 0xffe194
+        : church
+          ? 0xfffdf1
+          : style === "ranch"
+            ? 0xf5dfbc
+            : red
+              ? 0xffedd1
+              : brick
+                ? pick([
+                    0xfffdf8, 0xe7c4ab, 0xfbdcca, 0xd3dbda, 0xd1bfbc, 0xffffff,
+                  ])
+                : pick(palette);
+  function pigment(rgb: number, base: number) {
+    const channels = [16, 8, 0].map((n) =>
+      clamp(Math.round((((rgb >> n) & 255) * 255) / base), 30, 255),
+    );
+    return channels[0] * 65536 + channels[1] * 256 + channels[2];
+  }
+  const trim = facade?.trim ?? pick(accents),
     roof =
       depot || red
         ? 0xe25432
-        : pick([0xbac4cf, 0xcebead, 0xdedada, 0xf2d2bb, 0xc2c0ba]);
+        : facade
+          ? pigment(facade.roof, 102)
+          : meta?.t
+            ? pigment(meta.t, 121)
+            : pick([0xbac4cf, 0xcebead, 0xdedada, 0xf2d2bb, 0xc2c0ba]);
   // Local ridge coordinate. Split each roof triangle and exterior wall at the ridge to avoid roof gaps on concave plans.
   if (red || depot) angle = red ? 0 : Math.PI / 2;
   else if (!commercial && area < 210 && rand() < 0.23) angle += Math.PI * 0.5;
@@ -233,6 +292,20 @@ export function building(
       (-v * dx + u * dz) / (l * Math.hypot(dx, dz) || 1) +
       Math.min(hospital ? 52 : 12, l) * (hospital ? 0.012 : 0.049) +
       (l < 4 ? -1.1 : 0);
+    if (
+      guided &&
+      !hospital &&
+      !church &&
+      !inn &&
+      !red &&
+      !depot &&
+      label !== "Hy-Vee"
+    ) {
+      const normal =
+        (-v * Math.sin(meta.f * rad) - u * Math.cos(meta.f * rad)) / (l || 1);
+      val =
+        normal * 2.7 + Math.min(l, 18) * 0.036 + (l < 3 ? -2 : 0) + val * 0.17;
+    }
     if (church && b > 59 && l > 10) val += 10;
     if (hospital && b < 357 && l > 42) val += 10;
     if (val > score) {
@@ -255,6 +328,13 @@ export function building(
     const j = (front + 2) % p.length;
     angle = Math.atan2(p[j + 1] - p[front + 1], p[j] - p[front]) + Math.PI / 2;
   }
+  if (facade && !ridge)
+    angle =
+      Math.atan2(
+        p[(front + 3) % p.length] - p[front + 1],
+        p[(front + 2) % p.length] - p[front],
+      ) + (facade.peak === "front" || gambrel ? Math.PI / 2 : 0);
+  if (ridge) angle = ridge[3] * rad - Math.PI / 2;
   const rx = -Math.sin(angle),
     rz = Math.cos(angle);
   ux = rx;
@@ -271,45 +351,83 @@ export function building(
     amin = Math.min(amin, b);
     amax = Math.max(amax, b);
   }
-  const mid = (lo + hi) / 2,
-    slope = (a: number, b: number) => cross(a, b) - mid,
-    roofY = (a: number, b: number) => {
-      const side = (hi - lo) / 2,
-        depth = a * rz - b * rx,
-        fy = 1 - Math.abs(slope(a, b)) / Math.max(0.1, side);
-      const t = hip
-        ? Math.min(
-            fy,
-            (depth - amin) / Math.max(0.1, side),
-            (amax - depth) / Math.max(0.1, side),
-          )
-        : fy;
-      return (
-        top +
-        rise * (style === "dutch" ? Math.min(t * 1.77, 0.64 + 0.36 * t) : t)
-      );
-    };
-  // Split the entire triangulation at each roof break, including hip valleys.
-  const lines = [slope];
-  if (hip)
-    for (let side of [-1, 1]) {
-      lines.push(
-        (a, b) => a * rz - b * rx - amin - (hi - lo) / 2 + side * slope(a, b),
-      );
-      lines.push(
-        (a, b) => amax - a * rz + b * rx - (hi - lo) / 2 + side * slope(a, b),
-      );
+  // The measured ridge is offset on the clockwise normal. Each hip
+  // half-plane meets both pitches. Clip at all crease lines before lifting.
+  const mid = lo + (hi - lo) * (ridge?.[4] ?? 0.5);
+  const slope = (a: number, b: number) => cross(a, b) - mid;
+  type Plane = (a: number, b: number) => number;
+  const planes: Plane[] = [
+    (a, b) => (cross(a, b) - lo) / Math.max(0.001, mid - lo),
+    (a, b) => (hi - cross(a, b)) / Math.max(0.001, hi - mid),
+  ];
+  if (hip) {
+    const span = amax - amin;
+    const setbacks =
+      meta?.hp?.map((f) => f * span) ??
+      [0, 1].map(() => Math.min(span * 0.44, (hi - lo) * 0.5));
+    if (setbacks[0] > 0.02)
+      planes.push((a, b) => (a * rz - b * rx - amin) / setbacks[0]);
+    if (setbacks[1] > 0.02)
+      planes.push((a, b) => (amax - a * rz + b * rx) / setbacks[1]);
+  }
+  const roofY = (a: number, b: number) => {
+    if (!rise) return top;
+    const t = Math.max(0, Math.min(...planes.map((f) => f(a, b))));
+    return top + rise * (gambrel ? Math.min(t * 1.77, 0.64 + 0.36 * t) : t);
+  };
+  const lines: Plane[] = [];
+  if (rise) {
+    lines.push(slope);
+    for (let i = 2; i < planes.length; i++)
+      for (let j = 0; j < 2; j++)
+        lines.push((a, b) => planes[i](a, b) - planes[j](a, b));
+    if (gambrel)
+      for (const f of planes) lines.push((a, b) => f(a, b) - 0.64 / 1.41);
+  }
+  if (near && meta?.k) {
+    const [degrees, units, runs] = meta.k;
+    for (const [u, v, w, d, h, fan] of units) {
+      const base = roofY(u, v);
+      g.box(u, base + h / 2, v, w, h, d, degrees * rad, 9, 0xc4c5bd);
+      if (fan)
+        g.box(
+          u,
+          base + h + 0.04,
+          v,
+          w * 0.72,
+          0.09,
+          d * 0.72,
+          degrees * rad,
+          7,
+          0x5c6266,
+        );
     }
-  if (style === "dutch")
-    for (let side of [-1, 1])
-      lines.push((a, b) => slope(a, b) + side * (hi - lo) * 0.27305);
+    for (const [a, b, c, d, h] of runs)
+      g.box(
+        (a + c) / 2,
+        top + h / 2,
+        (b + d) / 2,
+        Math.hypot(c - a, d - b),
+        h,
+        0.22,
+        Math.atan2(d - b, c - a),
+        wall,
+        tint,
+      );
+  }
   const split = (v: Point[], li: number) => {
-    if (li === lines.length || commercial) {
+    if (li === lines.length) {
       for (let k = 1; k < v.length - 1; k++)
         g.face(
           [v[0], v[k], v[k + 1]],
-          commercial ? 7 : red || depot ? 15 : 2,
-          commercial ? 0xacaeab : red || depot ? 0x9f4934 : roof,
+          flat ? 7 : red || depot ? 15 : 2,
+          flat
+            ? meta?.t
+              ? pigment(meta.t, 139)
+              : 0xbec3c5
+            : red || depot
+              ? 0x9f4934
+              : roof,
           true,
         );
       return;
@@ -402,7 +520,7 @@ export function building(
       false,
       0.55,
     );
-    if (!commercial) {
+    if (!flat) {
       const cuts = [0, l];
       for (let f of lines) {
         let aa = f(a, b),
@@ -505,36 +623,219 @@ export function building(
       19,
     );
     if (face && style && !(count % 2)) count += 1;
+    const frontData = face ? facade : undefined;
+    if (near && facade?.lowerWall) {
+      const h = clamp(facade.lowerHeight ?? 1.25, 0.45, 2.5);
+      panel(l / 2, y + h * 0.5, 0.031, l, h, 1, pigment(facade.lowerWall, 152));
+      panel(l / 2, y + h, 0.06, l, 0.08, 8, cream);
+    }
+    if (near && face && style && l > 3) {
+      // A shadow band immediately beneath the soffit and returned corner boards.
+      panel(l / 2, top - 0.28, 0.025, l, 0.24, wall, 0x796b60);
+      for (const s of [0.105, l - 0.105])
+        panel(
+          s,
+          (top + y) / 2,
+          0.074,
+          0.14,
+          top - y,
+          15,
+          facade?.trim ?? cream,
+        );
+      const cross = facade?.gableRange || facade?.crossRange;
+      if (cross && rise > 0.7) {
+        const x0 = clamp(cross[0], 0, 0.9) * l,
+          x1 = clamp(cross[1], 0.1, 1) * l;
+        const ridge = (x0 + x1) * 0.5,
+          up = top + Math.min(rise, (x1 - x0) * 0.49);
+        g.face(
+          [
+            at(x0, top - 0.21, 0.39),
+            at(x1, top - 0.21, 0.39),
+            at(ridge, up, 0.39),
+          ],
+          wall,
+          tint,
+        );
+        for (const edge of [x0, x1]) {
+          g.face(
+            [
+              at(edge, top - 0.21, 0.51),
+              at(ridge, up, 0.51),
+              at(ridge, up, -1.7),
+              at(edge, top - 0.21, -1.7),
+            ],
+            2,
+            roof,
+            edge > ridge,
+          );
+          g.face(
+            [
+              at(edge, top - 0.31, 0.51),
+              at(ridge, up - 0.12, 0.51),
+              at(ridge, up, 0.51),
+              at(edge, top - 0.21, 0.51),
+            ],
+            15,
+            cream,
+            edge > ridge,
+          );
+        }
+      }
+    }
     const door = face ? Math.floor((count - 1) * 0.5) : -1;
-    for (let f = 0; f < floors; f++)
-      for (let k = 0; k < count; k++) {
-        const t = ((k + 0.5) * l) / count,
-          entry = k === door && f === 0;
+    for (
+      let f = 0;
+      f < Math.max(floors, frontData?.upper?.length ? 2 : 1);
+      f++
+    ) {
+      const plan = f ? frontData?.upper : frontData?.front;
+      const slots = plan?.length ?? count,
+        positions = f ? frontData?.upperAt : frontData?.frontAt;
+      for (let k = 0; k < slots; k++) {
+        const token = plan?.[k];
+        if (token === "-") continue;
+        const t = clamp(
+            (positions?.[k] ?? (k + 0.5) / slots) * l,
+            0.4,
+            l - 0.4,
+          ),
+          entry = plan ? token === "d" && !f : k === door && !f;
+        const bays =
+          token === "www" || token === "bay" || token === "p"
+            ? 3
+            : token === "ww"
+              ? 2
+              : 1;
+        const span = (f ? frontData?.upperWidths : frontData?.frontWidths)?.[k];
+        if (token === "g") {
+          const width = clamp(
+            span ?? 3,
+            0.65,
+            Math.max(0.65, Math.min(t, l - t) * 2 - 0.15),
+          );
+          panel(t, y + 1.14, 0.12, width, 2.29, 15, facade?.door ?? cream);
+          if (near) {
+            for (let j = 1; j <= 5; j++)
+              panel(t, y + j * 0.39, 0.14, width, 0.033, 15, 0x82786b);
+            for (let j = -1; j <= 1; j++)
+              panel(
+                t + j * width * 0.29,
+                y + 2.08,
+                0.16,
+                width * 0.23,
+                0.16,
+                10,
+                0xcccccc,
+              );
+            box(t, y + 2.39, 0.14, width + 0.24, 0.18, 0.31, 15, trim);
+            const q = at(t, 0, 0),
+              r = road(q[0], q[2], true),
+              dist = r.d - r.width / 2;
+            if (
+              dist > 1 &&
+              dist < 38 &&
+              (r.x - q[0]) * -V + (r.z - q[2]) * U > 0
+            ) {
+              for (let j = 0; j < dist; j += 2) {
+                const v = [];
+                for (const a of [j, Math.min(dist, j + 2)])
+                  for (const s of [-1, 1]) {
+                    const d = a / r.d;
+                    v.push(
+                      q[0] + d * (r.x - q[0]) + s * U * width * 0.49,
+                      q[2] + d * (r.z - q[2]) + s * V * width * 0.49,
+                    );
+                  }
+                g.ground(v, [0, 2, 1, 1, 2, 3], 3, 0xe2ddd1, H, 0.103);
+              }
+            }
+          }
+          continue;
+        }
         if (garage && !entry) continue;
         const retail = commercial && f === 0 && (central || face),
-          w = entry
-            ? garage
-              ? Math.min(l - 0.25, 3.6)
-              : commercial
-                ? 1.7
-                : 1.03
-            : Math.min(
-                (l / count) * 0.78,
-                retail
-                  ? 2.82
-                  : commercial
-                    ? 1.42
-                    : ["prairie", "ranch", "split"].includes(style)
-                      ? 1.88
-                      : 1.19,
-              );
+          w = plan
+            ? Math.max(
+                0.38,
+                Math.min(
+                  span ??
+                    (entry
+                      ? 1.01
+                      : bays === 1
+                        ? 1.05
+                        : bays === 2
+                          ? 1.87
+                          : 2.53),
+                  Math.min(t, l - t) * 2 - 0.16,
+                ),
+              )
+            : entry
+              ? garage
+                ? Math.min(l - 0.25, 3.6)
+                : commercial
+                  ? 1.7
+                  : 1.03
+              : Math.min(
+                  (l / count) * 0.78,
+                  retail
+                    ? 2.82
+                    : commercial
+                      ? 1.42
+                      : ["prairie", "ranch", "split"].includes(style)
+                        ? 1.88
+                        : 1.19,
+                );
         const o = entry ? 2.16 : retail ? 2.27 : commercial ? 1.78 : 1.29;
         let h = entry
           ? y + o / 2 + (commercial || garage ? 0 : 0.43)
           : y +
             ((top - y) / floors) * f +
             (retail ? 1.56 : commercial ? 1.88 : 1.65);
+        if (entry && frontData) h = y + o / 2 + (frontData.floor ?? 0.43);
+        const attic = f === 1 && floors === 1;
+        if (attic) {
+          h = top + 0.84;
+          if (near) {
+            box(t, h, 0.19, w + 0.28, 1.73, 0.61, wall, tint);
+            box(t, h + 0.89, 0.15, w + 0.44, 0.14, 0.92, 2, roof);
+            panel(t, h, 0.53, w, 1.29, 10, 0xe8e8dc);
+            panel(t, h, 0.54, 0.062, 1.31, 15, cream);
+            panel(t, h, 0.54, w, 0.065, 15, cream);
+          }
+          continue;
+        }
         if (h + o / 2 > top - 0.15) h = top - 0.15 - o / 2;
+        if (near && face && !garage) {
+          const edge = frontData?.trim ?? (commercial ? 0x493934 : cream);
+          panel(t, h, 0.079, w + 0.34, o + 0.29, 15, 0x464239);
+          for (const s of [-1, 1]) {
+            const j = t + s * (w / 2 + 0.055);
+            g.face(
+              [
+                at(j, h - o / 2, 0.076),
+                at(j, h - o / 2, 0.21),
+                at(j, h + o / 2, 0.21),
+                at(j, h + o / 2, 0.076),
+              ],
+              15,
+              edge,
+              s > 0,
+            );
+            if (!entry && frontData?.shutters)
+              panel(
+                j + s * 0.21,
+                h,
+                0.13,
+                0.32,
+                o + 0.04,
+                15,
+                frontData.shutters,
+              );
+          }
+          if (!entry)
+            box(t, h + o / 2 + 0.09, 0.142, w + 0.32, 0.12, 0.19, 15, edge);
+        }
         if (near)
           for (let side of [-1, 1])
             panel(
@@ -552,18 +853,30 @@ export function building(
           0.087,
           w,
           o,
-          entry ? (garage ? 0 : 11) : 10,
-          entry && garage
-            ? 0xece7dd
-            : entry
-              ? 0xdac6a4
-              : [0xe1dbcb, 0xfffefc, 0xc6d5e0, 0xecddc6, 0xa5b5bc][
-                  Math.floor(decor() * 5)
-                ],
+          entry ? (garage ? 0 : frontData ? 15 : 11) : 10,
+          entry && frontData
+            ? frontData.door
+            : entry && garage
+              ? 0xece7dd
+              : entry
+                ? 0xdac6a4
+                : [0xe1dbcb, 0xfffefc, 0xc6d5e0, 0xecddc6, 0xa5b5bc][
+                    Math.floor(decor() * 5)
+                  ],
         );
         if (!near) continue;
         if (!entry || commercial) {
-          panel(t, h, 0.14, 0.045, o, 15, cream);
+          if (!plan || bays === 2) panel(t, h, 0.14, 0.057, o, 15, cream);
+          if (bays === 3)
+            for (const s of [-1, 1])
+              panel(t + s * w * 0.278, h, 0.145, 0.078, o, 15, cream);
+          if (token === "bay") {
+            box(t, h, 0.31, w + 0.15, o + 0.19, 0.61, 15, cream);
+            panel(t, h, 0.63, w, o, 10, 0xe6e8e9);
+            for (const s of [-1, 1])
+              panel(t + s * w * 0.27, h, 0.65, 0.067, o, 15, cream);
+            box(t, h + o / 2 + 0.14, 0.36, w + 0.39, 0.15, 0.89, 2, roof);
+          }
           panel(t, h + 0.08, 0.14, w, 0.045, 15, cream);
           // Coplanar trim strips save hidden box faces. The visible sill still projects.
           panel(t, h - o / 2 - 0.13, 0.035, w + 0.31, 0.2, wall, 0x998d84);
@@ -647,15 +960,38 @@ export function building(
               );
             panel(t, h - 0.24, 0.18, w * 0.24, 0.065, 9, 0xe9cf9a);
           }
-          if (face && !brick && !entry && l / count > 2.3)
+          if (!frontData && face && !brick && !entry && l / count > 2.3)
             for (let s of [-1, 1])
               panel(t + s * (w / 2 + 0.23), h, 0.047, 0.29, o + 0.12, 15, trim);
         } else if (!garage) {
           panel(t, h + 0.37, 0.16, 0.64, 0.78, 10, 0xffffff);
           box(t + 0.36, h, 0.105, 0.08, 0.08, 0.1, 9, cream);
         }
-        if (entry && !commercial && !garage && style && l > 2.45) {
+        if (
+          entry &&
+          (!plan || k === plan.indexOf("d")) &&
+          !commercial &&
+          !garage &&
+          style &&
+          l > 2.45
+        ) {
           const width: Record<string, number> = {
+            stoop: 1.81,
+            hood: 2.38,
+            gablewing: 9,
+            dogtrot: 8,
+            screen: 5.21,
+            saltbox: 6.42,
+            veranda: 7.92,
+            carport: 11.36,
+            eyrie: 3.05,
+            colonial: 4.49,
+            awning: 7.1,
+            tudor: 4.19,
+            shed: 5.86,
+            duplex: 9,
+            oriel: 6.7,
+            butterfly: 6.88,
             cottage: 2.8,
             ranch: 4.2,
             split: 4.2,
@@ -678,7 +1014,7 @@ export function building(
             1.18,
             (Math.min(t, l - t) * 2 - 0.18) / (width[style] || 7.2),
           );
-          const kit = fit < 0.51 ? "cottage" : style;
+          const kit = fit < 0.51 ? (frontData ? "stoop" : "cottage") : style;
           prop(
             "home-" + kit,
             ...at(t, y),
@@ -712,6 +1048,22 @@ export function building(
             }
           }
           const depth: Record<string, number> = {
+            stoop: 0.95,
+            hood: 1.28,
+            gablewing: 1.58,
+            dogtrot: 1.31,
+            screen: 2.37,
+            saltbox: 1.91,
+            veranda: 2.16,
+            carport: 1.11,
+            eyrie: 1.54,
+            colonial: 1.69,
+            awning: 1.04,
+            tudor: 1.23,
+            shed: 1.68,
+            duplex: 1.16,
+            oriel: 1.11,
+            butterfly: 2.05,
             ranch: 1.36,
             split: 1.36,
             cottage: 1.47,
@@ -775,6 +1127,7 @@ export function building(
           }
         }
       }
+    }
     if (near && l > 5 && commercial && central) {
       for (let k = 0; k <= count; k += 2) {
         const j = 0.17 + ((l - 0.34) * k) / count;
@@ -830,7 +1183,11 @@ export function building(
     }
     if (!commercial && !garage && l > 6 && d.d > 10) {
       const path = at(1.8, 0, 1.2);
-      if (rand() > 0.36 && !["coach", "court", "bilevel"].includes(style)) {
+      if (
+        !facade?.front.includes("g") &&
+        rand() > 0.36 &&
+        !["coach", "court", "bilevel"].includes(style)
+      ) {
         const width = 2.85;
         const v = at(-1.85, 0, -2.8),
           r = road(v[0], v[2], true);
@@ -846,7 +1203,7 @@ export function building(
           }
         }
       }
-      if (rand() < 0.6) {
+      if (facade ? facade.chimney : rand() < 0.6) {
         box(1.7, top + 0.38, -1.8, 0.74, 2.6, 0.72, 1, 0xe2c7b4);
         box(1.7, top + 1.78, -1.8, 0.86, 0.16, 0.85, 3, cream);
       }
@@ -874,7 +1231,7 @@ export function building(
         }
       }
     }
-    if (commercial && area > 440)
+    if (commercial && flat && !meta?.k && area > 440)
       for (let j = 4; j < l - 2; j += 13) {
         box(j, top + 0.29, -3, 2.1, 0.63, 1.6, 9, 0xa7a69e);
         box(j, top + 0.65, -3, 1.9, 0.14, 1.35, 4, 0xadaeaf);

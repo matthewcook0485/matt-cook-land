@@ -21,7 +21,7 @@ if (mode === "pack") {
     for (let f of readdirSync("public/" + group).sort()) {
       const bytes = readFileSync("public/" + group + "/" + f);
       if (
-        !/^(-?\d+_-?\d+|addresses|places|coverage|index|cells)\.json$|^(height\.bin|map\.webp)$/.test(
+        !/^(-?\d+_-?\d+|addresses|places|coverage|index|cells|registry)\.json$|^(height\.bin|map\.webp)$/.test(
           f,
         )
       )

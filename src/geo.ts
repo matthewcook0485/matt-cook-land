@@ -1,5 +1,57 @@
 export type Point = [number, number, number];
 export type Road = [string, number, number[]];
+// Joined v20 register attributes. See docs/DATA.md.
+export type Facade = {
+  wall: number;
+  trim: number;
+  roof: number;
+  door: number;
+  material: "siding" | "brick" | "stone";
+  levels: 1 | 1.5 | 2;
+  peak: "side" | "front" | "cross" | "hip" | "gambrel" | "flat";
+  porch: "none" | "stoop" | "covered" | "full" | "enclosed" | "wrap";
+  front: string[];
+  frontAt?: number[];
+  frontWidths?: number[];
+  upper?: string[];
+  upperAt?: number[];
+  upperWidths?: number[];
+  columns?: number;
+  floor?: number;
+  detail?: number;
+  shutters?: number;
+  lowerWall?: number;
+  lowerHeight?: number;
+  porchWidth?: number;
+  porchDepth?: number;
+  gableRange?: [number, number];
+  crossRange?: [number, number];
+  rails?: boolean;
+  chimney?: boolean;
+  glazed?: boolean;
+  pediment?: boolean;
+  dormers?: number;
+  rise?: number;
+  eaves?: number;
+  carport?: "left" | "right";
+  g?: number;
+};
+export type Attrs = {
+  o: number;
+  q?: number;
+  f: number;
+  t?: number;
+  r?: number[];
+  hp?: [number, number];
+  x?: [number, number, number, number];
+  k?: [number, number[][], number[][]];
+  P?: number[][];
+  cl?: number;
+  e?: "p" | "l" | "d";
+  c?: "h" | "m";
+  F?: Facade;
+  n?: string;
+};
 export type Structure = [
   string,
   number,
@@ -9,6 +61,7 @@ export type Structure = [
   number[],
   string,
   string,
+  (Attrs | 0)?,
 ];
 export type Cell = { b: Structure[]; t: number[]; w: number[][]; p: string };
 export type Surface = [number, string, number, number[], number[]];

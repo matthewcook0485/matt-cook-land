@@ -34,7 +34,9 @@ test("Canton-AEQD-1 registration, cardinal orientation and slope continuity", ()
   );
 });
 test("Inspect every structure, source, footprint, spatial key and public field", () => {
-  let trees = 0;
+  let trees = 0,
+    registered = 0,
+    surveyed = 0;
   for (let [id, c] of cells) {
     assert.deepEqual(Object.keys(c).sort(), ["b", "p", "t", "w"]);
     assert.ok([0, 1600].includes(c.p.length));
@@ -42,8 +44,29 @@ test("Inspect every structure, source, footprint, spatial key and public field",
     assert.equal(c.t.length % 3, 0);
     trees += c.t.length / 3;
     for (let b of c.b) {
-      const [uid, x, z, h, kind, p, label, source] = b;
-      assert.equal(b.length, 8);
+      const [uid, x, z, h, kind, p, label, source, attrs] = b;
+      assert.equal(b.length, 9);
+      // Joined v20 register: 0 when no earlier outline overlaps this footprint.
+      if (attrs) {
+        registered++;
+        assert.ok(Number.isInteger(attrs.o) && attrs.f >= 0 && attrs.f < 360);
+        if (attrs.r) {
+          const [mode, eaves, rise, ridge, at] = attrs.r;
+          assert.ok(mode >= 1 && mode <= 4 && eaves > 0 && rise >= 0);
+          if (mode >= 3)
+            assert.ok(ridge >= 0 && ridge < 180 && at >= 0.2 && at <= 0.8);
+        }
+        if (attrs.F) {
+          surveyed++;
+          assert.ok(["siding", "brick", "stone"].includes(attrs.F.material));
+          assert.ok([1, 1.5, 2].includes(attrs.F.levels));
+          for (const c of ["wall", "trim", "roof", "door"])
+            assert.ok(Number.isInteger(attrs.F[c]) && attrs.F[c] <= 0xffffff);
+          assert.ok(attrs.e === "p" || attrs.e === "l");
+        }
+        for (const part of attrs.P || [])
+          assert.ok(part.length >= 6 && part.every(Number.isFinite));
+      } else assert.equal(attrs, 0);
       assert.ok(
         [
           "Microsoft ML Buildings",
@@ -66,6 +89,9 @@ test("Inspect every structure, source, footprint, spatial key and public field",
     }
   }
   assert.equal(buildings.size, 8043);
+  assert.equal(registered, audit.stats.register.matched);
+  assert.equal(surveyed, audit.stats.register["facade descriptors"]);
+  assert.ok(registered > 7600 && surveyed > 1500);
   assert.equal(trees, audit.stats.canopyPeaks);
   assert.equal(audit.stats.municipalStructures, 6848);
   assert.equal(audit.stats.lidarHeights, 6396);
@@ -118,6 +144,26 @@ test("Pavement vertices, indices, road lookup and continuity across town", () =>
     }
   }
   assert.ok(n > 100);
+});
+test("Evidence registry references real footprints and carries no listing links", () => {
+  const { buildings: rows } = data("canton/registry");
+  let photo = 0;
+  for (const [id, r] of Object.entries(rows)) {
+    assert.ok(buildings.has(id));
+    if (r.evidence) {
+      assert.ok(["photo", "location", "drawing"].includes(r.evidence));
+      assert.ok(r.iou >= 0.5 && r.iou <= 1);
+      photo += r.evidence === "photo";
+    }
+    // Publisher host only: no deep links, listing pages or photo URLs.
+    assert.match(r.source || "host.example", /^[a-z0-9.-]+\.[a-z]+$/);
+    assert.ok(
+      !/realtor|redfin|trulia|zillow|realty\.com|compass\.com/.test(
+        r.source || "",
+      ),
+    );
+  }
+  assert.equal(photo, audit.stats.register["evidence photo"]);
 });
 test("Collision, deterministic details and safe override checks", () => {
   const p = [0, 0, 5, 0, 5, 4, 0, 4];

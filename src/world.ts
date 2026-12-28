@@ -382,7 +382,8 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
           ],
           b[6],
           b[7],
-        ] as typeof b;
+          b[8],
+        ] as unknown as typeof b;
       const o: Override = overrides[b[0]];
       if (o && validOverride(o)) {
         prop(

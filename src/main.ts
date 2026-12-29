@@ -1,4 +1,4 @@
-import { register } from "./register.ts";
+import { register, bays, services } from "./register.ts";
 import { businesses } from "./places.ts";
 import { Engine } from "@babylonjs/core/Engines/engine";
 import { Scene } from "@babylonjs/core/scene";
@@ -121,6 +121,10 @@ async function start() {
   for (const row of [
     ...Object.values(businesses),
     ...(await get("/directory.json")),
+    ...services,
+    ...Object.values(bays)
+      .flat()
+      .map(([name, x, z]) => [name, x, z]),
     ...Object.values(register).flatMap(([name, , , , east, south]) =>
       east !== undefined && south !== undefined ? [[name, east, south]] : [],
     ),
@@ -252,6 +256,51 @@ async function start() {
       yaw = -1.5;
     }
     const arrivals: Record<string, number[]> = {
+      "L&L Used Cars": [-905, 948, 3.14],
+      "Route 9 Cars & Equipment": [-2090, -406, 3.14],
+      "Encore Dance Academy": [-1962, -355, -3.02],
+      "Harvester Meat Company": [390, -4530, 2.96],
+      "CC’s Vapor Paradise": [86, -4866, -1.51],
+      "Gorsuch Appliance": [1325, -175, 1.59],
+      "Eastside Liquors": [1318, -13, 1.58],
+      "Black Maple Coffee": [619, 1094, -1.57],
+      "Immeasurably More": [625, 428, -1.477],
+      "Super Wash": [581, -198, 3.14],
+      "Whisper Willow": [981, -457, 1.8],
+      "The Pink Whale": [-30, 126, 1.57],
+      "Ollie’s Ice": [-13, -444, 1.57],
+      "The Auto Link": [-20, -768, -1.46],
+      "Gorsuch Realty & Auction": [126, -201, 3.14],
+      "Spoon River Tool and Party Rentals": [-28, 129.42, -1.58],
+      "Georgia Rae’s": [-22, -19, -1.56],
+      "MTZ Fitness": [19, 54, 1.577],
+      "CANTON AREA CHAMBER": [-32, -14.33, -1.57],
+      "Princess Creations": [79, 73, -0.046],
+      "The Bloom Box": [34, 112, 1.512],
+
+      Kasabi: [53, 68, -3.05],
+      "Jack’s Bar": [184, 66, 3.05],
+      "Big Cats Bowls": [246, -18, 1.71],
+      "CJ Flowers & More": [2181, -251, -1.61],
+      "River’s Edge": [2273, -181, -0.273],
+      "Happy Shack": [2536, -66, 0.04],
+      "Happy Hounds": [-884, -212, 3.065],
+      "The Barn Sales 2": [170, -4496, 3.14],
+      "Linn Street Liquors": [1142, 1131, 0.12],
+      "West Central Powersports": [596, 548, 3.14],
+      "Crow Hollow": [-89, 66, 3.02],
+      "Old Dog": [-70, 201, 0.116],
+      "The Sweet Shoppe": [-50, 66, 3.13],
+      "Just Donuts": [211, 65, 2.99],
+      "Billy’s Furniture": [2251, -181, 0.015],
+      "Odds & Ends Resale": [1, 69, -2.946],
+      "Champs Chicken": [622, 1189, 1.571],
+      "CVS Pharmacy": [2464, -178, 3.109],
+      "Moore’s Pub": [217, 68, 3.12],
+      "Cup of Canton": [62, 71, 3.101],
+      Starbucks: [75, -1184, 0.33],
+      "Hy-Vee Pharmacy": [109, -1218, -1.541],
+      "Canton Marathon • Linn": [622, 1189, 1.571],
       "Burger King": [70, -222, -0.1],
       "McDonald’s": [17, -1078, 1.59],
       "210 N 1ST AVE": [70, -222, -0.1],

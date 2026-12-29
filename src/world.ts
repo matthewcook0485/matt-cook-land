@@ -1,3 +1,4 @@
+import { stalls, vehicleHull, islands } from "./forecourt.ts";
 import { packShells } from "./clusters.ts";
 import { commons, edges } from "./outdoors.ts";
 import { daylight, leaves, layers } from "./lighting.ts";
@@ -500,11 +501,13 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
           if (!sections.has(k)) sections.set(k, []);
           sections.get(k)!.push(b);
         } else building(b, { g, neighbors, near: false, road, H, prop, sign });
-        // At the Fifth Avenue forecourt only the pump islands block walkers.
-        if (b[0] === "Bc91fd0f3-e4c7-415a-89d8-cf3d52ccb7da") {
-          for (const offset of [-12, -4, 4, 12]) {
-            const x = b[1] + offset,
-              z = b[2] + offset * 0.016;
+        if (near) for (const car of stalls(b[0])) blocks.push(vehicleHull(car));
+        // Leave the approach lanes and the space between the islands open.
+        if (islands[b[0]]) {
+          const [, theta, centers] = islands[b[0]];
+          for (const offset of centers) {
+            const x = b[1] + offset * Math.cos(theta),
+              z = b[2] + offset * Math.sin(theta);
             blocks.push([
               x - 1.69,
               z - 0.44,

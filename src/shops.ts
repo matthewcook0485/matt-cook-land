@@ -1,8 +1,9 @@
+import { stalls, islands } from "./forecourt.ts";
 // Local coordinates run right, up, out from each elevation. No baked photos.
 import type { Context } from "./architecture.ts";
 import type { Point, Structure } from "./geo.ts";
 import earcut from "earcut";
-import { register } from "./register.ts";
+import { register, bays } from "./register.ts";
 const coal = 0x302e30,
   trim = 0xfff8e9,
   buff = 0xffedd1,
@@ -93,12 +94,95 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
           false,
           k,
           4.8,
-          (b + t) / 2,
+          y + (b + t) / 2,
         );
       };
-      pane(b, t - 0.51, door ? 0x8da79d : 0x97a9a6, 0.6);
+      pane(b, t - 0.51, door ? 0xbad5cf : 0xcad9d3, 0.7);
       pane(t - 0.51, t, 0x696053, 0.71);
       if (!near) return;
+      // Keep reflections anchored to the local sill, independent of city elevation.
+      if (b < 1.1 && t - b > 1.56) {
+        const n = Math.max(1, Math.round(w / 1.45));
+        for (let j = 0; j < n; j++) {
+          const left = s - w / 2 + (j * w) / n,
+            right = left + w / n,
+            k = r + 0.112;
+          const flat = (
+            lo: number,
+            hi: number,
+            bottom: number,
+            top: number,
+            hue: number,
+            depth = k,
+          ) => {
+            g.face(
+              [
+                pt(lo, bottom, depth),
+                pt(hi, bottom, depth),
+                pt(hi, top, depth),
+                pt(lo, top, depth),
+              ],
+              15,
+              hue,
+              false,
+              0.65,
+            );
+          };
+          // Reflected pavement, tree line, angled highlights and ceiling fixtures.
+          const sky = (j + Math.abs(Math.floor(s * 3))) % 3;
+          const h = b + 0.26 * (t - b);
+          flat(left, right, b, h, sky === 1 ? 0x59635f : 0x47565a);
+          flat(left, right, h, h + 0.058, 0x929383);
+          g.face(
+            [
+              pt(left, h + 0.062, k),
+              pt(right, h + 0.062, k),
+              pt(right, h + 0.125 + sky * 0.055, k),
+              pt(left, h + 0.249 - sky * 0.071, k),
+            ],
+            15,
+            0x303e39,
+          );
+          g.face(
+            [
+              pt(left + 0.034, t - 0.55, k),
+              pt(left + (0.275 * w) / n, t - 0.55, k),
+              pt(left + (0.521 * w) / n, t - 0.747, k),
+              pt(left + (0.152 * w) / n, t - 0.747, k),
+            ],
+            15,
+            sky ? 0x95a09b : 0xb9b495,
+          );
+          flat(
+            left + (0.08 * w) / n,
+            left + (0.42 * w) / n,
+            t - 0.679,
+            t - 0.646,
+            0xf3d69b,
+            k + 0.009,
+          );
+          if (!door && w > 2.2 && sky === 1)
+            flat(
+              left + (0.41 * w) / n,
+              right,
+              h + 0.25,
+              h + 0.29,
+              0x8e7957,
+              k + 0.008,
+            );
+        }
+        if (door) {
+          // Recessed vestibule, dark reveals, threshold, closer and handles.
+          for (const side of [-1, 1]) {
+            const x = s + side * (w / 2 + 0.06);
+            panel(x, b - 0.065, t + 0.103, 0.121, r + 0.18, 0.346, frame);
+            panel(x - side * 0.061, b, t, 0.026, r + 0.343, 0.036, 0xcac3ac);
+          }
+          panel(s, t + 0.016, t + 0.134, w + 0.22, r + 0.198, 0.397, frame);
+          panel(s, t - 0.501, t - 0.366, 0.84, r + 0.169, 0.144, coal);
+          panel(s, b - 0.038, b + 0.015, w + 0.18, r + 0.298, 0.527, 0x84796b);
+        }
+      }
       // Projected transom shade, warm blind ribbons and glazing decals.
       if (w > 2.21 && b < 1.14) {
         for (let j = 0; j < Math.floor(w / 1.3); j++) {
@@ -376,6 +460,12 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
     cap: number,
     roof = 0xbeb6ad,
   ) {
+    let area = 0;
+    for (let i = 0; i < p.length; i += 2) {
+      const j = (i + 2) % p.length;
+      area += p[i] * p[j + 1] - p[j] * p[i + 1];
+    }
+    const clockwise = area > 0;
     const ring: Point[] = [],
       ix = earcut(p);
     for (let j = 0; j < p.length; j += 2) {
@@ -408,6 +498,69 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
         15,
         a,
       );
+      if (near && w > 4.1) {
+        // Render coping returns, rain leaders, plinth and joints on the exterior only.
+        const flip = clockwise ? Math.PI : 0;
+        const side = wall((x + u) / 2, (z + v) / 2, a + flip);
+        const strip = (
+          lo: number,
+          hi: number,
+          h: number,
+          k: number,
+          r: number,
+          c: number,
+          shade = 0.87,
+        ) => {
+          g.face(
+            [
+              side.pt(lo, h, r),
+              side.pt(hi, h, r),
+              side.pt(hi, k, r),
+              side.pt(lo, k, r),
+            ],
+            15,
+            c,
+            false,
+            shade,
+          );
+        };
+        const l = w * 0.5;
+        strip(-l, l, t - 0.284, t - 0.082, 0.021, 0x827467, 0.96);
+        strip(-l, l, t - 0.301, t - 0.28, 0.022, 0xe9dcc1);
+        strip(-l, l, 0.31, 0.387, 0.076, 0x807266);
+        if (w > 9.3) {
+          side.panel(
+            l - 0.396,
+            -0.34,
+            t - 0.142,
+            0.107,
+            0.119,
+            0.113,
+            0x968977,
+          );
+          strip(l - 0.432, l - 0.402, 0.26, t - 0.26, 0.183, 0xd1c4af);
+          for (let h = 1; h < t - 0.36; h += 2.28)
+            strip(l - 0.49, l - 0.31, h, h + 0.055, 0.185, coal);
+          const panels = Math.min(21, Math.round(w / (m === 9 ? 1.18 : 3.4)));
+          for (let j = 1; j < panels; j++) {
+            let k = (w * j) / panels - l;
+            strip(
+              k - 0.012,
+              k + 0.012,
+              0.32,
+              t - 0.28,
+              0.019,
+              m === 9 ? 0x716862 : 0x948476,
+            );
+          }
+          for (let j = 0; j < Math.ceil(w / 12); j++) {
+            const k = w * ((j + 0.51) / Math.ceil(w / 12) - 0.5);
+            strip(k - 0.22, k + 0.22, t - 1.24, t - 0.98, 0.051, 0x796e60);
+            side.panel(k, t - 1.128, t - 0.932, 0.334, 0.138, 0.193, 0x554f47);
+            strip(k - 0.135, k + 0.135, t - 1.13, t - 1.079, 0.241, 0xffecc5);
+          }
+        }
+      }
       if (near)
         box((x + u) / 2, (z + v) / 2, -0.88, 0.314, w, 0.142, 0x998c7e, 3, a);
     }
@@ -421,33 +574,205 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
         box(x, z, t + 0.738, t + 0.779, 0.99, 0.99, 0x686869, 9);
       }
   }
+  // Ground contact and tires use the same yaw basis as the walk blockers.
+  if (near)
+    for (const [x, z, a, kind] of stalls(id)) {
+      prop("lot-" + kind, x, H(x, z) + 0.157, z, a);
+      paving(
+        x,
+        z,
+        2.11,
+        kind === "truck" ? 5.02 : 4.68,
+        0x6b625c,
+        4,
+        0.192,
+        -a,
+      );
+      paving(x, z, 1.84, 4.17, 0x363334, 4, 0.207, -a);
+    }
+  function bin(x: number, z: number) {
+    prop("lot-bin", x, H(x, z) + 0.19, z);
+    paving(x, z, 0.84, 0.76, 0x685d51, 3, 0.221);
+  }
+  function curb(
+    x: number,
+    z: number,
+    w: number,
+    d: number,
+    c = 0xe0d7c7,
+    a = 0,
+  ) {
+    const b = H(x, z) - y;
+    box(x, z, b + 0.116, b + 0.322, w, d, c, 3, a);
+  }
+  function marker(x: number, z: number, a: number, label: string, c: number) {
+    const f = wall(x, z, a),
+      b = H(x, z) - y;
+    f.panel(0, b, b + 2.08, 0.062, 0, 0.07, 0xada9a2);
+    f.panel(0, b + 1.37, b + 2.101, 0.51, 0, 0.106, trim);
+    f.panel(0, b + 1.4, b + 2.07, 0.463, 0.061, 0.029, c);
+    f.word(label, 0, b + 1.78, 0.431, 0.381, 0.092);
+    f.panel(0, b + 1.46, b + 1.5, 0.31, 0.087, 0.016, trim);
+  }
+  function arrow(x: number, z: number, a: number, c: number) {
+    line(x, z, 0.22, 2.8, a, c);
+    for (const s of [-1, 1])
+      line(
+        x + Math.sin(a) * 1.13 + Math.cos(a) * s * 0.39,
+        z - Math.cos(a) * 1.13 + Math.sin(a) * s * 0.39,
+        0.198,
+        1.31,
+        a + s * 0.71,
+        c,
+      );
+  }
+  function loading(x: number, z: number, a: number, b: number, w: number) {
+    const f = wall(x, z, a);
+    f.panel(0, b - 0.44, b + 3.92, w + 0.5, 0.104, 0.33, 0x373536);
+    f.panel(0, b, b + 3.69, w, 0.28, 0.081, 0xbcb9ac, 9);
+    for (let j = 0; j < 11; j++)
+      f.panel(0, b + j * 0.33, b + j * 0.33 + 0.027, w, 0.34, 0.036, 0x696967);
+    for (let i of [-1, 1]) {
+      f.panel(i * (w * 0.5 + 0.092), b, b + 3.77, 0.24, 0.36, 0.28, coal);
+      f.panel(
+        i * (w * 0.5 + 0.354),
+        b - 0.25,
+        b + 1.04,
+        0.16,
+        1,
+        0.165,
+        yellow,
+      );
+    }
+    f.canopy(0, w + 0.81, b + 4, coal, 0.96);
+  }
+  // Pavement-side menu case with a hood, backlight, rails and inset prices.
+  function menu(x: number, z: number, a: number, accent: number) {
+    const f = wall(x, z, a),
+      b = H(x, z) - y;
+    f.panel(0, b, b + 1.78, 0.194, 0, 0.178, coal);
+    f.panel(0, b + 0.69, b + 2.47, 1.09, 0, 0.194, coal);
+    f.panel(0, b + 0.788, b + 2.401, 0.977, 0.111, 0.046, buff);
+    f.panel(0, b + 2.05, b + 2.409, 0.978, 0.142, 0.046, accent);
+    f.panel(0, b + 2.429, b + 2.511, 1.16, 0.112, 0.54, coal);
+    for (let j = 0; j < 5; j++) {
+      const h = b + 0.884 + j * 0.237;
+      f.panel(
+        -0.291,
+        h,
+        h + 0.185,
+        0.256,
+        0.16,
+        0.023,
+        j % 2 ? 0xc06b35 : 0xebac44,
+      );
+      f.panel(0.053, h + 0.096, h + 0.149, 0.332, 0.16, 0.019, coal);
+      f.panel(0.046, h + 0.015, h + 0.039, 0.309, 0.16, 0.018, bronze);
+      f.panel(0.351, h + 0.07, h + 0.145, 0.139, 0.16, 0.021, accent);
+    }
+  }
   if (style === "forecourt") {
-    const f = wall(X, Z, 0.016);
-    f.panel(0, 4.61, 5.38, 33.27, 0, 7.31, trim);
-    f.panel(0, 4.74, 5.16, 33.31, 0, 7.37, paint);
-    f.word("Casey’s", 0, 5.04, 4.52, 1.13, 3.74, trim, paint);
+    const [span, theta, pumps] = islands[id];
+    const f = wall(X, Z, theta);
+    f.panel(0, 4.61, 5.38, span, 0, 7.31, trim);
+    f.panel(0, 4.74, 5.16, span + 0.053, 0, 7.37, paint);
+    if (title === "Marathon")
+      f.panel(0, 4.615, 4.744, span + 0.088, 0, 7.429, 0xc52422);
+    const edge = span * 0.5;
     g.face(
       [
-        f.pt(-16.67, 5.39, -3.64),
-        f.pt(-16.67, 5.39, 3.64),
-        f.pt(16.67, 5.39, 3.64),
-        f.pt(16.67, 5.39, -3.64),
+        f.pt(-edge, 5.401, -3.655),
+        f.pt(-edge, 5.401, 3.655),
+        f.pt(edge, 5.401, 3.655),
+        f.pt(edge, 5.401, -3.655),
       ],
       7,
       trim,
     );
-    for (const j of [-12, -4, 4, 12]) {
+    for (let j of [0, north])
+      wall(X, Z, theta + j).word(
+        title,
+        0,
+        5.04,
+        title === "Marathon" ? 7.82 : 4.52,
+        1.13,
+        3.756,
+        trim,
+        paint,
+      );
+    for (const j of pumps) {
       f.panel(j, -0.65, 4.66, 0.48, 0, 0.65, trim);
-      if (near)
-        for (let side of [-1, 1]) {
-          f.panel(j + side * 1.02, -0.56, 1.79, 1.11, 0, 0.72, coal);
-          f.panel(j + side * 1.02, 0.15, 0.85, 1.13, 0, 0.76, paint);
-          f.panel(j + side * 1.02, 1.21, 1.57, 0.68, 0, 0.74, 0x90a2a3);
-          f.panel(j + side * 1.02, 4.55, 4.69, 0.75, 1.48, 0.74, trim);
+      if (!near) continue;
+      f.panel(j, -0.47, 0.21, 3.47, 0, 1.11, 0xc2bdae, 3);
+      for (let side of [-1, 1]) {
+        const u = j + side * 1.02;
+        f.panel(u, 0.147, 1.79, 1.11, 0, 0.72, coal);
+        f.panel(u, 0.191, 0.85, 1.13, 0, 0.76, paint);
+        f.panel(u, 1.21, 1.57, 0.68, 0, 0.74, 0x90a2a3);
+        f.panel(u, 1.751, 1.929, 1.154, 0, 0.849, trim);
+        f.panel(u, 4.55, 4.69, 0.75, 1.48, 0.74, trim);
+        for (let k of [-1, 1]) {
+          f.panel(u, 0.966, 1.056, 0.58, k * 0.392, 0.031, 0xdeb638);
+          f.panel(
+            u + 0.446 * side,
+            0.481,
+            1.481,
+            0.058,
+            k * 0.427,
+            0.052,
+            0x211e20,
+          );
+          f.panel(
+            j + side * 1.593,
+            -0.491,
+            0.785,
+            0.087,
+            k * 0.426,
+            0.102,
+            yellow,
+          );
         }
+      }
     }
-    if (near) paving(668, -102.11, 49, 35, 0xcbc5b8, 3);
+    if (near) {
+      if (title === "Casey’s") paving(668, -102.11, 49, 35, 0xcbc5b8, 3);
+      else paving(X, Z, span + 3.1, 17, 0xbeb6aa, 3, 0.134, theta);
+    }
     return true;
+  }
+  if (near) {
+    // Small, graded pads confined to these particular street setbacks.
+    const pads: Record<string, number[][]> = {
+      "Hy-Vee": [[73, -1266, 22, 12]],
+      "L&L Used Cars": [[-904, 961, 17, 12]],
+      "Route 9 Cars & Equipment": [[-2090, -400, 12, 13]],
+      "Encore Dance Academy": [[-1966, -337, 38, 16]],
+      "Super Wash": [[581, -191, 29, 17]],
+      "Whisper Willow": [[991.4, -453, 7.18, 19]],
+      "Gorsuch Appliance": [[1339, -171, 14, 9]],
+      "Black Maple Coffee": [
+        [607, 1094, 12.88, 19],
+        [593.3, 1105.66, 27, 9.94],
+      ],
+      "The Auto Link": [[-28, -770.6, 8.896, 9.12]],
+      "Ollie’s Ice": [[-4.33, -445, 15.48, 13.2]],
+      "Big Cats Bowls": [[256.53, -16, 12, 11.2]],
+      "CJ Flowers & More": [[2173, -249, 17, 15.84]],
+      "River’s Edge": [[2252, -188, 57, 27]],
+      "Happy Shack": [[2537, -74, 14, 15.29]],
+      Kroger: [[2463.21, -172.54, 46, 20.4]],
+      "Midwest Cedar & Timber": [[596, 566, 24.42, 12.64]],
+      "VR Meat Company": [[1145, 1124, 12, 13.9]],
+      "Jeeperz Outpost": [[-882, -201, 13, 9]],
+      "Davisons Auto Stop": [[171, -4481, 14, 13]],
+      "Arby’s": [[-54, -312, 14, 10]],
+    };
+    for (let [x, z, w, d] of pads[title] ?? []) {
+      paving(x, z, w, d, 0xb6afa4, 3, 0.129);
+      if (w > 12 && d > 10)
+        for (let i = -1; i <= 1; i++)
+          line(x + i * 3.11 + w * 0.206, z, 0.093, 4.92, 0, trim);
+    }
   }
   if (hy) {
     shell(6.32, cream, 15, trim, 0x91897d);
@@ -483,6 +808,94 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
     for (let j of [-1, 1])
       pharmacy.panel(j * 4.24, -0.21, 4.19, 0.53, 0.38, 0.76, trim);
     if (near) {
+      // Ribbed entrance surround and double tracks at the projection.
+      for (const s of [-1, 1]) {
+        e.panel(s * 3.52, 0.093, 7.67, 0.423, 0.45, 0.31, 0xf5e7cc);
+        e.panel(s * 3.31, 0.28, 7.53, 0.078, 0.579, 0.13, 0xbba98f);
+        e.panel(s * 3.55, 0.05, 0.77, 0.53, 0.581, 0.161, 0xbaae92, 8);
+        e.panel(s * 1.65, 0.02, 3.24, 0.114, 0.707, 0.131, trim);
+        e.panel(s * 0.72, 0.954, 1.059, 1.42, 0.729, 0.033, 0xcf1b23);
+      }
+      e.panel(0, 7.47, 7.609, 6.61, 0.426, 0.14, 0xceba9a);
+      e.panel(0, 2.686, 2.865, 6.66, 0.689, 0.174, 0xe2d8c9);
+      e.word("825", 0, 3.018, 0.721, 0.301, 0.821);
+      e.word("ENTRANCE", 0, 1.977, 1.24, 0.24, 0.754);
+      f.panel(0, 4.213, 4.337, 14.45, 0.524, 0.148, 0xbba58b);
+      f.panel(0, 4.366, 4.481, 14.45, 0.469, 0.214, cream);
+      for (let j = 0; j < 11; j++)
+        f.panel(-6.57 + j * 1.313, 3.07, 4.216, 0.018, 0.502, 0.021, 0xbaac91);
+      for (let j = -2; j < 2; j++) {
+        wing.panel(
+          j * 8.84 + 4.42,
+          0.21,
+          0.77,
+          8.08,
+          0.19,
+          0.344,
+          0xcfb896,
+          13,
+        );
+        wing.panel(j * 8.84 + 4.42, 0.77, 0.914, 8.2, 0.269, 0.373, buff);
+        wing.panel(j * 8.84 + 4.42, 4.026, 4.117, 8.18, 0.25, 0.29, trim);
+      }
+      wing.word("PHARMACY", -4.4, 2.42, 6.66, 1.04, 0.289, 0xb01822);
+      wing.word("Starbucks", 4.42, 2.39, 6.32, 1.12, 0.267, trim, 0x135543);
+      for (let i = 0; i < 3; i++)
+        loading(
+          69 + i * 5.1,
+          -1260.47 + i * 0.311,
+          north + 0.061,
+          0.594,
+          3.611,
+        );
+      for (let z of [-1214, -1230]) {
+        arrow(98.65, z, 0, trim);
+        line(96.6, z, 0.121, 12);
+      }
+      bin(44.88, -1194.09);
+      for (let [x, z, yaw] of [
+        [34.41, -1196.67, 0],
+        [36, -1196.67, 0],
+        [32.81, -1196.67, 0],
+        [23, -1169, 1.57],
+        [55, -1168, -1.57],
+      ]) {
+        prop("lot-carts", x, H(x, z) + 0.195, z, yaw);
+      }
+      // Return racks occupy reserved bays away from the entry hatching.
+      for (let [x, z] of [
+        [23, -1169],
+        [55, -1168],
+      ]) {
+        const b = H(x, z) - y;
+        for (let side of [-1, 1]) {
+          for (let j of [-1, 1])
+            box(
+              x + side * 0.717,
+              z + j * 1.93,
+              b,
+              b + 1.01,
+              0.065,
+              0.068,
+              0xa8a4a1,
+            );
+          for (let h of [0.54, 0.918])
+            box(
+              x + side * 0.717,
+              z,
+              b + h,
+              b + h + 0.061,
+              0.07,
+              4.03,
+              0xa8a4a1,
+            );
+        }
+        marker(x, z - 1.91, 0, "CARTS", 0xb61722);
+      }
+      for (let x of [20, 25, 30, 35, 46, 51, 56, 61, 66, 71, 76, 81, 86])
+        curb(x, -1192.34, 4.93, 0.186, 0xf1bb33);
+      for (let x of [31.69, 49.54, 59.11])
+        marker(x, -1192.41, 0, "P", 0x174886);
       shade(52.1, -1198.12, 14.8, 2.52);
       shade(40.93, -1194.7, 7.48, 1.257);
       shade(51.927, -1196.42, 14.24, 1.15);
@@ -576,6 +989,64 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
     drive.pickup(5, 2.94, yellow);
     wall(55.94, -1085.58, east - 0.021).glass(0, 7.9, 0.56, 3.38, 0.25);
     if (near) {
+      // Charcoal vertical cassettes, clipped soffits and recessed reveal.
+      for (let i = 0; i < 10; i++)
+        f.panel(-14.45 + i * 0.76, 3.89, 6.746, 0.029, 0.582, 0.029, 0x27282a);
+      for (let i = 0; i < 15; i++)
+        f.panel(-2.22 + i * 1.166, 3.711, 5.397, 0.024, 0.391, 0.062, 0x242325);
+      for (let k of [-1, 1]) {
+        f.panel(-5 + k * 1.64, -0.25, 3.47, 0.384, 0.49, 0.79, 0x8b857e, 13);
+        f.panel(-5 + k * 1.409, 0.15, 3.42, 0.066, 0.871, 0.116, 0x403e39);
+        f.panel(-11.04 + 3.41 * k, 0.13, 6.75, 0.152, 0.749, 0.311, coal);
+        f.panel(-11.04 + 3.41 * k, 3.854, 6.73, 0.037, 0.92, 0.047, 0x868384);
+      }
+      f.panel(-5, 3.81, 5.29, 4.32, 0.407, 0.138, 0xb3a896, 13);
+      f.word("10", -5, 2.99, 0.437, 0.222, 0.782);
+      f.panel(-11.04, 6.63, 6.74, 7.62, 0.593, 0.122, 0x92867a);
+      f.panel(2.83, 5.33, 5.44, 10.49, 0.43, 0.149, 0x8b8981);
+      f.word("McCafé", -11.244, 1.76, 1.61, 0.562, 1.095, trim);
+      for (let i = 0; i < 5; i++) {
+        const u = 9.898 + i * 0.922;
+        f.panel(u, 0.17, 5.37, 0.056, 0.435, 0.097, 0x6e4c36);
+      }
+      for (let j of [-5, 5]) {
+        drive.word(
+          j === 5 ? "PICK UP" : "PAY HERE",
+          j,
+          3.17,
+          2.31,
+          0.254,
+          2.281,
+          coal,
+        );
+        drive.panel(j, 2.721, 2.84, 1.39, 0.732, 0.182, 0x957b50);
+      }
+      const end = wall(49.91, -1061.98, -0.021);
+      end.panel(0, 3.74, 5.327, 14.79, 0.146, 0.332, iron, 9);
+      end.panel(-3, 0.13, 3.44, 3.28, 0.134, 0.411, 0x5a5350, 9);
+      end.panel(-3, 0.241, 3.268, 2.78, 0.398, 0.218, 0x918984, 9);
+      end.canopy(-3, 3.47, 3.376, iron);
+      end.word("DRIVE THRU", 2.687, 4.544, 5.326, 0.886, 0.422);
+      menu(39.452, -1078.468, west, yellow);
+      menu(32.12, -1056.61, west, 0xb82b23);
+      bin(39.56, -1085.31);
+      for (let i = 0; i < 5; i++) {
+        curb(40.038, -1076.7 + 2.36 * i, 0.261, 2.27);
+        curb(38.987, -1090.89 + 1.062 * i, 0.229, 1.029);
+      }
+      for (let j = 0; j < 4; j++) {
+        const x = 16.61 + j * 3.2;
+        curb(x, -1068.46, 1.852, 0.184);
+        if (j > 1) marker(x, -1067.86, north, String(j - 1), 0xae1e1a);
+      }
+      arrow(62.21, -1085.7, 0, trim);
+      arrow(28.82, -1052.37, west, trim);
+      for (let j = 0; j < 9; j++)
+        line(32.13, -1082.39 + j * 0.347, 3.74, 0.116, -0.5, trim);
+      marker(34.44, -1081.27, west, "P", 0x204390);
+      line(62.08, -1072, 0.104, 20, 0, trim);
+      for (let j = 0; j < 3; j++)
+        line(67.13, -1077.18 + j * 6, 0.125, 3.39, 0, trim);
       shade(42.055, -1088, 7.83, 1.51, west);
       shade(42.311, -1081.73, 4.82, 1.57, west);
       shade(42.77, -1074, 10.28, 1.11, west);
@@ -672,6 +1143,49 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
     lane.pickup(-5.6, 2.66, orange);
     lane.pickup(6.4, 2.66, red);
     if (near) {
+      for (let s of [-1, 1]) {
+        f.panel(-0.77 + s * 1.721, -0.27, 3.129, 0.372, 0.51, 0.89, wood, 11);
+        f.panel(-0.77 + s * 1.478, 0.217, 3.02, 0.141, 0.763, 0.395, bronze);
+        f.panel(-0.77 + s * 2.464, 0.15, 5.811, 0.078, 0.467, 0.168, 0x694836);
+        f.panel(-0.77 + s * 2.739, 3.27, 5.831, 0.061, 0.389, 0.171, 0xe4ad76);
+      }
+      f.word("210", -0.77, 2.71, 0.657, 0.265, 0.978);
+      for (let j of [-9.01, 4.91, 10.08]) {
+        f.panel(j, 0.21, 0.67, 4.27, 0.143, 0.253, 0xb37549, 13);
+        f.panel(j, 0.48, 0.564, 4.32, 0.199, 0.304, 0xf5cb94);
+      }
+      for (const q of [f, side]) {
+        for (let i = -4; i <= 4; i++) {
+          const k = i * 1.221;
+          q.panel(k, 3.73, 4.58, 0.026, 0.301, 0.011, 0x2a211e);
+        }
+      }
+      const end = wall(54.54, -251.49, west + 0.008);
+      end.panel(0, 3.24, 4.59, 11.64, 0.139, 0.33, bronze);
+      end.panel(0, 3.39, 3.56, 11.74, 0.303, 0.182, orange);
+      end.slats(1, -0.2, 3.21, 4, 0.244, wood, true);
+      end.panel(1, 0.14, 2.98, 1.32, 0.41, 0.19, bronze, 9);
+      end.canopy(1, 3.34, 3.011, red);
+      for (let j of [-5.6, 6.4]) {
+        lane.panel(j, 3.23, 4.12, 3.49, 0.138, 0.43, bronze);
+        lane.word(j > 0 ? "PAY HERE" : "PICK UP", j, 3.69, 2.696, 0.472, 0.474);
+      }
+      for (let i = 0; i < 3; i++)
+        menu(51.48, -250.28 + i * 1.14, west, i === 1 ? orange : red);
+      const order = wall(51.51, -249.14, west);
+      order.panel(0, 2.541, 2.698, 3.514, 0.218, 0.838, red);
+      for (let s of [-1, 1])
+        order.panel(s * 1.681, -0.36, 2.586, 0.102, -0.116, 0.113, bronze);
+      arrow(47.182, -256.16, 0, trim);
+      arrow(65, -263.55, west, trim);
+      for (let j = 0; j < 9; j++) curb(54.66 + j * 2.76, -243.09, 1.884, 0.218);
+      for (let j = 0; j < 6; j++) curb(84.13, -245.98 - j * 2.36, 0.243, 2.304);
+      marker(60.19, -243.11, 0, "P", 0x124996);
+      marker(68.475, -243.11, 0, "P", 0x124996);
+      for (let x of [57.42, 60.18, 68.46])
+        line(x, -240.65, 2.64, 0.127, 0, 0x2679de);
+      bin(69.52, -244.28);
+      menu(62.41, -244.67, 0, red);
       shade(67, -245.69, 25.1, 1.19);
       shade(66.21, -245.34, 5.52, 1.52);
       prop("shop-bk", ...f.pt(-0.77, 4.662, 0.746), -0.0076, 1.034);
@@ -742,9 +1256,26 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
       w = l;
     }
   }
+  if (style === "outfitter") {
+    ox = 2248;
+    oz = -203.48;
+    w = 67;
+    a = 0.01;
+  }
   if (!w) return false;
   const type = (...keys: string[]) => keys.includes(style);
-  const rowshop = type("cafe", "billy", "tap", "arcade", "jewel"),
+  const rowshop = type(
+      "cafe",
+      "billy",
+      "tap",
+      "arcade",
+      "jewel",
+      "tea",
+      "sushi",
+      "flower",
+      "studio",
+      "office",
+    ),
     big = type("grocery", "farm", "walmart", "aldi", "works");
   const top = type("kiosk") ? 4.41 : Math.max(4.46, height || 5.21),
     creamWall = type(
@@ -798,8 +1329,19 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
   const length = Math.min(w * 0.94, big ? 38 : 27);
   let s = 0;
   if (type("taco")) s = -w * 0.315;
-  if (type("billy")) s = -w * 0.31;
-  const width = type("taco", "billy") ? Math.min(11, w * 0.31) : length;
+  if (type("billy")) s = -w * 0.421;
+
+  if (title === "Totten Prairie") s = 3.024;
+  if (title === "Princess Creations") s = -7.652;
+  const width = type("billy")
+    ? 6.11
+    : title === "Totten Prairie"
+      ? 6.58
+      : title === "Princess Creations"
+        ? 10.134
+        : type("taco")
+          ? Math.min(11, w * 0.31)
+          : length;
   const half = width * 0.5;
   function roof(
     center: number,
@@ -886,8 +1428,296 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
   function trade(center: number, c: number, h = 4.09, base = trim) {
     const span = Math.min(width * 0.96, Math.max(4, title.length * 0.655));
     panel(center, h - 0.737, h + 0.721, span + 0.205, 0.26, 0.258, base);
-    word(title, center, h, span * 0.94, 1.17, 0.42, c);
+    word(
+      title === "Canton Marathon • Linn" ? "MARATHON" : title,
+      center,
+      h,
+      span * 0.94,
+      1.17,
+      0.42,
+      c,
+    );
   }
+
+  for (const [label, x, z, dir, angle, span, accent, category] of bays[id] ??
+    []) {
+    const side = wall(x, z, dir * west + angle);
+    const door = span > 0.0 && category === "bar" ? span * 0.27 : -span * 0.251;
+    const signHeight =
+      category === "motor" || category === "wares" ? 3.96 : 3.61;
+    const glassCenter = door < 0 ? span * 0.188 : -span * 0.175;
+    const entryWidth = Math.min(span * 0.29, 1.94);
+    side.panel(
+      0,
+      -0.62,
+      signHeight + 0.63,
+      span,
+      0.142,
+      0.392,
+      category === "bar" ? bronze : buff,
+      category === "bar" ? 11 : 13,
+    );
+    side.glass(door, entryWidth, 0.149, 2.871, 0.431, coal, true);
+    side.glass(glassCenter, span * 0.527, 0.578, 2.74, 0.44, bronze);
+    side.panel(
+      0,
+      signHeight - 0.602,
+      signHeight + 0.571,
+      span - 0.21,
+      0.407,
+      0.249,
+      accent,
+    );
+    side.word(
+      label,
+      0,
+      signHeight,
+      Math.min(span * 0.898, label.length * 0.564),
+      0.94,
+      0.569,
+    );
+    if (category === "bar" || category === "sweet" || category === "clothes")
+      side.awning(0, span - 0.274, 3.286, accent, 1.564);
+    else side.canopy(door, entryWidth + 0.644, 3.03, accent, 1.647);
+    if (!near) continue;
+    side.panel(
+      0,
+      signHeight + 0.561,
+      signHeight + 0.673,
+      span + 0.067,
+      0.547,
+      0.401,
+      trim,
+    );
+    for (let k of [-1, 1]) {
+      side.panel(
+        k * (span / 2 - 0.185),
+        -0.381,
+        signHeight + 0.541,
+        0.255,
+        0.398,
+        0.454,
+        accent,
+      );
+      side.panel(
+        k * (span / 2 - 0.185),
+        0.114,
+        0.51,
+        0.331,
+        0.529,
+        0.352,
+        0xb3a995,
+      );
+    }
+    if (category === "bar") {
+      const signWall = wall(-66.82, 183.947, -0.013);
+      for (let j = -3; j <= 1; j++)
+        signWall.glass(j * 3.51, 1.49, 4.52, 6.56, 0.13);
+      for (let j of [-1, 1]) side.glass(j * 9.242, 4.318, 0.695, 2.84, 0.199);
+    }
+    if (category === "cooler") {
+      side.panel(3.14, 0.073, 2.044, 2.13, 1.131, 1.07, trim);
+      side.word("ICE", 3.146, 1.136, 1.54, 0.84, 1.72, 0x2369b1);
+    } else if (category === "bar") {
+      side.panel(
+        glassCenter,
+        0.91,
+        1.049,
+        span * 0.5,
+        0.864,
+        0.486,
+        0x935438,
+        11,
+      );
+      for (let j of [-1, 1])
+        side.panel(
+          glassCenter + j * span * 0.201,
+          0.578,
+          0.946,
+          0.101,
+          0.852,
+          0.124,
+          bronze,
+        );
+    } else if (category === "motor") {
+      for (let j of [-1, 1])
+        side.panel(
+          j * span * 0.427,
+          -0.07,
+          3.251,
+          0.432,
+          1.233,
+          0.424,
+          accent,
+          9,
+        );
+      side.panel(0, 3.112, 3.346, span, 0.923, 2.084, accent, 9);
+    } else {
+      const n = category === "sweet" ? 7 : 4;
+      for (let j = 0; j < n; j++) {
+        const u = glassCenter + span * 0.433 * ((j + 0.5) / n - 0.5);
+        const hue =
+          category === "print"
+            ? [0x27969e, 0xc44183, yellow, coal][j]
+            : j % 2
+              ? trim
+              : 0xe6b678;
+        side.panel(
+          u,
+          0.599,
+          category === "clothes" ? 1.72 : 0.934 + (j % 3) * 0.133,
+          (span * 0.41) / n,
+          0.697,
+          0.051,
+          hue,
+        );
+        if (category === "sweet")
+          side.panel(u, 0.821, 0.957, 0.167, 0.739, 0.022, accent);
+      }
+    }
+  }
+  if (title === "Canton Marathon • Linn") {
+    const front = wall(637.363, 1189.94, west);
+    front.panel(0, 0.062, 4.37, 12.372, 0.122, 0.396, 0xe3d2bc, 13);
+    front.glass(0, 2.748, 0.172, 2.859, 0.266, coal, true);
+    for (let k of [-1, 1]) front.glass(k * 3.62, 3.922, 0.725, 2.842, 0.283);
+    front.canopy(0, 12.4, 3.114, 0x154789, 1.62);
+    front.word("Champs Chicken", 0, 3.789, 7.81, 1.01, 0.473, trim, 0xa0241e);
+  }
+  if (title === "Kroger") {
+    const rx = wall(2463.25, -161.961, north + 0.034);
+    rx.panel(0, 2.986, 4.501, 10.423, 0.18, 0.41, buff);
+    rx.canopy(0, 6.984, 3.079, 0x8e1d22);
+    rx.glass(0, 4.94, 0.536, 2.865, 0.19);
+    rx.word("CVS pharmacy", 0, 3.835, 8.47, 0.939, 0.519, 0x9b161d);
+  }
+
+  // End bays, concessions and workshop elevations in the wider commercial survey.
+  if (type("wash")) {
+    const n = Math.max(2, Math.floor(w / 4.63));
+    for (let j = 0; j < n; j++) {
+      const unit = w / n,
+        u = unit * (j + 0.5) - w / 2;
+      panel(u, -0.12, 3.35, unit - 0.39, 0.168, 0.245, coal);
+      panel(
+        u,
+        0.13,
+        3.23,
+        unit - 0.582,
+        0.335,
+        0.092,
+        j % 2 ? 0x9ca4a7 : 0x404749,
+        9,
+      );
+      panel(u - unit * 0.47, -0.14, 3.72, 0.32, 0.321, 0.67, cream, 13);
+      if (near) {
+        for (let k = 0; k < 7; k++)
+          panel(
+            u,
+            0.321 + 0.417 * k,
+            0.358 + 0.417 * k,
+            unit - 0.583,
+            0.402,
+            0.027,
+            0x535654,
+          );
+        panel(u - unit * 0.469, 1.041, 1.832, 0.26, 0.742, 0.137, paint);
+        panel(u - unit * 0.469, 1.502, 1.651, 0.174, 0.827, 0.062, trim);
+      }
+    }
+    panel(0, 3.42, 4.66, w, 0.537, 1.212, paint);
+    panel(0, 3.47, 3.56, w, 1.153, 0.093, yellow);
+    word(title, 0, 4.021, 9.45, 0.992, 1.217);
+    if (near) {
+      const [x, , z] = pt(0, 0, 5);
+      paving(x, z, w, 10, 0xbfbab1, 3, 0.134, a);
+      for (let i = 1; i < n; i++) {
+        const [u, , v] = pt((w * i) / n - w / 2, 0, 4.96);
+        line(u, v, 0.12, 8.9, a);
+      }
+    }
+    return true;
+  }
+  if (type("snow", "maple")) {
+    const maple = type("maple"),
+      r = Math.min(half - 0.15, maple ? 5.545 : 4.156);
+    panel(
+      0,
+      -0.12,
+      4.19,
+      r * 2,
+      0.098,
+      0.201,
+      maple ? 0xab8a69 : trim,
+      maple ? 11 : 15,
+    );
+    if (maple) slats(-r * 0.716, 0, 4.49, r * 0.452, 0.24, 0x975936, true);
+    for (let j of [-1, 1]) {
+      glass(j * r * 0.366, r * 0.554, 1.021, 2.69, 0.283, coal);
+      panel(j * r * 0.366, 0.927, 1.042, r * 0.586, 0.681, 0.821, trim, 9);
+      if (near)
+        panel(j * r * 0.366, 0.17, 0.747, r * 0.534, 0.264, 0.182, paint);
+    }
+    canopy(0, 2 * r + 0.39, 3.073, paint, 1.94);
+    panel(0, 3.23, 4.471, r * 2, 0.306, 0.332, paint);
+    word(title, 0, 3.842, 1.759 * r, 1.014, 0.523);
+    if (maple) wall(590.25, 1100.622, 0.015).pickup(1.531, 2.654, paint);
+    if (near) {
+      for (let j of [-1, 1])
+        panel(j * r * 0.797, -0.374, 3.067, 0.135, 1.522, 0.146, paint);
+      const [x, , z] = pt(0, 0, 3.03);
+      paving(x, z, r * 2 + 1.04, 6.034, 0xddd6c9, 3, 0.146, a);
+      if (!maple) prop("lot-table", ...pt(-r * 0.63, 0.155, 3.42), -a, 0.889);
+      else menu(600.9, 1103.112, east, paint);
+    }
+    return true;
+  }
+  if (type("butcher", "strip", "outfitter", "hire")) {
+    const butcher = type("butcher"),
+      outdoor = type("outfitter"),
+      hire = type("hire");
+    const u = outdoor ? 22 : hire ? 13.61 : type("strip") ? w * 0.324 : 0;
+    const r = outdoor ? 6.65 : hire ? 8.2 : butcher ? 6.4 : 5.3;
+    if (outdoor || hire || type("strip")) {
+      panel(0, 3.16, 3.417, w, 0.343, 0.879, 0x575250);
+      for (let j = 0; j < Math.floor(w / 6); j++) {
+        const pos = j * 6 - w / 2 + 3;
+        if (Math.abs(pos - u) < r + 2.6 || (outdoor && Math.abs(pos) < 12))
+          continue;
+        glass(pos, 4.52, 0.722, 2.783, 0.11);
+        panel(pos - 2.82, 0.16, 3.344, 0.344, 0.181, 0.422, 0xd2c1a8, 13);
+      }
+    }
+    portal(u, r * 2, Math.min(top + 0.41, 5.57), paint, 0.632);
+    glass(u - r * 0.26, 2.53, 0.132, 2.918, 0.297, coal, true);
+    glass(u + r * 0.427, r * 0.76, 0.562, 2.79, 0.189);
+    canopy(u, r * 2 + 0.391, 3.072, butcher ? coal : paint, 1.943);
+    word(title, u, 4.093, r * 1.858, 1.207, 0.754);
+    if (outdoor) roof(u, 2 * r + 0.5, 4.914, 1.427, paint, 1.899);
+    if (near) {
+      if (butcher)
+        for (let j of [-1, 1]) {
+          let [x, , z] = pt(j * 10.321, 0, 0);
+          loading(x, z, a, 0, 3.959);
+        }
+      if (hire)
+        for (let j = 0; j < 3; j++) {
+          let [x, , z] = pt(-16.11 + j * 6.13, 0, 0.59);
+          loading(x, z, a, 0, 3.984);
+        }
+      if (outdoor || butcher) {
+        const [x, , z] = pt(u, 0, 6.184);
+        paving(x, z, 28, 12.45, 0xacaba8, 4, 0.133, a);
+        for (let j = -4; j <= 4; j++)
+          if (Math.abs(j) > 1) {
+            const [px, , pz] = pt(u + 3 * j, 0, 6.89);
+            line(px, pz, 0.107, 5.06, a, trim);
+          }
+      }
+    }
+    return true;
+  }
+
   if (type("caseys", "kiosk")) {
     if (type("caseys")) {
       windowRow(-half, half, 0.45, 2.78);
@@ -947,6 +1777,12 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
         );
       }
       canopy(i, r + 0.62, 3.39, paint, 2.36);
+      if (near && (farm || walmart || type("grocery", "aldi"))) {
+        for (let j of [-1, 1]) {
+          const [x, , z] = pt(i + j * (r * 0.42), 0, 2.987);
+          prop("lot-carts", x, H(x, z) + 0.175, z, -a);
+        }
+      }
       if (farm) {
         for (let k of [-1, 1])
           panel(k * 4.14, 0, 3.53, 0.152, 2.25, 0.15, paint);
@@ -1011,6 +1847,14 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
             );
     }
     if (near) {
+      if (farm || walmart) {
+        for (let j of [-1, 1])
+          for (let k = 0; k < 4; k++) {
+            const [x, , z] = pt(j * (10.131 + 2.828 * k), 0, 5.45);
+            curb(x, z, 2.493, 1.687, 0xc5bdae, a);
+            prop("shop-hedge", x, H(x, z) + 0.311, z, -a, 0.609);
+          }
+      }
       if (!farm)
         for (let j of [-1, 1])
           windowRow(
@@ -1037,6 +1881,116 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
     }
     return true;
   }
+  // CFC's post-renovation photographs show 8 square-facing and 11
+  // return windows, a paired awning, gable plaque and three finials.
+  if (style === "randolph") {
+    const c = 0x37343a,
+      red = 0x84253f;
+    function range(
+      e: ReturnType<typeof wall>,
+      width: number,
+      count: number,
+      front: boolean,
+    ) {
+      e.panel(0, -0.47, top, width, 0.06, 0.25, buff, 15);
+      e.panel(0, top - 0.992, top - 0.218, width, 0.22, 0.58, c);
+      e.panel(0, top - 0.252, top + 0.07, width + 0.249, 0.278, 0.889, coal);
+      if (!near) return;
+      for (let i = 0; i < count; i++) {
+        const w = width / count,
+          u = -width / 2 + (i + 0.5) * w;
+        e.panel(u, top - 0.833, top - 0.452, w * 0.733, 0.542, 0.064, cream);
+        e.panel(u, top - 0.774, top - 0.523, w * 0.619, 0.586, 0.027, c);
+        e.panel(u - 0.5 * w, top - 1.056, top - 0.19, 0.141, 0.472, 0.389, c);
+        const sash = (b: number, t: number) => {
+          const d = front ? 0.49 : 0.534;
+          e.panel(u, b - 0.09, t + 0.11, d * 2.33, 0.242, 0.189, trim);
+          e.glass(u, d * 2, b, t, 0.279, trim);
+          e.panel(
+            u,
+            (b + t) * 0.5,
+            (b + t) * 0.5 + 0.083,
+            d * 2,
+            0.434,
+            0.079,
+            trim,
+          );
+          e.panel(u, b - 0.254, b - 0.112, d * 2.91, 0.39, 0.46, c);
+          e.panel(u, t + 0.108, t + 0.292, d * 2.79, 0.348, 0.411, c);
+          g.face(
+            [
+              e.pt(u - 0.68, t + 0.287, 0.538),
+              e.pt(u + 0.68, t + 0.287, 0.538),
+              e.pt(u, t + 0.638, 0.538),
+            ],
+            15,
+            c,
+          );
+          for (let k of [-1, 1])
+            e.panel(
+              u + k * d * 1.31,
+              t - 0.482,
+              t + 0.224,
+              0.136,
+              0.421,
+              0.194,
+              c,
+            );
+          e.panel(u, t + 0.294, t + 0.427, 0.135, 0.551, 0.059, trim);
+        };
+        sash(5.127, top - 2.071);
+        if (!front && [3, 6, 8, 9, 10].includes(i)) sash(0.918, 3.036);
+      }
+    }
+    range(f, w, 8, true);
+    const side = wall(53.18, 61.572, -0.002);
+    range(side, 27.67, 11, false);
+    for (let j of [-1, 1]) {
+      const k = j * w * 0.247;
+      glass(k - 1.26, 2.25, 0.153, 3.196, 0.203, cream, true);
+      glass(k + 1.62, 3.02, 0.392, 3.092, 0.209, buff);
+      awning(k, w * 0.452, 3.578, red, 1.29);
+      for (let u of [-1, 1])
+        panel(k + u * w * 0.228, -0.361, 3.931, 0.273, 0.237, 0.608, trim);
+    }
+    panel(0, 3.49, 4.709, w, 0.292, 0.402, c);
+    panel(0, 3.583, 4.621, w - 0.21, 0.486, 0.14, buff);
+    word(title, 2.876, 4.074, 6.359, 0.783, 0.62, coal);
+    side.glass(-11.52, 3.001, 0.566, 3.191, 0.238, trim);
+    side.awning(-11.53, 3.433, 3.48, red);
+    panel(0, top - 1.37, top + 0.17, 3.237, 0.467, 0.756, buff);
+    for (let j = 0; j < 20; j++) {
+      const arc = (i: number, r: number) =>
+        pt(
+          Math.cos((i * Math.PI) / 20) * r,
+          top - 0.178 + Math.sin((i * Math.PI) / 20) * r,
+          0.867,
+        );
+      g.face(
+        [pt(0, top - 0.184, 0.867), arc(j, 1.59), arc(j + 1, 1.59)],
+        15,
+        buff,
+      );
+      g.face(
+        [arc(j, 1.59), arc(j, 1.829), arc(j + 1, 1.829), arc(j + 1, 1.59)],
+        15,
+        c,
+      );
+    }
+    for (let j of [-1, 0, 1]) {
+      const u = j * 1.963,
+        b = top + (j ? 0 : 1.458);
+      panel(u, b - 0.124, b + 0.329, 0.453, 0.487, 0.497, c);
+      panel(u, b + 0.291, b + 0.866, 0.152, 0.487, 0.21, coal);
+      panel(u, b + 0.651, b + 0.867, 0.269, 0.486, 0.251, c);
+      panel(u, b + 0.802, b + 1.124, 0.088, 0.476, 0.111, c);
+    }
+    word("RANDOLPH", 0, top + 0.354, 2.299, 0.563, 0.911, c);
+    word("1883", 0, top - 0.112, 1.087, 0.401, 0.91, c);
+    word("BLOCK", 0, top - 0.53, 1.61, 0.51, 0.91, c);
+    return true;
+  }
+
   // Retain the historic upper floors across the whole building, even for a
   // single shop lease. Keep signs within one bay of the shared properties.
   if (top > 6.96 || rowshop || type("hotel", "motel")) {
@@ -1066,6 +2020,257 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
           panel(u, top - 0.79, top - 0.51, 0.32, 0.278, 0.27, cornice);
       }
   }
+
+  if (
+    near &&
+    (rowshop ||
+      type("maple", "flower", "floral", "office", "snow", "bank", "drug"))
+  ) {
+    for (const side of [-1, 1]) {
+      const [x, , z] = pt(s + side * (half - 0.688), 0, 1.041);
+      prop("lot-planter", x, H(x, z) + 0.139, z, side * 0.82, 0.942);
+    }
+    if (type("cafe", "tap", "tea", "sushi", "jewel", "flower", "arcade")) {
+      const [x, , z] = pt(s, 0, 1.21);
+      paving(x, z, width, 2.362, 0xe9dfcf, 3, 0.167, a);
+      for (let k = -Math.floor(width / 4); k <= Math.floor(width / 4); k++) {
+        const [u, , v] = pt(s + k * 1.911, 0, 1.21);
+        line(u, v, 0.023, 2.335, a, 0x958577);
+      }
+    }
+  }
+  if (near && type("cafe", "jewel", "tap") && !type("billy")) {
+    const shade = type("cafe") ? 0x944e65 : paint;
+    for (let j of [-1, 1]) {
+      const k = s + j * half * 0.743;
+      panel(k, 2.114, 2.506, 0.182, 0.691, 0.183, 0xffdc9f);
+      panel(k, 2.519, 2.603, 0.259, 0.678, 0.287, bronze);
+      panel(k, 2.083, 2.167, 0.257, 0.678, 0.28, bronze);
+      panel(k, 2.236, 2.356, 0.078, 0.427, 0.47, shade);
+    }
+  }
+  if (near && title === "Princess Creations") {
+    for (let j = 0; j < 15; j++) {
+      const k = s - half + (j * width) / 15;
+      g.face(
+        [
+          pt(k, 3.398, 0.132),
+          pt(k + 0.27, 3.398, 0.132),
+          pt(k + 0.27, 2.686, 1.182),
+          pt(k, 2.686, 1.182),
+        ],
+        15,
+        0xe5baad,
+      );
+    }
+    for (let i = 0; i < 3; i++)
+      glass(1.91 + i * 4.221, 3.89, 0.642, 2.853, 0.133);
+  }
+  if (near && rowshop) {
+    // Paired corbels and dentil blocks, raised eyebrow heads and tall double-hung sashes.
+    const n = Math.max(2, Math.round(w / 3.1));
+    const period = top > 7.1 && !type("studio", "office");
+    if (period) {
+      panel(0, top - 0.189, top + 0.066, w + 0.213, 0.319, 0.691, buff, 8);
+      panel(0, top - 0.286, top - 0.183, w + 0.264, 0.428, 0.432, bronze);
+      for (let j = 0; j < n; j++) {
+        const x = w * ((j + 0.5) / n - 0.5);
+        const h =
+          4.21 +
+          ((top - 4.12) / Math.max(1, Math.round((top - 4.12) / 3.28))) * 0.62;
+        for (let k of [-1, 1]) {
+          panel(
+            x + k * 0.43,
+            top - 0.663,
+            top - 0.371,
+            0.159,
+            0.249,
+            0.513,
+            buff,
+            8,
+          );
+          if (h < top - 0.474) {
+            g.face(
+              [
+                pt(x, h + 0.493, 0.442),
+                pt(x + k * 0.861, h + 0.218, 0.442),
+                pt(x + k * 0.861, h + 0.054, 0.442),
+                pt(x, h + 0.314, 0.442),
+              ],
+              15,
+              paint,
+            );
+          }
+        }
+        if (h < top - 0.434)
+          panel(x, h + 0.174, h + 0.507, 0.164, 0.421, 0.147, buff, 8);
+      }
+    }
+    for (let j of [-1, 1]) {
+      const x = s + j * (half - 0.373);
+      panel(x, 0.123, 0.681, 0.648, 0.358, 0.677, 0xd1bb98, 8);
+      panel(x, 2.935, 3.218, 0.644, 0.33, 0.668, trim, 8);
+      panel(x, 3.227, 3.334, 0.761, 0.394, 0.728, bronze);
+    }
+  }
+  if (type("chamber")) {
+    panel(0, -0.25, 5.214, w, 0.064, 0.124, 0xe6dccc, 8);
+    panel(0, 3.237, 5.194, w, 0.41, 0.726, trim);
+    panel(0, 3.445, 4.99, w - 0.366, 0.783, 0.048, coal);
+    word("SPOON RIVER PARTNERSHIP", 0, 4.39, w * 0.823, 0.341, 0.874);
+    panel(0, 4.136, 4.166, w * 0.524, 0.853, 0.028, trim);
+    word(title, 0, 3.905, w * 0.805, 0.343, 0.874);
+    panel(-1.29, 0.094, 2.893, 1.221, 0.167, 0.243, 0x182852);
+    glass(-1.29, 0.737, 0.877, 2.485, 0.232, trim);
+    glass(-1.29, 0.921, 2.722, 3.065, 0.17, trim);
+    glass(0.811, 2.353, 0.522, 2.583, 0.24, trim);
+    panel(0.811, 2.496, 2.737, 2.34, 0.351, 0.217, 0x20363b);
+    for (let j = 0; j < 15; j++) {
+      const arc = (i: number, r: number) =>
+        f.pt(
+          0.811 + Math.cos((i * Math.PI) / 15) * r,
+          2.64 + Math.sin((i * Math.PI) / 15) * 0.49 * r,
+          0.487,
+        );
+      g.face(
+        [pt(0.811, 2.586, 0.487), arc(j, 1.175), arc(j + 1, 1.175)],
+        10,
+        0x8f9b93,
+      );
+      g.face(
+        [arc(j, 1.175), arc(j, 1.279), arc(j + 1, 1.279), arc(j + 1, 1.175)],
+        15,
+        trim,
+      );
+    }
+    for (const j of [-1, 1]) {
+      panel(j * (half - 0.128), -0.325, 5.177, 0.351, 0.498, 1.065, trim);
+      panel(j * 1.235, 4.723, 4.987, 0.067, 1.014, 0.537, coal);
+      panel(j * 1.235, 4.686, 4.818, 0.394, 1.233, 0.336, coal);
+      panel(j * 1.235, 4.655, 4.698, 0.292, 1.243, 0.261, trim);
+      if (near) prop("lot-planter", ...pt(j * 1.968, 0.177, 1.296));
+      glass(j * 0.93, 1.246, 5.745, 8.146, 0.16, 0x453d35);
+    }
+    return true;
+  }
+  if (type("tea")) {
+    const s = 7.588,
+      r = 7.863;
+    windowRow(-half, 3.378, 0.726, 2.947);
+    panel(s, 0.028, 4.337, r, 0.18, 0.311, paint, 9);
+    glass(s - 1.074, 3.621, 0.488, 2.813, 0.271, cream);
+    glass(s + 2.059, 1.88, 0.146, 2.819, 0.277, cream, true);
+    panel(s, 2.865, 4.31, r, 0.292, 0.32, paint);
+    if (near) {
+      for (let j = 0; j < 41; j++)
+        panel(
+          s - r / 2 + 0.092 + (j * r) / 41,
+          2.905,
+          4.28,
+          0.022,
+          0.471,
+          0.029,
+          0x193e38,
+        );
+      panel(s, 3.421, 3.572, 6.758, 0.558, 0.069, coal);
+      prop("lot-cup", ...pt(s, 3.575, 0.662), -a);
+      menu(63.24, 78.43, north, paint);
+      word("52", s + 2.031, 2.573, 0.38, 0.21, 0.562);
+    }
+    return true;
+  }
+
+  if (type("sushi", "flower", "studio", "office")) {
+    const span = width;
+    const entry = s + span * (type("sushi") ? 0.212 : -0.207);
+    windowRow(s - half + 0.311, entry - 1.239, 0.628, 2.831);
+    windowRow(entry + 1.239, s + half - 0.311, 0.628, 2.831);
+    glass(entry, 2.033, 0.14, 2.857, 0.279, bronze, true);
+    panel(s, 3.133, 4.271, span, 0.136, 0.346, paint);
+    word(
+      title,
+      s,
+      3.734,
+      Math.min(span * 0.821, title.length * 0.669),
+      0.921,
+      0.413,
+    );
+    if (type("studio", "office")) {
+      canopy(entry, 3.59, 3.088, paint, 1.495);
+      for (let j of [-1, 1])
+        panel(
+          s + j * (half - 0.54),
+          0.248,
+          3.161,
+          0.424,
+          0.339,
+          0.617,
+          buff,
+          8,
+        );
+      if (type("office") && near) {
+        for (let j = 0; j < 4; j++)
+          for (let k = 0; k < 2; k++) {
+            let x = span * 0.081 + j * 0.651,
+              h = 1.193 + k * 0.578;
+            panel(x, h, h + 0.482, 0.567, 0.454, 0.024, trim);
+            panel(x, h + 0.126, h + 0.44, 0.483, 0.481, 0.023, 0x7d9486);
+          }
+      }
+    } else {
+      awning(s, span, 3.186, type("sushi") ? coal : paint, 1.52);
+      if (type("flower")) {
+        if (near)
+          prop("shop-flowers", ...pt(s + 1.246, 0.131, 1.076), -a, 0.817);
+      } else {
+        if (type("sushi"))
+          slats(s - half + 0.701, 0.234, 3.082, 1.093, 0.334, 0xb07f58, true);
+        for (let j of [-1, 1]) {
+          let u = entry + j * 1.37;
+          panel(u, 2.036, 2.984, 0.047, 0.957, 0.055, bronze);
+          panel(u, 1.786, 2.353, 0.312, 0.957, 0.31, 0xbc321e);
+          for (let k = 0; k < 4; k++)
+            panel(
+              u,
+              1.808 + k * 0.156,
+              1.849 + k * 0.156,
+              0.334,
+              0.957,
+              0.34,
+              yellow,
+            );
+        }
+      }
+    }
+    return true;
+  }
+  if (title === "Official Time-Out") {
+    const back = wall(91.02, 103.982, -0.031);
+    back.panel(0, -0.184, 4.675, 15.272, 0.115, 0.431, 0x464449, 9);
+    for (const j of [-1, 1]) {
+      back.glass(j * 4.39, 4.993, 0.969, 3.248, 0.298, coal);
+      back.panel(j * 4.39, 0.831, 0.943, 5.11, 0.631, 0.611, 0xb19369);
+      back.panel(j * 2.281, 0.047, 3.48, 0.214, 2.469, 0.23, trim);
+      back.panel(j * 2.281, 0.118, 0.737, 1.19, 2.469, 1.219, 0xe0d3ba, 3);
+      if (near) prop("bench", ...back.pt(j * 5.21, 0.15, 2.213), 0.031);
+    }
+    back.glass(0, 1.733, 0.115, 2.865, 0.294, coal, true);
+    back.canopy(0, 5.147, 3.246, coal, 2.853);
+    for (let j = 0; j < 16; j++) {
+      const u = (j * 4.96) / 16 - 2.48,
+        v = u + 0.31;
+      const arc = (x: number, h: number) =>
+        back.pt(x, 3.274 + h * (1 - 0.124 * x * x), 2.91);
+      g.face([arc(u, 0), arc(v, 0), arc(v, 1.543), arc(u, 1.543)], 9, 0x403f46);
+      g.face(
+        [arc(u, 1.503), arc(v, 1.503), arc(v, 1.634), arc(u, 1.634)],
+        15,
+        coal,
+      );
+    }
+    back.word("OFFICIAL TIME OUT", 0, 3.874, 4.388, 0.613, 3.009);
+  }
+
   if (type("garage", "dealer")) {
     const showroom = type("dealer");
     const n = Math.max(1, Math.floor((length - 3) / 4.2));
@@ -1092,8 +2297,12 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
       }
     }
     glass(half - 1.4, 1.97, 0.14, 2.83, 0.19, coal, true);
-    if (showroom) portal(half - 1.4, 3.33, top + 1, paint);
-    trade(-1.45, trim, 4.15, paint);
+    if (showroom) {
+      portal(half - 1.4, 3.33, top + 0.45, paint);
+      panel(0, 3.36, 4.78, width, 0.372, 0.611, paint);
+      word(title, 0, 4.082, width * 0.9, 1.036, 0.738);
+      canopy(half - 1.41, 3.301, 3.082, coal, 1.62);
+    } else trade(-1.45, trim, 4.15, paint);
     return true;
   }
   if (type("hardee", "hut")) {
@@ -1162,7 +2371,16 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
     corner.canopy(0, 7.88, 3.16, 0x1c483a, 1.98);
     corner.panel(0, 7.48, 7.76, 9.14, 0.13, 0.85, paint);
     wall(59.55, -700, east).pickup(1, 2.64, 0x234535);
-    if (near) paving(36, -728.89, 54, 25.71, 0xbbb6ae);
+    if (near) {
+      paving(36, -728.89, 54, 25.71, 0xbbb6ae);
+      for (let j = 0; j < 14; j++)
+        line(20.5 + j * 3, -735, 0.112, 5.29, 0, trim);
+      bin(17.129, -715.51);
+      for (let j of [-1, 1])
+        corner.panel(j * 4.296, 0.074, 7.449, 0.431, 0.497, 0.51, buff, 8);
+      corner.panel(0, 5.342, 5.553, 8.829, 0.487, 0.431, cream);
+      corner.word("W", 0, 6.48, 1.93, 1.471, 0.645, paint, trim);
+    }
     return true;
   }
 
@@ -1216,12 +2434,7 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
     if (near) {
       for (let j = -4; j <= 4; j++) panel(j, 0.05, 1.12, 0.07, 8, 0.089, trim);
       for (let h of [0.34, 1]) panel(0, h, h + 0.063, 8, 8, 0.076, trim);
-      for (let j of [-2, 1, 4]) {
-        panel(j, 0.12, 0.88, 0.12, 6, 0.11, coal);
-        panel(j, 0.83, 0.92, 1.13, 6, 1.09, 0x16588a);
-        for (let u of [-1, 1])
-          panel(j + 0.88 * u, 0.49, 0.58, 0.35, 6, 1.29, 0x16588a);
-      }
+      for (let j of [-2, 1, 4]) prop("lot-table", ...pt(j, 0.12, 6), -a);
     }
     return true;
   }
@@ -1249,8 +2462,38 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
         side.glass(j * 2.65, 1, 4.56, 6.73, 0.751);
         side.panel(j * 2.65, 6.81, 6.99, 1.31, 0.84, 0.29, paint);
       }
-      side.panel(3.48, 0.21, 4.12, 2.42, 0.81, 0.14, 0x874128);
-      side.panel(3.48, 4.12, 7.12, 0.96, 0.81, 0.14, 0x8a4529);
+      for (let j = 0; j < 12; j++) {
+        const u = 6.19 + j * 0.535;
+        g.face(
+          [
+            side.pt(u, 3.95, 0.131),
+            side.pt(u + 0.179, 3.95, 0.131),
+            side.pt(u + 0.179, 3.232, 1.638),
+            side.pt(u, 3.232, 1.638),
+          ],
+          15,
+          buff,
+        );
+      }
+      for (let j = 0; j < 10; j++) {
+        const u = -11.782 + j * 0.987;
+        side.panel(u, 0.251, 1.55, 0.066, 3.84, 0.063, 0xb47854);
+      }
+      side.panel(3.48, 0.21, 3.91, 2.42, 0.81, 0.14, 0x874128);
+      g.face(
+        [
+          side.pt(2.27, 3.91, 0.887),
+          side.pt(4.69, 3.91, 0.887),
+          side.pt(3.96, 4.8, 0.887),
+          side.pt(3, 4.8, 0.887),
+        ],
+        15,
+        0x884526,
+      );
+      side.panel(3.48, 1.198, 3.22, 2.29, 0.887, 0.024, 0xeec28b);
+      side.panel(3.48, 6.827, 7.165, 1.116, 0.851, 0.159, paint);
+      side.panel(2.66, 0.472, 3.812, 0.149, 0.897, 0.012, 0xb96b42);
+      side.panel(3.48, 4.78, 7.12, 0.96, 0.81, 0.14, 0x8a4529);
       side.word(title, 3.48, 2.12, 2.36, 1.23, 0.911, buff, paint);
       for (let j = 0; j < 7; j++)
         side.panel(-12 + j * 1.6, 0.158, 1.97, 0.105, 3.75, 0.132, bronze);
@@ -1443,6 +2686,23 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
     if (type("coffee"))
       word("Baskin Robbins", -3.32, 3.93, 4.21, 1.07, 0.328, 0xe74887, trim);
     if (type("arbys")) {
+      if (near) {
+        for (let j = 0; j < 7; j++)
+          line(-61.12, -310.332 - j * 0.786, 3.493, 0.329, 0, 0xfede65);
+        for (let i = 0; i < 14; i++) {
+          let t = (i * Math.PI) / 14;
+          curb(
+            -50.31 + 8.29 * Math.sin(t),
+            -322.51 + 8.39 * Math.cos(t),
+            1.922,
+            0.23,
+            0xe1daca,
+            -t,
+          );
+        }
+        menu(-78.91, -325.48, north, paint);
+        bin(-55.68, -316.98);
+      }
       const side = wall(-61, -318.01);
       side.glass(2.5, 7.27, 0.62, 2.91, 0.261);
       side.canopy(2.51, 8.32, 3.13, paint);
@@ -1457,7 +2717,7 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
     return true;
   }
   if (rowshop || type("clinic")) {
-    panel(0, 3.24, 4.31, width, 0.144, 0.32, paint);
+    panel(s, 3.24, 4.31, width, 0.144, 0.32, paint);
     word(
       title,
       s,
@@ -1467,7 +2727,7 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
       0.403,
     );
     for (let j of [-1, 1])
-      panel(j * (half - 0.14), -0.24, 4.37, 0.41, 0.227, 0.48, buff, 8);
+      panel(s + j * (half - 0.14), -0.24, 4.37, 0.41, 0.227, 0.48, buff, 8);
     if (type("tap", "cafe", "billy")) awning(s, width, 3.39, coal);
     else canopy(door, doorSize + 0.51, 3.1, paint, 0.92);
     if (type("jewel"))

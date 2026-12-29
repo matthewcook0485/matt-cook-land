@@ -220,6 +220,43 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
             );
         }
       }
+      // Inset pivot, mail plate, stop, kick rail and latch shadow.
+      if (door && t - b > 2.11) {
+        panel(s, b + 0.165, b + 0.195, w - 0.06, r + 0.18, 0.018, 0xb3ab9d);
+        panel(s, t - 0.656, t - 0.572, w * 0.388, r + 0.18, 0.031, frame);
+        panel(
+          s - 0.185,
+          b + 0.827,
+          b + 1.282,
+          0.037,
+          r + 0.185,
+          0.026,
+          0x182122,
+        );
+        panel(
+          s + w * 0.346,
+          b + 1.167,
+          b + 1.368,
+          0.146,
+          r + 0.189,
+          0.019,
+          buff,
+        );
+        panel(
+          s + w * 0.346,
+          b + 1.231,
+          b + 1.29,
+          0.104,
+          r + 0.205,
+          0.013,
+          frame,
+        );
+      }
+      if (!door && b > 3.7 && t > b + 1.3 && w < 2.1) {
+        panel(s, (b + t) / 2, (b + t) / 2 + 0.056, w, r + 0.176, 0.028, frame);
+        panel(s, b - 0.132, b - 0.089, w + 0.216, r + 0.196, 0.091, 0x74685a);
+      }
+
       const n = door ? 2 : Math.max(2, Math.round(w / 1.44));
       if (!door && w >= 3.2 && b <= 0.8) {
         panel(s, b + 0.113, b + 0.137, w, r + 0.114, 0.021, bronze);
@@ -322,6 +359,22 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
           15,
           c,
         );
+      if (near) {
+        // Folded hems and two brass piping seams.
+        for (let x of [l + 0.137, h - 0.179]) {
+          g.face(
+            [
+              pt(x, t + 0.009, 0.128),
+              pt(x + 0.046, t + 0.009, 0.128),
+              pt(x + 0.046, t - 0.711, d + 0.008),
+              pt(x, t - 0.711, d + 0.008),
+            ],
+            15,
+            0xd5bc90,
+          );
+          panel(x + 0.023, t - 0.905, t - 0.708, 0.047, d + 0.043, 0.011, buff);
+        }
+      }
       panel(s, t - 0.92, t - 0.71, w, d, 0.072, c);
       panel(s, t - 0.93, t - 0.9, w, d + 0.013, 0.083, trim);
     }
@@ -808,6 +861,41 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
     for (let j of [-1, 1])
       pharmacy.panel(j * 4.24, -0.21, 4.19, 0.53, 0.38, 0.76, trim);
     if (near) {
+      for (let j = 0; j < 3; j++)
+        prop(
+          "front-cart",
+          ...e.pt(4.596 + j * 0.898, 0.157, 1.254),
+          -west,
+          0.977,
+        );
+      for (let j of [-1, 1]) {
+        e.panel(5.46, 0.775, 0.842, 2.674, 1.27 + j * 0.581, 0.064, 0x898e86);
+        for (let k of [-1, 1])
+          e.panel(
+            5.46 + k * 1.312,
+            0.073,
+            0.84,
+            0.068,
+            1.27 + j * 0.581,
+            0.064,
+            0xb2b4b2,
+          );
+      }
+      // Tray of hanging grocery specials and doorway beam sensors
+      for (let i = 0; i < 4; i++) {
+        const x = -6.054 + 1.324 * i;
+        f.panel(x, 1.087, 2.32, 1.002, 0.433, 0.033, 0xf9f6e8);
+        f.panel(x, 1.956, 2.279, 0.961, 0.461, 0.024, 0xc22b23);
+        f.panel(
+          x,
+          1.361,
+          1.885,
+          0.714,
+          0.466,
+          0.018,
+          [0x809941, 0xe2a23c, 0x99392b, 0xe8c891][i],
+        );
+      }
       // Ribbed entrance surround and double tracks at the projection.
       for (const s of [-1, 1]) {
         e.panel(s * 3.52, 0.093, 7.67, 0.423, 0.45, 0.31, 0xf5e7cc);
@@ -989,6 +1077,20 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
     drive.pickup(5, 2.94, yellow);
     wall(55.94, -1085.58, east - 0.021).glass(0, 7.9, 0.56, 3.38, 0.25);
     if (near) {
+      // Warm timber returns under the projecting entrance. Thin vertical fins
+      // cast a striped edge against the recessed glazing.
+      for (let j = 0; j < 6; j++) {
+        const pos = -13.872 + j * 1.052;
+        f.panel(pos, 3.331, 3.528, 0.074, 1.468, 1.105, 0x9e7250);
+        f.panel(pos, 3.231, 3.39, 0.061, 1.906, 0.141, 0x805435);
+      }
+      for (let i of [-1, 1]) {
+        f.panel(-5 + i * 1.529, 0.17, 1.086, 0.119, 1.487, 0.119, 0x676a69);
+        f.panel(-5 + i * 1.529, 1.049, 1.128, 0.143, 1.487, 0.143, yellow);
+      }
+
+      f.panel(-5, 0.125, 0.163, 2.938, 1.316, 1.499, 0x4a4744);
+
       // Charcoal vertical cassettes, clipped soffits and recessed reveal.
       for (let i = 0; i < 10; i++)
         f.panel(-14.45 + i * 0.76, 3.89, 6.746, 0.029, 0.582, 0.029, 0x27282a);
@@ -1134,6 +1236,46 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
     f.canopy(-0.77, 5.77, 3.12, bronze, 1.95);
     f.slats(-4.92, 0.1, 3.25, 2.91, 0.125, wood, true);
     f.word("BURGER KING", 6.61, 4.127, 7.41, 0.938, 0.421);
+    if (near) {
+      for (const k of [-1, 1]) {
+        f.panel(-0.77 + 1.615 * k, 0.12, 2.982, 0.121, 0.744, 0.137, bronze);
+        for (let j = 0; j < 3; j++)
+          f.panel(
+            -0.77 + 1.861 * k,
+            1.72 + j * 0.142,
+            1.796 + j * 0.142,
+            0.41,
+            0.521,
+            0.055,
+            [yellow, orange, red][j],
+          );
+      }
+
+      for (let i = -5; i <= 5; i++)
+        f.panel(
+          7.452 + i * 0.847,
+          0.425,
+          0.591,
+          0.785,
+          0.301,
+          0.151,
+          i % 2 ? 0xa04b29 : 0xcc7952,
+          13,
+        );
+      // Suspension straps at the heads of the two short canopies.
+      for (let x of [-10.828, -7.16, 2.65, 7.115, 8.39, 11.786])
+        g.face(
+          [
+            f.pt(x, 3.152, 0.838),
+            f.pt(x + 0.05, 3.152, 0.838),
+            f.pt(x + 0.05, 3.81, 0.291),
+            f.pt(x, 3.81, 0.291),
+          ],
+          15,
+          bronze,
+        );
+    }
+
     side.slats(-2.85, -0.41, 5.91, 5.71, 0.204, wood, true);
     side.panel(-2.85, 5.85, 6.02, 5.88, 0.08, 0.86, bronze);
     side.glass(-2.82, 4.52, 0.68, 2.97, 0.446);
@@ -1265,6 +1407,15 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
   if (!w) return false;
   const type = (...keys: string[]) => keys.includes(style);
   const rowshop = type(
+      "griddle",
+      "optic",
+      "spa",
+      "salon",
+      "barber",
+      "spine",
+      "law",
+      "counsel",
+      "hulvey",
       "cafe",
       "billy",
       "tap",
@@ -1333,16 +1484,40 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
 
   if (title === "Totten Prairie") s = 3.024;
   if (title === "Princess Creations") s = -7.652;
-  const width = type("billy")
-    ? 6.11
-    : title === "Totten Prairie"
-      ? 6.58
-      : title === "Princess Creations"
-        ? 10.134
-        : type("taco")
-          ? Math.min(11, w * 0.31)
-          : length;
+  const width =
+    title === "Black Crow Candle Co."
+      ? 18.352
+      : type("billy")
+        ? 6.11
+        : title === "Totten Prairie"
+          ? 6.58
+          : title === "Princess Creations"
+            ? 10.134
+            : type("taco")
+              ? Math.min(11, w * 0.31)
+              : length;
   const half = width * 0.5;
+  if (
+    near &&
+    rowshop &&
+    top > 5.4 &&
+    title !== "Blessings Primitives" &&
+    title !== "Black Crow Candle Co."
+  ) {
+    for (let j of [-1, 1])
+      prop(
+        "front-shade",
+        ...pt(s + j * Math.min(half * 0.618, 3.186), 4.53, 0.217),
+        -a,
+        0.987,
+      );
+  }
+  if (title === "Black Crow Candle Co.") {
+    // Narrow infill beside the stair and the candle shop
+    glass(11.615, 2.976, 0.847, 2.942, 0.199);
+    awning(11.615, 3.491, 3.627, 0x365843);
+    s = 1.21;
+  }
   function roof(
     center: number,
     width: number,
@@ -1443,6 +1618,155 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
     []) {
     const side = wall(x, z, dir * west + angle);
     const door = span > 0.0 && category === "bar" ? span * 0.27 : -span * 0.251;
+
+    // The Elm corner of the Liberty block wraps onto S Main. One entry
+    // sits beneath a little pediment at the chamfer, with a copper hood
+    // over the adjacent display window and a glazed stair at the far end.
+    if (category === "liberty") {
+      const { panel, glass, word, pt } = side;
+      const red = 0xc47050;
+      panel(0, -0.28, 10.68, 15.2, 0.045, 0.193, red, 1);
+      panel(0, 0.16, 0.47, 15.12, 0.12, 0.21, buff, 8);
+      panel(-5.91, 0.34, 9.93, 2.84, 0.2, 0.19, buff);
+      glass(-5.91, 2.52, 0.54, 9.74, 0.28, 0x97abad);
+      for (let i = 0; i < 3; i++) {
+        glass(-2.69 + i * 1.91, 1.51, 5.52, 8.87, 0.269, 0xa7abaf);
+        glass(2.84 + i * 1.71, 0.951, 6.22, 7.96, 0.205, 0xd5d4cd);
+        for (let j = -1; j <= 1; j++)
+          panel(
+            -2.69 + i * 1.91 + j * 0.239,
+            9.81,
+            10.53,
+            0.109,
+            0.18,
+            0.093,
+            bronze,
+          );
+      }
+      panel(-0.86, 9.09, 9.24, 6.24, 0.242, 0.27, buff);
+      panel(-0.86, 5.21, 5.42, 6.24, 0.23, 0.26, buff);
+      glass(-1.04, 5.52, 0.644, 3.055, 0.23, bronze);
+      glass(4.259, 3.336, 1.042, 3.321, 0.372, buff);
+      for (let i = 0; i < 6; i++)
+        panel(2.73 + i * 0.615, 1.04, 3.36, 0.043, 0.56, 0.022, buff);
+      for (let i = 0; i < 3; i++)
+        panel(4.25, 1.43 + i * 0.61, 1.47 + i * 0.61, 3.41, 0.56, 0.022, buff);
+      for (let j = -4; j <= 4; j++) {
+        const h = 3.83 - j * j * 0.018;
+        panel(
+          4.25 + j * 0.392,
+          3.26,
+          h,
+          0.397,
+          0.46,
+          0.83,
+          j % 2 ? 0x94ae96 : 0x729581,
+        );
+      }
+      const angle = east + Math.PI / 4;
+      const corner = wall(-42.18, 81.08, angle);
+      corner.panel(0, -0.43, 10.52, 2.73, 0.55, 1.23, red, 1);
+      corner.glass(0, 1.04, 5.99, 7.73, 1.21, cream);
+      corner.panel(0, 3.64, 4.91, 2.44, 1.24, 0.16, accent);
+      corner.word(label, 0, 4.28, 2.27, 0.61, 1.342);
+      corner.glass(0, 1.22, 0.165, 2.593, 1.239, trim, true);
+      for (let j of [-1, 1]) {
+        corner.panel(j * 0.87, 0.13, 2.76, 0.243, 1.398, 0.391, trim);
+        g.face(
+          [
+            corner.pt(0, 3.43, 2),
+            corner.pt(j * 1.294, 2.749, 2),
+            corner.pt(0, 2.749, 2),
+          ],
+          15,
+          buff,
+        );
+      }
+      corner.panel(0, 2.67, 2.79, 2.65, 1.375, 1.26, bronze);
+      continue;
+    }
+    if (label === "The Sweet Shoppe") {
+      if (near) {
+        const main = wall(-42.08, 88.69, east - 0.011);
+        main.panel(-0.961, 3.116, 4.548, 5.99, 0.319, 0.243, 0xe8cbac, 8);
+        main.word(label, -0.961, 3.839, 5.641, 0.817, 0.468, 0x822e2a);
+        main.glass(-1.119, 1.329, 0.161, 2.937, 0.391, cream, true);
+        side.panel(-3.82, 0.163, 3.343, 2.336, 0.092, 0.328, 0xbd785e, 1);
+      }
+      // Keep the recessed window bank and tan stone lintel visible above the doors.
+      side.panel(0, -0.24, 4.97, span, 0.151, 0.329, 0xba634e, 1);
+      side.panel(0, 3.02, 4.69, span - 0.31, 0.372, 0.24, 0xe2ccac);
+      side.panel(0, 4.67, 4.82, span, 0.49, 0.24, buff);
+      side.glass(0, 1.64, 0.171, 2.817, 0.379, cream, true);
+      for (let j of [-1, 1]) {
+        side.glass(j * 2.208, 2.49, 0.633, 2.801, 0.41, cream);
+        side.panel(j * 3.811, 0.158, 4.701, 0.26, 0.51, 0.123, bronze);
+      }
+      // Glazed stair and the return into the line of shops along Elm.
+      side.panel(7.194, 0.151, 9.485, 3.566, 0.323, 0.429, 0xba644f, 1);
+      side.glass(7.194, 2.931, 0.592, 8.787, 0.542, 0x97a7ac);
+      for (let i = 1; i <= 3; i++)
+        side.panel(
+          7.194,
+          0.637 + 1.98 * i,
+          0.71 + 1.98 * i,
+          2.96,
+          0.733,
+          0.068,
+          trim,
+        );
+      side.panel(0, 4.822, 10.773, 9.98, 0.24, 0.426, 0xbe715a, 1);
+      for (let j of [-1, 0, 1]) {
+        side.glass(j * 2.438, 1.875, 5.417, 8.629, 0.523, trim);
+        for (let k = -1; k < 2; k++)
+          side.panel(
+            j * 2.438 + k * 0.225,
+            9.761,
+            10.592,
+            0.121,
+            0.488,
+            0.083,
+            bronze,
+          );
+      }
+      for (let h of [5.147, 8.819, 10.652])
+        side.panel(0, h, h + 0.171, 10.33, 0.461, 0.368, cream);
+      side.word(label, 0, 3.986, 7.37, 0.839, 0.531, 0x80372f);
+      side.word(
+        "S W E E T   T R E A T S",
+        0,
+        3.322,
+        5.496,
+        0.394,
+        0.533,
+        bronze,
+      );
+      continue;
+    }
+    if (label === "Bits & Pieces Resale") {
+      side.panel(6.671, 3.589, 4.241, 5.711, 0.192, 0.262, 0x544843);
+      side.panel(2.416, 0.249, 0.622, 1.094, 0.741, 0.747, 0x5b584b);
+
+      side.glass(7.2, 4.71, 0.841, 2.83, 0.133);
+      side.awning(7.2, 5.326, 3.432, 0x4c4742);
+      side.panel(4.126, 0.087, 4.88, 0.44, 0.224, 0.41, buff, 13);
+    }
+    if (near && category === "specs")
+      prop(
+        "front-lenses",
+        ...side.pt(2.87, 2.055, 0.74),
+        -dir * west - angle,
+        0.823,
+      );
+    if (category === "dispensary") {
+      side.slats(0, 0.01, 4.64, span, 0.135, 0x635244, true);
+      side.panel(0, 0, 4.18, span - 0.46, 0.314, 0.077, accent);
+      side.glass(0, 1.76, 0.146, 2.67, 0.38, bronze, true);
+      side.word(label, 0, 3.88, 3.03, 1.02, 0.54, cream);
+      for (let j of [-1, 1]) side.glass(j * 2.21, 2.249, 0.66, 2.56, 0.398);
+      continue;
+    }
+
     const signHeight =
       category === "motor" || category === "wares" ? 3.96 : 3.61;
     const glassCenter = door < 0 ? span * 0.188 : -span * 0.175;
@@ -1684,6 +2008,7 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
         const pos = j * 6 - w / 2 + 3;
         if (Math.abs(pos - u) < r + 2.6 || (outdoor && Math.abs(pos) < 12))
           continue;
+        if (type("strip") && Math.abs(pos) < 7.4) continue;
         glass(pos, 4.52, 0.722, 2.783, 0.11);
         panel(pos - 2.82, 0.16, 3.344, 0.344, 0.181, 0.422, 0xd2c1a8, 13);
       }
@@ -1991,6 +2316,435 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
     return true;
   }
 
+  // Radial fanlight over a stock opening, with a segmented stone archivolt.
+  function fan(
+    center: number,
+    spring: number,
+    r: number,
+    z: number,
+    c: number,
+  ) {
+    const arc = (j: number, radius: number, depth: number) =>
+      pt(
+        center + Math.cos((j * Math.PI) / 12) * radius,
+        spring + Math.sin((j * Math.PI) / 12) * radius,
+        depth,
+      );
+    for (let i = 0; i < 12; i++) {
+      g.face(
+        [arc(i, r, z), arc(i + 1, r, z), pt(center, spring, z)],
+        10,
+        0x607177,
+      );
+      g.face(
+        [
+          arc(i, r, z + 0.03),
+          arc(i, r + 0.16, z + 0.03),
+          arc(i + 1, r + 0.16, z + 0.03),
+          arc(i + 1, r, z + 0.03),
+        ],
+        15,
+        i % 2 ? c : 0xd4b897,
+      );
+      if (near && i % 3 === 0)
+        g.face(
+          [
+            arc(i, r, z + 0.04),
+            arc(i + 0.11, r, z + 0.04),
+            pt(center, spring, z + 0.04),
+          ],
+          15,
+          c,
+        );
+    }
+  }
+  if (type("ledger")) {
+    // Former press building. No current tenant assumed.
+    panel(0, -0.7, top, w, 0.001, 0.185, 0xd8986f, 1);
+    panel(0, -0.41, 0.914, w, 0.132, 0.232, 0xd5c4a9, 8);
+    panel(0, top - 0.345, top - 0.171, w, 0.07, 0.471, buff);
+    panel(0, top - 0.187, top + 0.065, w, 0.27, 0.35, 0x614233);
+    for (let j = 0; j < 5; j++) {
+      const mid = w / 2 - 2.09 - 3.526 * j;
+      const door = j === 4;
+      glass(mid, 2.789, door ? 0.161 : 0.957, 3.821, 0.192, bronze, door);
+      if (near) {
+        glass(mid, 2.761, 4.236, 5.301, 0.162, bronze);
+        fan(mid, 5.301, 1.382, 0.296, buff);
+        panel(mid, 3.868, 4.223, 2.831, 0.228, 0.258, buff, 8);
+        for (let i = -3; i <= 3; i++)
+          panel(mid + i * 0.36, 3.964, 4.116, 0.096, 0.36, 0.05, 0xa48468);
+      }
+      if (door) word("53", mid, 2.879, 0.491, 0.327, 0.42, buff);
+      if (door) canopy(mid, 3.13, 3.413, 0x817665);
+    }
+    if (near) {
+      for (let i = 0; i < 4; i++)
+        glass(-w / 2 + 2.97 + i * 5.6, 3.862, 1.48, 3.62, 0.134);
+      const ret = wall(-101.92, 60.04, east + 0.004);
+      for (let i = 0; i < 4; i++)
+        ret.glass(2 + i * 4.22, 2.438, 1.28, 4.26, 0.136);
+    }
+    return true;
+  }
+  if (title === "Blessings Primitives") {
+    // Cream emporium facade, five lights per storey and a suspended metal marquee.
+    panel(0, -0.6, top, w, 0.07, 0.154, 0xf2e4ce, 8);
+    panel(0, 3.327, 4.664, w, 0.212, 0.25, cream);
+    panel(0, 4.67, 4.821, w, 0.201, 0.326, 0xac9988);
+    panel(0, top - 0.28, top + 0.13, w, 0.188, 0.532, buff);
+    for (let i = -2; i <= 2; i++)
+      for (let j = 0; j < 2; j++) {
+        const q = i * 1.296,
+          h = 5.109 + j * 3.41;
+        glass(q, 1.018, h, h + 2.815, 0.212, 0xb4a692);
+        if (near)
+          for (let k = 1; k <= 3; k++)
+            panel(
+              q,
+              h + k * 0.644,
+              h + k * 0.644 + 0.035,
+              1.055,
+              0.379,
+              0.026,
+              cream,
+            );
+      }
+    glass(0, 1.403, 0.183, 3.214, 0.249, coal, true);
+    for (let j of [-1, 1]) {
+      glass(j * 2.031, 2.053, 0.43, 3.245, 0.244, 0xbfb8aa);
+      panel(j * 3.319, 0.13, 4.474, 0.379, 0.246, 0.433, cream);
+      if (near) {
+        g.face(
+          [
+            pt(j * 2.896, 4.942, 0.252),
+            pt(j * 2.896, 3.481, 1.84),
+            pt(j * 2.961, 3.481, 1.84),
+            pt(j * 2.961, 4.942, 0.252),
+          ],
+          15,
+          coal,
+        );
+        prop("bench", ...pt(j * 2.21, 0.177, 1.077), -a, 0.744);
+        for (let i = 0; i < 3; i++)
+          panel(
+            j * (1.593 + i * 0.447),
+            0.723,
+            1.11 + i * 0.16,
+            0.36,
+            0.672,
+            0.391,
+            [0x894a36, 0x385d54, 0xf4c573][i],
+          );
+      }
+    }
+    canopy(0, w - 0.24, 3.394, 0x586257, 1.87);
+    word("ORENDORFF EMPORIUM", 0, 3.936, w - 0.365, 0.791, 0.373, 0x634a35);
+    word(title, 2.025, 1.917, 1.99, 0.696, 0.489, 0xf4cc87);
+    return true;
+  }
+  if (type("axline")) {
+    // This is a single ground-floor bay in the multi-storey medical building.
+    const wallColor = 0xe6d5b9;
+    panel(0, -0.52, top, w, 0.049, 0.193, wallColor, 13);
+    for (let i = -3; i <= 3; i++) {
+      const k = i * 5.789;
+      panel(k, -0.34, top - 0.22, 5.194, 0.152, 0.16, 0x454955, 9);
+      if (near)
+        for (let floor = 0; floor < 4; floor++) {
+          const base = 6.147 + floor * 3.582;
+          glass(k, 4.984, base, base + 2.413, 0.232, 0xb3bbc1);
+          panel(k, base - 0.199, base - 0.092, 5.28, 0.261, 0.289, trim);
+        }
+    }
+    panel(0, 5.31, 5.78, w, 0.406, 0.979, cream);
+    panel(0, top - 0.26, top + 0.07, w, 0.291, 0.749, buff);
+    const x = 9.17;
+    panel(0, 0, 5.268, w, 0.259, 0.135, wallColor, 13);
+    for (const k of [-17, -11, -5, 1, 14.8, 19.7])
+      glass(k, 4.475, 0.827, 4.57, 0.333, 0xc5c4ba);
+    glass(x - 5.371, 3.581, 0.166, 3.523, 0.42, trim, true);
+    glass(x, 6.458, 0.201, 3.794, 0.412, 0xc2c5bb);
+    panel(x, 3.72, 4.822, 6.71, 0.487, 0.261, paint);
+    word(title, x - 0.9, 4.248, 4.47, 0.726, 0.649);
+    word(title, x, 2.185, 4.16, 0.69, 0.62);
+    for (let k = 0; k < 3; k++)
+      for (let j = 0; j < 12; j++) {
+        const p = (i: number, r: number) =>
+          pt(
+            x + 1.745 + k * 0.539 + Math.cos((i * Math.PI) / 6) * r,
+            4.255 + Math.sin((i * Math.PI) / 6) * r,
+            0.661,
+          );
+        const inner = 0.178 - k * 0.05;
+        g.face(
+          [p(j, inner), p(j, 0.222), p(j + 1, 0.222), p(j + 1, inner)],
+          15,
+          0xeb4459,
+        );
+      }
+    canopy(x - 6.74, 6.12, 4.628, 0xdad7c6, 3.646);
+    for (let j of [-1, 1])
+      panel(x - 6.74 + j * 3.039, 0, 4.621, 0.541, 1.04, 1.021, cream);
+    if (near) {
+      for (let j = 1; j < 4; j++)
+        panel(x, j * 0.869 + 0.086, j * 0.869 + 0.154, 6.52, 0.624, 0.04, trim);
+      prop("bench", ...pt(x - 0.223, 0.153, 1.687), -a);
+      const [cx, , cz] = pt(x - 3, 0, 1.942);
+      paving(cx, cz, 4.141, 16.93, 0xdcd2c2, 3, 0.172);
+      const [dx, , dz] = pt(x - 3, 0, 3.99);
+      line(dx, dz, 0.191, 16.85, 0, 0xc92e27);
+    }
+    return true;
+  }
+
+  // New civic-square units and neighborhood trades. Use independent
+  // centerlines for the door and the sign so a side entry reads as such.
+  if (
+    type(
+      "wells",
+      "mower",
+      "country",
+      "supply",
+      "mutual",
+      "justice",
+      "health",
+      "keefer",
+      "dempster",
+      "account",
+    )
+  ) {
+    const bank = type("wells"),
+      yard = type("mower"),
+      pediment = type("country", "keefer", "dempster", "account");
+    const center = type("mutual")
+      ? -12
+      : bank
+        ? -4
+        : type("justice")
+          ? 2.14
+          : 0;
+    const span = Math.min(
+      w - 0.15,
+      type("mutual") ? 16 : bank ? 15 : yard ? 11 : 12.6,
+    );
+    const bay = bank ? 4.38 : yard ? 4.61 : type("justice") ? 4.05 : 3.23;
+    const door =
+      center +
+      (yard ? 0.291 : bank ? -0.183 : type("health") ? 0.133 : 0) * span;
+    const base = bank
+      ? 0xd7a679
+      : yard
+        ? 0xf4eee0
+        : pediment
+          ? 0xffedd1
+          : 0xf0e6d8;
+    panel(
+      0,
+      -0.371,
+      top,
+      w,
+      0.008,
+      0.183,
+      base,
+      bank ? 13 : yard ? 9 : pediment ? 8 : 1,
+    );
+    panel(0, 0.13, 0.593, w, 0.055, 0.227, 0x928571, 8);
+    panel(
+      0,
+      top - 0.381,
+      top + 0.031,
+      w,
+      0.141,
+      0.436,
+      bank ? 0x613724 : paint,
+      9,
+    );
+    if (yard) {
+      const gate = center - 2.031;
+      panel(gate, 0.053, 3.391, 5.139, 0.146, 0.211, coal);
+      for (let i = 0; i < 8; i++)
+        panel(
+          gate,
+          0.17 + i * 0.388,
+          0.546 + i * 0.388,
+          4.83,
+          0.274,
+          0.068,
+          0xe8e2d5,
+          9,
+        );
+      for (let j = -2; j <= 2; j++)
+        panel(gate + j * 0.912, 2.229, 2.51, 0.757, 0.348, 0.032, coal, 10);
+      panel(0, 3.46, 4.823, w, 0.184, 0.32, coal);
+      panel(0, 3.377, 3.498, w, 0.242, 0.328, paint);
+      word(title, 0, 4.164, w * 0.889, 1.062, 0.363);
+      if (near) {
+        for (let i = 0; i < 3; i++)
+          prop(
+            "front-mower",
+            ...pt(-4.06 + i * 1.947, 0.149, 1.59),
+            -a + 0.55,
+            0.936,
+          );
+        for (let i = 0; i < 3; i++)
+          panel(1.302 + i * 1.739, 0.148, 1.087, 0.109, 0.852, 0.117, yellow);
+      }
+    } else {
+      if (pediment) {
+        if (type("account")) {
+          panel(
+            center,
+            top - 0.16,
+            top + 0.731,
+            span * 0.657,
+            0.114,
+            0.572,
+            paint,
+          );
+          panel(
+            center,
+            top + 0.683,
+            top + 0.814,
+            span * 0.698,
+            0.319,
+            0.476,
+            buff,
+          );
+        } else if (type("keefer")) {
+          for (let j = 0; j < 4; j++)
+            glass(center + (j - 1.5) * 2.402, 2.017, 4.58, 5.647, 0.166);
+        } else
+          roof(
+            center,
+            span,
+            top - 0.146,
+            type("country") ? 1.067 : 1.954,
+            0x514842,
+            1.46,
+          );
+        canopy(
+          center,
+          bay + 1.27,
+          3.047,
+          type("dempster") ? paint : buff,
+          1.985,
+        );
+        for (let j of [-1, 1])
+          panel(
+            center + j * (bay / 2 + 0.291),
+            0.14,
+            3.21,
+            0.235,
+            1.545,
+            0.22,
+            cream,
+          );
+      }
+      for (let side of [-1, 1]) {
+        const l =
+          side < 0 ? center - span / 2 + 0.57 : door + bay * 0.5 + 0.267;
+        const r =
+          side < 0 ? door - bay * 0.5 - 0.267 : center + span / 2 - 0.57;
+        if (r - l > 0.51)
+          glass(
+            (l + r) / 2,
+            r - l,
+            0.791,
+            2.962,
+            0.164,
+            pediment ? trim : coal,
+          );
+      }
+      if (bank) {
+        panel(center, 3.103, 5.441, span, 0.21, 0.481, 0xd9b489, 13);
+        panel(center, 5.203, 5.542, span + 0.185, 0.398, 0.626, bronze);
+        word("WELLS FARGO", center, 4.174, 10.563, 1.51, 0.473, paint);
+        panel(
+          center + span * 0.365,
+          0.19,
+          3.199,
+          2.891,
+          0.348,
+          0.835,
+          0x756957,
+          13,
+        );
+        panel(center + span * 0.365, 0.477, 2.631, 1.319, 0.771, 0.17, paint);
+        panel(center + span * 0.365, 1.054, 1.961, 1.13, 0.864, 0.093, coal);
+        panel(
+          center + span * 0.365,
+          1.238,
+          1.711,
+          0.682,
+          0.921,
+          0.057,
+          0x91adb8,
+        );
+        word("ATM", center + span * 0.365, 2.272, 0.961, 0.383, 0.882, trim);
+      } else {
+        panel(center, 3.157, 4.396, span, 0.215, 0.421, paint);
+        panel(center, 4.385, 4.493, span + 0.116, 0.31, 0.413, cream);
+        if (near) {
+          if (type("mutual", "justice"))
+            for (let j of [-1, 1]) {
+              const pos = center + j * span * 0.525;
+              panel(pos, -0.19, top + 0.227, 0.673, 0.308, 0.74, 0xccb9a1, 8);
+              panel(pos, 3.29, 4.28, 0.212, 0.715, 0.12, buff);
+            }
+          if (type("supply")) canopy(center, span, 3.053, 0x4c5c65, 1.588);
+          if (type("health"))
+            for (let j of [-1, 1])
+              panel(
+                j * span * 0.481,
+                0.04,
+                4.119,
+                0.463,
+                0.286,
+                0.537,
+                0x557265,
+                9,
+              );
+        }
+        word(title, center, 3.819, span * 0.924, 1.031, 0.463);
+      }
+      if (near)
+        for (let x = -w / 2 + 2.392; x < w / 2 - 1.82; x += 4.808) {
+          if (Math.abs(x - center) < span / 2 + 1.926) continue;
+          glass(x, 3.117, 0.881, 2.875, 0.172);
+          if (type("mutual", "supply")) glass(x, 2.689, 4.25, 5.991, 0.152);
+          else awning(x, 3.427, 3.28, bank ? bronze : paint, 0.941);
+        }
+    }
+    glass(door, bay * 0.69, 0.169, 2.929, 0.289, coal, true);
+    if (!pediment && !type("supply"))
+      canopy(door, bay, 3.046, bank ? bronze : paint, 1.847);
+    if (near) {
+      for (let j of [-1, 1]) {
+        panel(
+          door + j * bay * 0.415,
+          0,
+          3.053,
+          0.279,
+          0.293,
+          0.592,
+          bank ? 0xb69473 : cream,
+          8,
+        );
+        if (!yard)
+          prop(
+            "lot-planter",
+            ...pt(center + j * (span / 2 - 0.586), 0.157, 1.286),
+            -a,
+            0.78,
+          );
+      }
+      const [x, , z] = pt(center, 0, 1.65);
+      paving(x, z, span, 3.101, 0xd6cdbd, 3, 0.153, a);
+    }
+    return true;
+  }
+
   // Retain the historic upper floors across the whole building, even for a
   // single shop lease. Keep signs within one bay of the shared properties.
   if (top > 6.96 || rowshop || type("hotel", "motel")) {
@@ -2001,6 +2755,7 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
     if (near)
       for (let j = 0; j < n; j++) {
         const u = w * ((j + 0.5) / n - 0.5);
+        if (title === "Black Crow Candle Co." && u < -12) continue;
         for (let k = 0; k < floors; k++) {
           const b = 4.21 + span * k,
             t = b + span * 0.62;
@@ -2112,6 +2867,136 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
       panel(x, 2.935, 3.218, 0.644, 0.33, 0.668, trim, 8);
       panel(x, 3.227, 3.334, 0.761, 0.394, 0.728, bronze);
     }
+  }
+  if (
+    type(
+      "spa",
+      "griddle",
+      "barber",
+      "optic",
+      "salon",
+      "spine",
+      "law",
+      "counsel",
+      "hulvey",
+    ) ||
+    title === "The Rose Tattoo Co."
+  ) {
+    const offset = type("barber", "salon", "griddle")
+      ? -1
+      : type("optic", "spa")
+        ? 1
+        : 0;
+    const entry = width * 0.277 * offset,
+      bay = Math.min(1.758, width * 0.275);
+    const bronzeWork = type("optic", "hulvey", "counsel", "law");
+    const casing = bronzeWork ? 0x453630 : type("spa") ? 0x506c5c : paint;
+    const detail = bronzeWork ? 0xd9bc81 : trim;
+    panel(0, -0.393, 4.18, width, 0.113, 0.207, casing);
+    glass(entry, bay, 0.157, 2.962, 0.218, casing, true);
+    for (const j of [-1, 1]) {
+      const l = j < 0 ? -half + 0.29 : entry + bay * 0.5 + 0.279;
+      const r = j < 0 ? entry - bay * 0.5 - 0.279 : half - 0.29;
+      if (r - l > 0.49) {
+        const mid = (l + r) / 2;
+        glass(mid, r - l, 0.647, 2.924, 0.361, casing);
+        panel(mid, 0.131, 0.516, r - l - 0.177, 0.233, 0.102, detail);
+        panel(mid, 0.194, 0.462, r - l - 0.336, 0.295, 0.043, casing);
+        if (near) {
+          for (let k = 0; k < Math.floor(r - l); k++)
+            panel(l + 0.4 + k, 2.456, 2.89, 0.028, 0.573, 0.033, detail);
+          if (type("spa", "salon", "spine"))
+            for (let k = 0; k < 8; k++)
+              panel(
+                mid,
+                1.113 + 0.133 * k,
+                1.196 + 0.133 * k,
+                r - l - 0.119,
+                0.561,
+                0.021,
+                0x96a4a1,
+              );
+          if (type("griddle"))
+            for (let k = 0; k < 8; k++)
+              panel(
+                l + ((k + 0.5) * (r - l)) / 8,
+                0.791,
+                1.057,
+                (r - l) / 8,
+                0.579,
+                0.041,
+                k % 2 ? trim : paint,
+              );
+        }
+      }
+      const k = j * (half - 0.129);
+      panel(k, 0.127, 4.31, 0.226, 0.301, 0.417, casing);
+      panel(k, 0.291, 3.041, 0.067, 0.527, 0.045, detail);
+      panel(k, 2.899, 3.087, 0.394, 0.512, 0.314, detail);
+    }
+    panel(0, 3.011, 4.169, width, 0.259, 0.416, paint);
+    for (const h of [3.085, 4.083])
+      panel(0, h, h + 0.042, width - 0.14, 0.483, 0.036, detail);
+    if (near && title === "The Rose Tattoo Co.") {
+      for (let side of [-1, 1])
+        for (let j = 0; j < 6; j++) {
+          const mid = (j * Math.PI) / 3;
+          const point = (d: number, r: number) =>
+            pt(
+              side * 1.654 + r * Math.cos(mid + d),
+              1.636 + r * Math.sin(mid + d),
+              0.573,
+            );
+          g.face(
+            [
+              point(0, 0.148),
+              point(0.21, 0.447),
+              point(0.75, 0.447),
+              point(1, 0.148),
+            ],
+            15,
+            0xdb8076,
+          );
+        }
+    }
+    word(title, 0, 3.608, width * 0.91, 0.876, 0.521, detail);
+    if (type("optic", "barber", "griddle", "spa", "salon"))
+      awning(0, width - 0.198, 3.053, paint, 1.341);
+    else canopy(entry, bay + 0.719, 3.018, casing, 1.24);
+    if (near) {
+      if (type("barber"))
+        prop("front-barber", ...pt(half - 0.285, 1.921, 0.443), -a, 0.997);
+      if (type("optic"))
+        prop("front-lenses", ...pt(-1.043, 1.632, 0.684), -a, 1.055);
+      if (type("griddle"))
+        for (let j = -4; j <= 4; j++) {
+          const x = (j * width) / 10;
+          g.face(
+            [
+              pt(x - 0.126, 3.065, 0.129),
+              pt(x + 0.126, 3.065, 0.129),
+              pt(x + 0.126, 2.344, 1.348),
+              pt(x - 0.126, 2.344, 1.348),
+            ],
+            15,
+            buff,
+          );
+        }
+      if (bronzeWork && top > 7.8) {
+        for (let j of [-1, 1])
+          panel(
+            j * (w / 2 - 0.203),
+            4.212,
+            top - 0.39,
+            0.32,
+            0.216,
+            0.396,
+            buff,
+            8,
+          );
+      }
+    }
+    return true;
   }
   if (type("chamber")) {
     panel(0, -0.25, 5.214, w, 0.064, 0.124, 0xe6dccc, 8);
@@ -2502,17 +3387,53 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
     }
   }
   if (type("elm")) {
-    panel(0, 0, 4.57, 10.57, -0.47, 1.07, cream);
-    for (let j = 0; j < 3; j++)
-      panel(0, 4.4 + j * 0.29, 4.75 + j * 0.29, 9 - j * 2, 0.012, 0.42, cream);
-    word(title, 0, 4.26, 7.76, 0.91, 0.268, coal);
-    for (let j of [-1, 1]) {
-      glass(j * 3.4, 2.68, 0.81, 2.67, 0.21);
-      awning(j * 3.4, 3.34, 3.53, coal);
-      if (near) prop("bench", ...pt(j * 3.33, 0.135, 1.6), -a);
+    panel(0, -0.51, 4.29, w, 0.076, 0.27, cream);
+    panel(-1.63, -0.41, 4.963, 4.316, 0.44, 1.02, 0xe8dcc9);
+    for (const [x, h, span] of [
+      [-1.63, 4.962, 4.46],
+      [0, 4.27, w],
+    ]) {
+      panel(x, h - 0.09, h + 0.166, span, 0.304, x ? 0.1 + 1.473 : 0.226, buff);
+      panel(
+        x,
+        h + 0.14,
+        h + 0.225,
+        span + 0.111,
+        0.321,
+        x ? 1.61 : 0.342,
+        0x998974,
+      );
     }
-    glass(0, 2.12, 0.146, 2.97, 0.225, coal, true);
-    awning(0, 3.29, 3.68, coal);
+    glass(-1.63, 2.635, 1.067, 2.681, 1.011, bronze);
+    glass(-4.652, 1.489, 0.846, 2.698, 0.294, bronze);
+    glass(2.339, 2.126, 0.152, 2.813, 0.244, coal, true);
+    awning(2.88, 5.26, 3.35, coal, 1.372);
+    awning(-4.684, 2.272, 3.37, coal, 1.385);
+    const [peakX, , peakZ] = pt(-1.63, 0, 0.932),
+      peak = wall(peakX, peakZ, a);
+    peak.awning(0, 3.541, 3.582, coal, 1.188);
+    const eastReturn = wall(310.61, 61.271, east);
+    for (let i = 0; i < 5; i++) {
+      const mid = 2.86 + i * 4.723;
+      eastReturn.panel(mid, 3.816, 4.137, 4.636, 0.168, 0.291, buff);
+      eastReturn.panel(mid - 2.317, 0.095, 4.21, 0.147, 0.125, 0.317, 0x92847a);
+      if (i < 3) {
+        eastReturn.glass(mid, 2.826, 1.063, 2.796, 0.185);
+        eastReturn.awning(mid, 3.502, 3.403, coal);
+      }
+    }
+    if (near) {
+      word(title, -1.63, 2.891, 3.362, 0.483, 2.191, cream);
+      word("BREAKFAST", -4.68, 2.626, 2.041, 0.292, 1.448);
+      word("LUNCH", 2.79, 2.62, 1.683, 0.292, 1.445);
+      for (let i of [-1, 1])
+        prop("bench", ...pt(-1.63 + i * 1.094, 0.159, 1.638), -a, 0.837);
+      const ret = wall(298.687, 61.25, west - 0.005);
+      for (let i = -4; i < 0; i++) {
+        ret.glass(i * 3.681, 2.58, 0.993, 2.67);
+        ret.awning(i * 3.681, 2.843, 3.32, coal);
+      }
+    }
     return true;
   }
   if (type("hotel", "motel")) {
@@ -2546,14 +3467,14 @@ export function shop(row: Structure, { g, H, near, prop, sign }: Context) {
   windowRow(door + doorSize / 2 + 0.207, s + half - 0.13, b, 2.85);
   glass(door, doorSize, 0.136, 2.94, 0.247, coal, true);
   if (type("taco")) {
-    panel(0, 3.43, 4.65, w, 0.14, 0.36, coal);
+    panel(s, 3.43, 4.65, width + 0.71, 0.14, 0.36, coal);
     panel(s, -0.36, 5.61, 3.61, -0.14, 0.35, 0x464240);
     slats(s + 2.22, 0.32, 4.55, 1.87, 0.307, 0xa67347, true);
     canopy(s, width, 3.17, coal, 1.63);
     word(title, s - 1.04, 4.15, 5.84, 0.981, 0.53);
     word("LIVE MÁS", s + 3.97, 3.98, 2.41, 0.72, 0.56, trim, paint);
     wall(2.94, -167.8, north + 0.021).pickup(-4, 2.67, paint);
-    windowRow(-2, half + 11, 0.51, 2.84, 0.85);
+    windowRow(5.46, half + 11, 0.51, 2.84, 0.85);
     return true;
   }
   if (type("goodwill")) {

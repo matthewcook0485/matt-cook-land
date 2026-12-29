@@ -1781,47 +1781,119 @@ export function building(
           panel(center + k * 3.4, y + 1.62, 0.49, 1.23, 1.93, 15, 0xeebe73);
           panel(center + k * 3.4, y + 1.62, 0.51, 1.09, 1.79, 15, 0x7a2d25);
         }
-        box(center, y + 3.14, 1.4, 9.84, 0.28, 3, 15, 0x1c2228);
-        box(center, y + 3.68, 2.45, 9.65, 1.04, 0.79, 15, 0x14181b);
-        arch(center, y + 4.1, 3.45, 2.83, 0xf5ca78, 0x1d2021);
-        for (let k = -18; k <= 18; k++) {
-          const a = (k * Math.PI) / 36;
-          box(
-            center + 3.16 * Math.sin(a),
-            y + 4.1 + 3.16 * Math.cos(a),
-            2.91,
-            0.113,
-            0.113,
-            0.13,
-            15,
-            0xffe598,
+        // Black theatre canopy with a curved nose, silver edge bands,
+        // recessed cases and a second row of lamps under the soffit.
+        const nose = (j: number, h: number, r = 0) =>
+          at(
+            center + 4.86 * Math.sin((j * Math.PI) / 32),
+            y + h,
+            1.64 + (1.727 + r) * Math.cos((j * Math.PI) / 32),
           );
-        }
-        sign("M A J E S T I C", ...at(center, y + 4.48, 2.945), A, 7.63, 0.86);
-        panel(center, y + 3.63, 2.94, 9.34, 0.68, 15, 0xffecc7);
-        for (let j of [-1, 1])
-          panel(center, y + 3.63 + j * 0.3, 2.98, 9.4, 0.04, 15, 0xc18b46);
-        for (let k = -3; k <= 3; k++) {
-          const t = center + k * 1.07;
-          for (let j = 0; j < 5; j++) {
-            const pt = (j: number, r: number) =>
-              at(
-                t + Math.sin((j * Math.PI) / 5) * r,
-                y + 0.069,
-                3.44 + Math.cos((j * Math.PI) / 5) * r,
-              );
+        for (let i = -16; i < 16; i++) {
+          for (const [b, t, c] of [
+            [3.018, 3.123, 0xb7a99a],
+            [3.123, 3.418, 0x191b20],
+            [3.418, 3.472, cream],
+            [3.472, 4.417, 0x15171b],
+            [4.417, 4.509, 0xd3c7b1],
+          ]) {
             g.face(
-              [
-                pt(2 * j, 0.37),
-                pt(2 * j + 1, 0.158),
-                at(t, y + 0.069, 3.44),
-                pt(2 * j - 1, 0.158),
-              ],
+              [nose(i, b), nose(i + 1, b), nose(i + 1, t), nose(i, t)],
               15,
-              0xd6ae67,
-              true,
+              c,
             );
           }
+          for (let h of [3.018, 4.509])
+            g.face(
+              [nose(i, h), nose(i + 1, h), at(center, y + h, 0.09)],
+              15,
+              0x20212b,
+            );
+          const x = center + 4.86 * Math.sin(((i + 0.5) * Math.PI) / 32);
+          box(
+            x,
+            y + 3.214,
+            1.64 + 1.753 * Math.cos(((i + 0.5) * Math.PI) / 32),
+            0.052,
+            0.063,
+            0.086,
+            15,
+            0xffefc8,
+          );
+        }
+        for (let i of [-1, 1]) {
+          box(
+            center + i * 4.837,
+            y + 3.74,
+            0.849,
+            0.154,
+            1.471,
+            1.674,
+            15,
+            0x191a1e,
+          );
+          for (let j = -1; j <= 1; j++)
+            box(
+              center + i * 3.39 + j * 0.34,
+              y + 1.803,
+              0.535,
+              0.196,
+              1.31,
+              0.085,
+              15,
+              j ? 0x253c53 : 0xce955b,
+            );
+          panel(
+            center + i * 3.392,
+            y + 2.356,
+            0.592,
+            1.119,
+            0.219,
+            15,
+            0xf5e1ac,
+          );
+        }
+        panel(center, y + 2.753, 0.608, 1.32, 0.473, 15, 0x171a1b);
+        sign("62", ...at(center, y + 2.77, 0.644), A, 0.616, 0.447);
+        panel(center, y + 3.933, 3.374, 7.45, 0.893, 15, 0x15171b);
+        sign(
+          "M A J E S T I C",
+          ...at(center, y + 3.942, 3.424),
+          A,
+          7.234,
+          0.826,
+        );
+        for (let j = -4; j <= 4; j++)
+          box(
+            center + j * 0.989,
+            y + 2.986,
+            2.291,
+            0.197,
+            0.05,
+            0.196,
+            15,
+            0xffeabe,
+          );
+        for (let k = -4; k <= 4; k++) {
+          const mid = center + k * 1.031;
+          const pt = (j: number, r: number) =>
+            at(
+              mid + Math.sin((j * Math.PI) / 5) * r,
+              y + 0.183,
+              3.945 + Math.cos((j * Math.PI) / 5) * r,
+            );
+          for (let j = 0; j < 5; j++)
+            g.face(
+              [
+                pt(2 * j, 0.374),
+                pt(2 * j + 1, 0.157),
+                pt(2 * j, 0),
+                pt(2 * j - 1, 0.157),
+              ],
+              15,
+              0x211f23,
+              true,
+            );
         }
         continue;
       }

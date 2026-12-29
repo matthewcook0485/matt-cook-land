@@ -106,9 +106,19 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
   };
   const blocksLOD = new Set<Block>();
   const tiny = new Set<AbstractMesh>();
+  // Store lettering is applied to one opaque elevation. Cull reverse
+  // views and sub-pixel service labels without deactivating the building.
+  const enamel = new Map<Mesh, { nx: number; nz: number; range2: number }>();
+
   let level = 1;
   scene.onBeforeRenderObservable.add(() => {
     const c = scene.activeCamera!.position;
+    for (const [plane, side] of enamel) {
+      const dx = c.x - plane.position.x,
+        dz = c.z - plane.position.z;
+      plane.isVisible =
+        dx * side.nx + dz * side.nz > 0 && dx * dx + dz * dz < side.range2;
+    }
     for (const lamp of tiny) {
       const dx = lamp.position.x - c.x,
         dz = lamp.position.z - c.z;
@@ -220,6 +230,7 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
             ins.setEnabled(holder.active);
           }
           if (
+            name.startsWith("front-") ||
             name === "lamp" ||
             name === "bench" ||
             name === "arch" ||
@@ -230,7 +241,7 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
             tiny.add(ins);
             disposers.push(() => tiny.delete(ins));
           }
-          own(ins, near);
+          own(ins, near && !name.startsWith("front-"));
         })
         .catch((e) => {
           failed.add(name);
@@ -243,14 +254,28 @@ export async function world(scene: Scene, shadows: ShadowGenerator) {
         { width: w, height: h, sideOrientation: Mesh.DOUBLESIDE },
         scene,
       );
+      const store = ink !== undefined && !!group;
+      const width = store
+        ? Math.min(
+            1024,
+            Math.max(
+              256,
+              Math.ceil(Math.max(w * 68, text.length * 39) / 128) * 128,
+            ),
+          )
+        : 1024;
       const m = new StandardMaterial("Enamel", scene),
-        tex = new DynamicTexture(
-          "Type",
-          { width: 1024, height: 96 },
-          scene,
-          false,
-        );
+        tex = new DynamicTexture("Type", { width, height: 96 }, scene, false);
       const ctx = tex.getContext() as unknown as CanvasRenderingContext2D;
+      if (store) {
+        ctx.scale(width / 1024, 1);
+        enamel.set(mesh, {
+          nx: -Math.sin(a),
+          nz: Math.cos(a),
+          range2: Math.max(41, Math.min(186, h * 142)) ** 2,
+        });
+        disposers.push(() => enamel.delete(mesh));
+      }
       const street = / (St|Ave|Rd|Dr|Blvd|Ln|Ct|Pl)$/i.test(text);
       const paint =
         /walgreens|farm king|autoZone|high school|hy-vee|hardee|casey|dairy queen/i.test(

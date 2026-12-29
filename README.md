@@ -1,5 +1,7 @@
 # Matt Cook Land
 
+See [Canton business exteriors](docs/FRONTAGES.md) for the v33 shop list, placement evidence, editable detail kit and QA cameras.
+
 See [Canton storefronts and lots](docs/STOREFRONTS.md) for v32 coverage, model authoring, measurements and known limits.
 
 A mission-free walking and aerial exploration of Canton, Illinois. This branch replaces the old application from a clean tree. It runs locally in the browser. There is no server, login or external tile service.
